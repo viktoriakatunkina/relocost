@@ -15,11 +15,12 @@ export function generateStaticParams() {
   return [{ locale: "ru" }, { locale: "en" }, { locale: "uz" }];
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { locale: Locale };
-}) {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+) {
+  const params = await props.params;
   return {
     title: "Куда переехать — пройдите тест за минуту | Relocost",
     description:
@@ -34,11 +35,12 @@ export async function generateMetadata({
   };
 }
 
-export default async function QuizPage({
-  params,
-}: {
-  params: { locale: Locale };
-}) {
+export default async function QuizPage(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const tc = await getTranslations("common");
   const cities = await getCitiesWithBudget();

@@ -91,11 +91,12 @@ export async function generateStaticParams() {
   }
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { locale: Locale; slug: string };
-}) {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ locale: Locale; slug: string }>;
+  }
+) {
+  const params = await props.params;
   const t = await getTranslations({
     locale: params.locale,
     namespace: "country",
@@ -140,11 +141,12 @@ export async function generateMetadata({
   };
 }
 
-export default async function CountryPage({
-  params,
-}: {
-  params: { locale: Locale; slug: string };
-}) {
+export default async function CountryPage(
+  props: {
+    params: Promise<{ locale: Locale; slug: string }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const [tc, t, tVerdict] = await Promise.all([
     getTranslations("common"),

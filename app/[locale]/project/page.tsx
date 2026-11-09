@@ -12,11 +12,12 @@ export function generateStaticParams() {
   return [{ locale: "ru" }];
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { locale: Locale };
-}) {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+) {
+  const params = await props.params;
   return {
     title: "О проекте, тарифы и документы — Relocost",
     description:
@@ -36,11 +37,12 @@ const CARDS = [
   { href: "/contacts", labelKey: "contacts", descKey: "contactsDesc" },
 ] as const;
 
-export default async function ProjectPage({
-  params,
-}: {
-  params: { locale: Locale };
-}) {
+export default async function ProjectPage(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const tc = await getTranslations("common");
   const tn = await getTranslations("nav");

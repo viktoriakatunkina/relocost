@@ -12,11 +12,12 @@ export function generateStaticParams() {
   return [{ locale: "ru" }];
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { locale: Locale };
-}): Promise<Metadata> {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+): Promise<Metadata> {
+  const params = await props.params;
   return {
     title: "Публичная оферта — Relocost",
     description:
@@ -111,11 +112,12 @@ function Callout({
 
 /* ─── страница ───────────────────────────────────────────────── */
 
-export default async function OfferPage({
-  params,
-}: {
-  params: { locale: Locale };
-}) {
+export default async function OfferPage(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const tc = await getTranslations("common");
   const tf = await getTranslations("footer");

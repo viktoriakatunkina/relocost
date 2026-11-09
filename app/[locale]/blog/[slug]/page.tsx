@@ -94,11 +94,12 @@ export async function generateStaticParams() {
   }
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { locale: Locale; slug: string };
-}) {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ locale: Locale; slug: string }>;
+  }
+) {
+  const params = await props.params;
   const raw = await getPostBySlug(params.slug);
   if (!raw) return {};
   // Локализуем заголовок/seo статьи (en/uz — перевод, иначе ru-фолбэк).
@@ -145,11 +146,12 @@ export async function generateMetadata({
   };
 }
 
-export default async function BlogPostPage({
-  params,
-}: {
-  params: { locale: Locale; slug: string };
-}) {
+export default async function BlogPostPage(
+  props0: {
+    params: Promise<{ locale: Locale; slug: string }>;
+  }
+) {
+  const params = await props0.params;
   setRequestLocale(params.locale);
   // Подписи интерфейса статьи берём из РУССКОГО каталога независимо от локали
   // в URL. Тело статьи русское всегда (переводов нет), и почти весь текст на

@@ -35,11 +35,12 @@ export function generateStaticParams() {
   }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { locale: Locale; page: string };
-}) {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ locale: Locale; page: string }>;
+  }
+) {
+  const params = await props.params;
   const n = Number(params.page);
   return {
     title: `Блог Relocost — страница ${n} | гайды по переезду и стоимости жизни`,
@@ -51,11 +52,12 @@ export async function generateMetadata({
   };
 }
 
-export default async function BlogArchivePage({
-  params,
-}: {
-  params: { locale: Locale; page: string };
-}) {
+export default async function BlogArchivePage(
+  props: {
+    params: Promise<{ locale: Locale; page: string }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
 
   const page = Number(params.page);

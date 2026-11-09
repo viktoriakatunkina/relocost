@@ -31,11 +31,12 @@ export async function generateMetadata() {
   };
 }
 
-export default async function BlogPage({
-  params,
-}: {
-  params: { locale: Locale };
-}) {
+export default async function BlogPage(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   // getPublishedPostCardsOrThrow (не getPublishedPosts): при сбое Supabase на
   // фоновой ISR-ревалидации бросает исключение — Next.js оставляет старую

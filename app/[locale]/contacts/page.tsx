@@ -12,11 +12,12 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { locale: Locale };
-}): Promise<Metadata> {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+): Promise<Metadata> {
+  const params = await props.params;
   return {
     title: "Контакты и реквизиты — Relocost",
     description:
@@ -78,11 +79,12 @@ function IconCheck() {
 
 /* ─── страница ───────────────────────────────────────────────── */
 
-export default async function ContactsPage({
-  params,
-}: {
-  params: { locale: Locale };
-}) {
+export default async function ContactsPage(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const tc = await getTranslations("common");
   const tf = await getTranslations("footer");

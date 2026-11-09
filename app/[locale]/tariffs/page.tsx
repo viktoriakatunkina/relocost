@@ -19,11 +19,12 @@ export function generateStaticParams() {
   return [{ locale: "ru" }];
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { locale: Locale };
-}): Promise<Metadata> {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+): Promise<Metadata> {
+  const params = await props.params;
   return {
     title: "Тарифы и пакеты — Relocost",
     description:
@@ -42,11 +43,12 @@ const COUNTRY_ROWS: { key: keyof typeof COUNTRY_PACKAGES }[] = [
   { key: "country_cities" },
 ];
 
-export default async function TariffsPage({
-  params,
-}: {
-  params: { locale: Locale };
-}) {
+export default async function TariffsPage(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const tc = await getTranslations("common");
   const tf = await getTranslations("footer");

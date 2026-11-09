@@ -13,11 +13,12 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { locale: Locale };
-}) {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+) {
+  const params = await props.params;
   return {
     title: "Чек-лист переезда за границу и по России 2026 — что не забыть | Relocost",
     description:
@@ -32,11 +33,12 @@ export async function generateMetadata({
   };
 }
 
-export default async function ChecklistPage({
-  params,
-}: {
-  params: { locale: Locale };
-}) {
+export default async function ChecklistPage(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const tc = await getTranslations("common");
 

@@ -17,11 +17,12 @@ export function generateStaticParams() {
   return [{ locale: "ru" }];
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { locale: Locale };
-}) {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+) {
+  const params = await props.params;
   const { countryCount } = await getSiteStats();
   return {
     title: "Страны для переезда в 2026 году — гайды и цены | Relocost",
@@ -35,11 +36,12 @@ export async function generateMetadata({
   };
 }
 
-export default async function CountriesPage({
-  params,
-}: {
-  params: { locale: Locale };
-}) {
+export default async function CountriesPage(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const tc = await getTranslations("common");
   const tn = await getTranslations("nav");

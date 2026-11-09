@@ -13,11 +13,12 @@ export function generateStaticParams() {
   return [{ locale: "ru" }, { locale: "en" }, { locale: "uz" }];
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { locale: Locale };
-}) {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+) {
+  const params = await props.params;
   const { cityCount, countryCount } = await getSiteStats();
   return {
     title: "Поиск города для переезда — Россия и зарубежье | Relocost",
@@ -30,11 +31,12 @@ export async function generateMetadata({
   };
 }
 
-export default async function SearchPage({
-  params,
-}: {
-  params: { locale: Locale };
-}) {
+export default async function SearchPage(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const t = await getTranslations("searchPage");
   const [cities, { cityCount, countryCount }] = await Promise.all([

@@ -41,11 +41,12 @@ export async function generateStaticParams() {
   return Object.keys(CITY_ROUTES).map((slug) => ({ locale: "ru", slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { locale: Locale; slug: string };
-}) {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ locale: Locale; slug: string }>;
+  }
+) {
+  const params = await props.params;
   if (!CITY_ROUTES[params.slug]) return {};
   const city = await unwrapOrThrow(
     supabase.from("cities").select("name_ru").eq("slug", params.slug).maybeSingle(),
@@ -65,11 +66,12 @@ export async function generateMetadata({
   };
 }
 
-export default async function CityTripPage({
-  params,
-}: {
-  params: { locale: Locale; slug: string };
-}) {
+export default async function CityTripPage(
+  props: {
+    params: Promise<{ locale: Locale; slug: string }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
 
   const routes = CITY_ROUTES[params.slug];

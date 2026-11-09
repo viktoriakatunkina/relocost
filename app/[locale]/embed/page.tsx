@@ -14,11 +14,12 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { locale: Locale };
-}) {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+) {
+  const params = await props.params;
   return {
     title: "Встроить бейдж «Стоимость жизни» на сайт — бесплатно | Relocost",
     description:
@@ -39,11 +40,12 @@ export async function generateMetadata({
 const EXAMPLE_SLUG = "tbilisi";
 const EXAMPLE_NAME = "Тбилиси";
 
-export default async function EmbedPage({
-  params,
-}: {
-  params: { locale: Locale };
-}) {
+export default async function EmbedPage(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const tc = await getTranslations("common");
 

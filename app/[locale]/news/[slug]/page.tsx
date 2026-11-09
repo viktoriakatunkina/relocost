@@ -92,11 +92,12 @@ function formatNewsDate(iso: string | null): string | null {
   }).format(d);
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { locale: Locale; slug: string };
-}) {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ locale: Locale; slug: string }>;
+  }
+) {
+  const params = await props.params;
   const post = await getNewsBySlug(params.slug);
   if (!post) return {};
   const metaDescription = buildNewsMetaDescription(post.summary);
@@ -121,11 +122,12 @@ export async function generateMetadata({
   };
 }
 
-export default async function NewsItemPage({
-  params,
-}: {
-  params: { locale: Locale; slug: string };
-}) {
+export default async function NewsItemPage(
+  props: {
+    params: Promise<{ locale: Locale; slug: string }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const tc = await getTranslations({ locale: defaultLocale, namespace: "common" });
 

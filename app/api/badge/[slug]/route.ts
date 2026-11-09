@@ -15,10 +15,8 @@ import { getPricesByCity } from "@/lib/prices";
 //     <img src="https://relocost.ru/api/badge/tbilisi" width="360" height="90">
 //   </a>
 
-export async function GET(
-  _req: NextRequest,
-  { params }: { params: { slug: string } },
-) {
+export async function GET(_req: NextRequest, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const { slug } = params;
 
   const { data: city } = await supabase

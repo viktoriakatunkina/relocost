@@ -31,11 +31,12 @@ export async function generateMetadata() {
   };
 }
 
-export default async function NewsPage({
-  params,
-}: {
-  params: { locale: Locale };
-}) {
+export default async function NewsPage(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const tc = await getTranslations({ locale: defaultLocale, namespace: "common" });
 

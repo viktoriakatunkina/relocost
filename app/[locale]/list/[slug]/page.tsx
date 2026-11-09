@@ -16,11 +16,12 @@ export function generateStaticParams() {
   return slugs.map((slug) => ({ locale: "ru", slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { locale: Locale; slug: string };
-}) {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ locale: Locale; slug: string }>;
+  }
+) {
+  const params = await props.params;
   const def = getListDef(params.slug);
   if (!def) return {};
   return {
@@ -31,11 +32,12 @@ export async function generateMetadata({
   };
 }
 
-export default async function ListPage({
-  params,
-}: {
-  params: { locale: Locale; slug: string };
-}) {
+export default async function ListPage(
+  props: {
+    params: Promise<{ locale: Locale; slug: string }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const tc = await getTranslations("common");
   const data = await getListData(params.slug);

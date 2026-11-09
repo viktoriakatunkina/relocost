@@ -53,11 +53,12 @@ const HERO_CITY_NAMES: Record<string, Record<Locale, string>> = {
   belgrade: { ru: "Белград 🇷🇸", en: "Belgrade 🇷🇸", uz: "Belgrad 🇷🇸" },
 };
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { locale: Locale };
-}) {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+) {
+  const params = await props.params;
   // openGraph не переопределяем здесь — наследуем из layout (там per-locale
   // og:locale ru_RU / en_US / uz_UZ). Задаём только canonical/hreflang.
   return {
@@ -67,11 +68,12 @@ export async function generateMetadata({
 
 export const revalidate = 86400;
 
-export default async function HomePage({
-  params,
-}: {
-  params: { locale: Locale };
-}) {
+export default async function HomePage(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const t = await getTranslations("home");
   const tc = await getTranslations("common");

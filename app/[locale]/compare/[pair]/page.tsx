@@ -82,11 +82,12 @@ export function generateStaticParams() {
   ]);
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { locale: Locale; pair: string };
-}) {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ locale: Locale; pair: string }>;
+  }
+) {
+  const params = await props.params;
   const parsed = parsePair(params.pair);
   if (!parsed) return {};
   const data = await loadCompare(parsed[0], parsed[1]);
@@ -137,11 +138,12 @@ export async function generateMetadata({
   };
 }
 
-export default async function ComparePage({
-  params,
-}: {
-  params: { locale: Locale; pair: string };
-}) {
+export default async function ComparePage(
+  props: {
+    params: Promise<{ locale: Locale; pair: string }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const tc = await getTranslations("common");
 

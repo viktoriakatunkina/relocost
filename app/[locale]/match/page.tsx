@@ -15,7 +15,8 @@ export function generateStaticParams() {
   return [{ locale: "ru" }, { locale: "en" }, { locale: "uz" }];
 }
 
-export async function generateMetadata({ params }: { params: { locale: Locale } }) {
+export async function generateMetadata(props: { params: Promise<{ locale: Locale }> }) {
+  const params = await props.params;
   // Было захардкожено "100+" — число городов растёт, берём живьём из
   // getSiteStats() (кешируется на процесс, см. lib/site-stats.ts).
   const { cityCount } = await getSiteStats();
@@ -32,7 +33,8 @@ export async function generateMetadata({ params }: { params: { locale: Locale } 
   };
 }
 
-export default async function MatchPage({ params }: { params: { locale: Locale } }) {
+export default async function MatchPage(props: { params: Promise<{ locale: Locale }> }) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const cities = await getCitiesWithBudget();
 

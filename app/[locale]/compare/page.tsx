@@ -20,11 +20,12 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { locale: Locale };
-}) {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+) {
+  const params = await props.params;
   return {
     title: "Сравнение городов и стран для переезда 2026 | Relocost",
     description:
@@ -39,11 +40,12 @@ export async function generateMetadata({
   };
 }
 
-export default async function CompareHubPage({
-  params,
-}: {
-  params: { locale: Locale };
-}) {
+export default async function CompareHubPage(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const tc = await getTranslations("common");
 

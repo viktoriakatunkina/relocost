@@ -42,11 +42,12 @@ async function getAllCities(): Promise<{ cities: CityWithMinRent[]; dbError: boo
   };
 }
 
-export default async function FavoritesPage({
-  params,
-}: {
-  params: { locale: Locale };
-}) {
+export default async function FavoritesPage(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const { cities: all, dbError } = await getAllCities();
   return (

@@ -12,11 +12,12 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { locale: Locale };
-}) {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+) {
+  const params = await props.params;
   return {
     title: "О проекте Relocost — как мы считаем стоимость жизни",
     description:
@@ -171,11 +172,12 @@ const HERO_TILES = [
   { label: "Белград", flag: "🇷🇸", src: "https://ftkyoneazoqlkrpisdef.supabase.co/storage/v1/object/public/photos/u/ac7f9607be707f5b.jpg" },
 ];
 
-export default async function AboutPage({
-  params,
-}: {
-  params: { locale: Locale };
-}) {
+export default async function AboutPage(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const tc = await getTranslations("common");
   const tf = await getTranslations("footer");

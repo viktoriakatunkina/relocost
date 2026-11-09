@@ -15,11 +15,12 @@ export function generateStaticParams() {
   return [{ locale: "ru" }];
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { locale: Locale };
-}) {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+) {
+  const params = await props.params;
   return {
     title: "Все подборки городов для переезда 2026 — Relocost",
     description:
@@ -48,11 +49,12 @@ const LABEL_KEY: Record<string, string> = {
   "razvedka-pered-pereezdom": "listRecon",
 };
 
-export default async function ListsIndexPage({
-  params,
-}: {
-  params: { locale: Locale };
-}) {
+export default async function ListsIndexPage(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const tc = await getTranslations("common");
   const tn = await getTranslations("nav");

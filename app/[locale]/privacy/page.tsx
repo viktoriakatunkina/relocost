@@ -11,11 +11,12 @@ export function generateStaticParams() {
   return [{ locale: "ru" }];
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { locale: Locale };
-}): Promise<Metadata> {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+): Promise<Metadata> {
+  const params = await props.params;
   return {
     title: "Политика конфиденциальности — Relocost",
     description:
@@ -63,11 +64,12 @@ function Callout({ children }: { children: React.ReactNode }) {
 
 /* ─── страница ───────────────────────────────────────────────── */
 
-export default async function PrivacyPage({
-  params,
-}: {
-  params: { locale: Locale };
-}) {
+export default async function PrivacyPage(
+  props: {
+    params: Promise<{ locale: Locale }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const tc = await getTranslations("common");
 

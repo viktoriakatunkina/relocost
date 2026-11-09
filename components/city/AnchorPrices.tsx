@@ -1,6 +1,8 @@
 import type { AnchorItem } from "@/lib/anchor-prices";
 import { fmtAnchorPrice } from "@/lib/anchor-prices";
 
+import type { JSX } from "react";
+
 // Товары-якоря — быстрый визуальный ориентир цен на странице города.
 // Конкретика вместо абстрактного индекса: сколько стоит кофе, молоко, хлеб,
 // бензин, билет в кино. Паттерн NerdWallet / Numbeo «everyday costs».
