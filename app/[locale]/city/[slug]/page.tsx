@@ -684,6 +684,7 @@ export default async function CityPage({
         <section className="max-w-4xl mx-auto px-6 pt-14 md:pt-20">
           <EmailSignupInline
             source={`city-${c.slug}`}
+            variant={c.country_slug === "russia" ? "russia" : "foreign"}
             title={
               params.locale === "ru"
                 ? `Чек-лист переезда ${cityTo(c.slug, c.name_ru)}`

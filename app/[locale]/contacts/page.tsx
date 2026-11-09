@@ -113,7 +113,7 @@ export default async function ContactsPage({
 
         {/* ── Email-контакт ─────────────────────────────────── */}
         <a
-          href="mailto:viktoriakatunkina7k@gmail.com"
+          href="mailto:hello@relocost.ru"
           className="flex items-center gap-4 rounded-2xl bg-copper/10 border border-copper/30
                      px-6 py-5 group hover:bg-copper/15 transition-colors"
         >
@@ -125,7 +125,7 @@ export default async function ContactsPage({
               Email для обращений
             </p>
             <p className="text-copper text-base font-medium group-hover:underline">
-              viktoriakatunkina7k@gmail.com
+              hello@relocost.ru
             </p>
           </div>
         </a>
@@ -145,8 +145,8 @@ export default async function ContactsPage({
               { label: "ИНН", value: "260503461107" },
               {
                 label: "Email",
-                value: "viktoriakatunkina7k@gmail.com",
-                href: "mailto:viktoriakatunkina7k@gmail.com",
+                value: "hello@relocost.ru",
+                href: "mailto:hello@relocost.ru",
               },
               {
                 label: "Сайт",
@@ -271,7 +271,7 @@ export default async function ContactsPage({
           </ol>
           <div className="mt-5 pt-5 border-t hairline">
             <a
-              href="mailto:viktoriakatunkina7k@gmail.com?subject=Претензия по заказу Relocost"
+              href="mailto:hello@relocost.ru?subject=Претензия по заказу Relocost"
               className="inline-flex items-center gap-2 text-copper text-sm font-medium hover:underline"
             >
               <IconMail />

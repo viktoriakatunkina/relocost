@@ -109,7 +109,7 @@ export default async function PrivacyPage({
               {[
                 { label: "Оператор", value: "Катункина Виктория Витальевна" },
                 { label: "ИНН", value: "260503461107" },
-                { label: "Email оператора", value: "viktoriakatunkina7k@gmail.com" },
+                { label: "Email оператора", value: "hello@relocost.ru" },
                 { label: "Сайт", value: "relocost.ru" },
               ].map((r) => (
                 <div key={r.label}>
@@ -294,10 +294,10 @@ export default async function PrivacyPage({
                   "Для реализации прав направьте запрос на email Оператора: ",
                 )}
                 <a
-                  href="mailto:viktoriakatunkina7k@gmail.com"
+                  href="mailto:hello@relocost.ru"
                   className="text-copper hover:underline"
                 >
-                  viktoriakatunkina7k@gmail.com
+                  hello@relocost.ru
                 </a>
                 {typo(". Оператор рассмотрит запрос в течение 10 рабочих дней.")}
               </p>

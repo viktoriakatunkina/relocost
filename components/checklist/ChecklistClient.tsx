@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "@/i18n/navigation";
 import {
   CHECKLIST_STEPS,
@@ -228,6 +228,20 @@ export function ChecklistClient({
     arrival: true,
     month: true,
   });
+
+  // Ссылка из письма с чек-листом (app/actions/email-lead.ts) добавляет
+  // ?variant=russia|foreign, чтобы сразу открыть нужный вариант. Читаем
+  // через window.location (не useSearchParams) специально — страница
+  // остаётся полностью статической (generateStaticParams + revalidate),
+  // useSearchParams() деоптимизировал бы её в динамический рендер.
+  useEffect(() => {
+    try {
+      const v = new URLSearchParams(window.location.search).get("variant");
+      if (v === "russia" || v === "foreign") setVariant(v);
+    } catch {
+      /* ssr-safe no-op */
+    }
+  }, []);
 
   const checked = useChecklist(variant);
   const steps = CHECKLIST_STEPS[variant];

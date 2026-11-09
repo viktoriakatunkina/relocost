@@ -3,16 +3,19 @@
 import { useState, useEffect, useTransition } from "react";
 import { submitEmailLead } from "@/app/actions/email-lead";
 import { Link } from "@/i18n/navigation";
+import type { ChecklistVariant } from "@/lib/checklist-data";
 
 const LS_KEY = "relocost_email_subscribed";
 
 // Форма подписки — общая логика
 function EmailForm({
   source,
+  variant = "foreign",
   compact = false,
   onSuccess,
 }: {
   source: string;
+  variant?: ChecklistVariant;
   compact?: boolean;
   onSuccess?: () => void;
 }) {
@@ -23,6 +26,7 @@ function EmailForm({
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     fd.set("source", source);
+    fd.set("variant", variant);
     startTransition(async () => {
       const result = await submitEmailLead(fd);
       if (result.ok) {
@@ -87,22 +91,29 @@ function EmailForm({
 // 2026-10-13 (маркетинговый аудит): раньше блок обещал «пришлём чек-лист на
 // email», хотя реальной отправки писем в кодовой базе не было (submitEmailLead
 // только писал в email_leads) — чек-лист физически никогда не приходил.
-// Честный фикс: чек-лист уже есть на сайте бесплатно (/checklist) — даём на
-// него прямую ссылку как основной CTA, а email оставляем отдельным,
+// Честный фикс на тот момент: чек-лист уже есть на сайте бесплатно
+// (/checklist) — давали на него прямую ссылку, а email оставляли отдельным,
 // не привязанным к обещанию чек-листа, опциональным действием.
 //
 // 2026-10-29: канал был "мёртвым" (email_leads — 0 строк) — добавлена
-// реальная отправка короткого письма-подтверждения через lib/mailer.ts
-// (app/actions/email-lead.ts, после успешного insert). Формулировка ниже
-// обновлена под то, что теперь реально происходит — без выдуманных функций
-// (чек-лист на email, уведомления об изменении цены в избранном и т.п. не
-// реализованы и здесь не обещаются).
+// реальная отправка короткого письма-подтверждения через lib/mailer.ts.
+//
+// 2026-11-09: почтовая инфраструктура переехала на hello@relocost.ru с
+// настроенными SPF/DKIM/DMARC — обещание «пришлём чек-лист на email» снова
+// честное, вернули его. submitEmailLead теперь получает variant (foreign/
+// russia, проставляется страницей по контексту — город/страна определяют
+// по country_slug, блог по умолчанию foreign) и sendWelcomeMail реально
+// рендерит шаги чек-листа в письмо (lib/checklist-data.ts), а не только
+// короткую благодарность. Прямая ссылка на /checklist остаётся как основной
+// CTA — email это дополнительный, не единственный канал получения.
 export function EmailSignupInline({
   source = "blog",
+  variant = "foreign",
   title = "Чек-лист переезда — бесплатно",
   description = "Пошаговый план: что сделать до и после переезда, документы, финансы, первые недели на новом месте.",
 }: {
   source?: string;
+  variant?: ChecklistVariant;
   title?: string;
   description?: string;
 }) {
@@ -135,9 +146,9 @@ export function EmailSignupInline({
         <span aria-hidden>→</span>
       </Link>
       <p className="mt-5 mb-2 text-xs text-brandy/60">
-        Или оставьте email — пришлем письмо-подтверждение и будем писать только по делу: без рекламы и регулярных рассылок.
+        Или оставьте email — пришлём сам чек-лист письмом, без рекламы и регулярных рассылок.
       </p>
-      <EmailForm source={source} />
+      <EmailForm source={source} variant={variant} />
     </div>
   );
 }

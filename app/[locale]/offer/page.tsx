@@ -309,7 +309,7 @@ export default async function OfferPage({
           <div className="ml-10 space-y-3 text-brandy/85 text-sm leading-relaxed">
             <p>
               {typo(
-                "В случае возникновения разногласий Заказчик направляет Исполнителю письменную претензию на email viktoriakatunkina7k@gmail.com с указанием: ФИО, email, использованного при оплате, описания ситуации и требования.",
+                "В случае возникновения разногласий Заказчик направляет Исполнителю письменную претензию на email hello@relocost.ru с указанием: ФИО, email, использованного при оплате, описания ситуации и требования.",
               )}
             </p>
             <Callout variant="info">
@@ -353,7 +353,7 @@ export default async function OfferPage({
               { label: "Исполнитель", value: "Катункина Виктория Витальевна" },
               { label: "Статус", value: "Самозанятый, плательщик НПД" },
               { label: "ИНН", value: "260503461107" },
-              { label: "Email", value: "viktoriakatunkina7k@gmail.com", href: "mailto:viktoriakatunkina7k@gmail.com" },
+              { label: "Email", value: "hello@relocost.ru", href: "mailto:hello@relocost.ru" },
               { label: "Сайт", value: "relocost.ru", href: "https://relocost.ru" },
             ].map((row) => (
               <div
