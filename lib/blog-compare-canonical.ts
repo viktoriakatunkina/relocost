@@ -65,7 +65,6 @@ export const BLOG_CANONICAL_TO_COMPARE: Record<string, string> = {
   "dubai-ili-abu-dhabi-2026": "abu-dhabi-vs-dubai",
   "dubai-ili-istanbul-2026": "dubai-vs-istanbul",
   "dubai-ili-ras-el-khayma-gde-deshevle-zhit-2026": "dubai-vs-ras-al-khaimah",
-  "dubai-vs-abu-dabi-gde-luchshe-2026": "abu-dhabi-vs-dubai",
   "dubai-vs-bali": "bali-vs-dubai",
   "dubai-vs-bangkok-dlya-pereezda-2026": "bangkok-vs-dubai",
   "dubai-vs-tbilisi-dlya-frilansera-2026": "dubai-vs-tbilisi",
@@ -75,7 +74,6 @@ export const BLOG_CANONICAL_TO_COMPARE: Record<string, string> = {
   "germaniya-vs-polsha-dlya-pereezda-2026": "germany-vs-poland",
   "goroda-germanii-dlya-pereezda-sravnenie-2026": "berlin-vs-munich",
   "gruziya-ili-kazahstan-2026": "georgia-vs-kazakhstan",
-  "gruziya-ili-serbiya-2026": "georgia-vs-serbia",
   // 2026-11-09: ключ "gruziya-ili-armeniya-2026"/"gruziya-vs-armeniya-sravnenie-2026"
   // заменён этим после дедупа 3 дублей-сравнений Грузия/Армения из июльско-августовской
   // волны блога (см. config/blog-redirects.json) — победитель содержит более конкретные
@@ -113,7 +111,6 @@ export const BLOG_CANONICAL_TO_COMPARE: Record<string, string> = {
   "oae-vs-izrail-dlya-pereezda-2026": "israel-vs-uae",
   "pekin-ili-shankhay-gde-deshevle-zhit-2026": "beijing-vs-shanghai",
   "phuket-ili-samui-2026": "phuket-vs-samui",
-  "phuket-vs-bali": "bali-vs-phuket",
   "phuket-vs-chiang-mai-gde-zhit-2026": "chiang-mai-vs-phuket",
   "podgoritsa-ili-budva-2026": "budva-vs-podgorica",
   "port-vs-lissabon-gde-zhit-v-portugalii-2026": "lisbon-vs-porto",
@@ -141,11 +138,9 @@ export const BLOG_CANONICAL_TO_COMPARE: Record<string, string> = {
   "stambul-ili-antaliya-gde-deshevle-zhit-2026": "antalya-vs-istanbul",
   "tailand-vs-vietnam": "thailand-vs-vietnam",
   "tashkent-ili-tbilisi-2026": "tashkent-vs-tbilisi",
-  "tbilisi-ili-yerevan-2026": "tbilisi-vs-yerevan",
   "tbilisi-vs-bali": "bali-vs-tbilisi",
   "torrevieha-ili-alikante-2026": "alicante-vs-torrevieja",
   "turtsiya-ili-gruziya-2026": "georgia-vs-turkey",
-  "turtsiya-vs-gruziya": "georgia-vs-turkey",
   "turtsiya-vs-gruziya-sravnenie-2026": "georgia-vs-turkey",
   "varshava-vs-krakow-gde-zhit-v-polshe-2026": "krakow-vs-warsaw",
   "zadar-ili-pula-gde-deshevle-zhit-v-khorvatii-2026": "pula-vs-zadar",
