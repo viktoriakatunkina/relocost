@@ -16,15 +16,16 @@ export async function generateStaticParams() {
   return [];
 }
 
-export default async function OG({ params }: { params: { slug: string } }) {
-  const meta = await getCountryMeta(params.slug);
+export default async function OG({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const meta = await getCountryMeta(slug);
   const name = meta?.country_ru ?? "Страна";
   const flag = meta?.flag_emoji ?? "";
-  const nameIn = meta ? countryIn(params.slug, name) : name;
+  const nameIn = meta ? countryIn(slug, name) : name;
 
   // Один реальный факт из агрегата цен по стране — та же методика (медиана
   // по городам страны), что на самой странице /country/[slug].
-  const cost = await getCountryCost(params.slug);
+  const cost = await getCountryCost(slug);
   const budgetStr =
     cost && cost.monthlySolo > 0 ? `от ${formatRub(cost.monthlySolo)}/мес` : null;
   const cityCountStr =

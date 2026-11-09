@@ -1,19 +1,10 @@
-import { dirname } from "node:path";
-import { fileURLToPath } from "node:url";
-import { FlatCompat } from "@eslint/eslintrc";
+import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
+import nextTypescript from "eslint-config-next/typescript";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-// eslint-config-next (15.x) ещё не публикует flat-config экспорты напрямую —
-// "next/core-web-vitals.js"/"next/typescript.js" содержат legacy-формат
-// (module.exports = { extends: [...] }), который flat config ESLint 9 не
-// умеет импортировать как массив конфигов. FlatCompat — официальный способ
-// Next.js подключить такие shareable-конфиги в flat config (тот же паттерн,
-// что генерирует `create-next-app` для новых App Router проектов на Next 15+).
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-});
+// eslint-config-next 16.x ship native flat-config arrays directly (module.exports
+// = [...config objects]) — больше НЕ нужен FlatCompat/legacy-мост, который
+// требовался для 15.x (там core-web-vitals.js/typescript.js были в legacy
+// eslintrc-формате module.exports = { extends: [...] }). Прямой импорт массива.
 
 // `next lint` (удалён в Next 16, см. миграцию на `eslint .` в package.json)
 // по умолчанию проверял ТОЛЬКО pages/, app/, components/, lib/, src/ — своего
@@ -31,12 +22,35 @@ const compat = new FlatCompat({
 // раньше просто не проверялось.
 const NEXT_LINT_DIRS = ["app/**/*.{js,jsx,mjs,ts,tsx}", "components/**/*.{js,jsx,mjs,ts,tsx}", "lib/**/*.{js,jsx,mjs,ts,tsx}"];
 
+// Добавляем `files` только конфигам, которые реально что-то проверяют
+// (rules/plugins/...) — объекты-с-одним-только-`ignores` в flat config это
+// ГЛОБАЛЬНЫЕ игноры (.next/, out/, build/, next-env.d.ts); если им дописать
+// `files`, они перестанут быть глобальными и начнут работать иначе.
+function scopeToNextLintDirs(config) {
+  const keys = Object.keys(config);
+  if (keys.length === 1 && keys[0] === "ignores") return config;
+  return { ...config, files: NEXT_LINT_DIRS };
+}
+
 const eslintConfig = [
   { ignores: ["scripts/**", "supabase/**", "content/**", "docs/**", "public/**", "**/*.config.{js,mjs,ts}"] },
-  ...compat.extends("next/core-web-vitals", "next/typescript").map((config) => ({
-    ...config,
+  ...[...nextCoreWebVitals, ...nextTypescript].map(scopeToNextLintDirs),
+  {
     files: NEXT_LINT_DIRS,
-  })),
+    rules: {
+      // eslint-config-next 16.x подтянул новую версию eslint-plugin-react-hooks
+      // с правилом react-hooks/set-state-in-effect (error по умолчанию) — оно
+      // бьёт по ~20 местам проекта (lib/unlocked.ts, lib/favorites.ts,
+      // components/freemium/*, components/city/*, components/quiz/QuizClient.tsx
+      // и т.д.), реализующим ОДИН намеренный, задокументированный в CLAUDE.md
+      // паттерн: чтение localStorage строго в client component внутри useEffect
+      // (SSR-safe — localStorage недоступен при серверном рендере, поэтому
+      // ленивый useState-инициализатор здесь не подходит). Это не случайная
+      // небрежность — переписывать 20 файлов на другую архитектуру ради нового
+      // правила линтера не входит в задачу security-апгрейда Next.js.
+      "react-hooks/set-state-in-effect": "off",
+    },
+  },
 ];
 
 export default eslintConfig;

@@ -79,7 +79,7 @@ const BLOG_SLUG_PATH = /^(?:\/(en|uz))?\/blog\/([^/]+)\/?$/;
 const BLOG_PAGE_ONE_PATH = /^(?:\/(?:en|uz))?\/blog\/page\/1\/?$/;
 const COMPARE_PAIR_PATH = /^(?:\/(?:en|uz))?\/compare\/([a-z][a-z-]*)-vs-([a-z][a-z-]*)\/?$/;
 
-export default function middleware(request: NextRequest) {
+export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (BLOG_PAGE_ONE_PATH.test(pathname)) {

@@ -13,11 +13,12 @@ export async function generateStaticParams() {
   return [];
 }
 
-export default async function OG({ params }: { params: { slug: string } }) {
+export default async function OG({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   const { data: city } = await supabase
     .from("cities")
     .select("id, name_ru, country_ru, flag_emoji, unsplash_url, image_url")
-    .eq("slug", params.slug)
+    .eq("slug", slug)
     .maybeSingle();
 
   const name = city?.name_ru ?? "Город";

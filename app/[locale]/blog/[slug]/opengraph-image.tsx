@@ -13,11 +13,12 @@ export async function generateStaticParams() {
   return [];
 }
 
-export default async function OG({ params }: { params: { slug: string } }) {
+export default async function OG({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   const { data: post } = await supabase
     .from("blog_posts")
     .select("title, seo_title, tag, read_time")
-    .eq("slug", params.slug)
+    .eq("slug", slug)
     .maybeSingle();
 
   const title = post?.seo_title ?? (post?.title ? displayBlogTitle(post.title) : "Статья Relocost");

@@ -17,14 +17,15 @@ export async function generateStaticParams() {
   return [];
 }
 
-export default async function OG({ params }: { params: { pair: string } }) {
+export default async function OG({ params }: { params: Promise<{ pair: string }> }) {
   // /compare/[pair] обслуживает и пары городов, и пары стран (lib/compare и
   // lib/compare-countries) — та же развилка, что в generateMetadata страницы.
+  const { pair } = await params;
   let title = "Сравнение стоимости жизни";
   let flagA = "";
   let flagB = "";
 
-  const parsed = parsePair(params.pair);
+  const parsed = parsePair(pair);
   if (parsed) {
     const [slugA, slugB] = parsed;
     const cityData = await loadCompare(slugA, slugB);

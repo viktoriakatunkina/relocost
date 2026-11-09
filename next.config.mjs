@@ -1,13 +1,24 @@
 import createNextIntlPlugin from "next-intl/plugin";
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 
 // next-intl: путь к i18n/request.ts (конфиг запроса с загрузкой словарей).
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Выключает заголовок "X-Powered-By: Next.js" на каждом ответе — лишний
   // фингерпринт стека без функциональной пользы (не влияет на рантайм/сборку).
   poweredByHeader: false,
+
+  // Этот репозиторий — git worktree внутри `.claude/worktrees/...` того же
+  // relocost/, у родителя тоже есть package-lock.json → Next 16 находит ДВА
+  // лок-файла и сам угадывает workspace root (предупреждение "inferred your
+  // workspace root, but it may not be correct"). Явно фиксируем корень на
+  // сам проект, чтобы file tracing не цеплял файлы снаружи этой директории.
+  outputFileTracingRoot: __dirname,
 
   // Деплой на Node-VPS: nginx + systemd + `next start` читает обычный .next.
   // Без output:"standalone" — он несовместим с `next start` и ломал запуск.
@@ -29,11 +40,13 @@ const nextConfig = {
   // страница строится за миллисекунды, так что лимит там не срабатывает.
   staticPageGenerationTimeout: 300,
 
-  // 301-редиректы дублей блога переехали в middleware.ts (Map, O(1) лукап) —
-  // 793 записи × 2 варианта пути (ru + en|uz) генерировали здесь ~1490
-  // custom routes и Next.js на билде предупреждал "total number of custom
-  // routes exceeds 1000, this can reduce performance" (redirects() матчит
-  // последовательным перебором). См. middleware.ts, blogRedirectsMap.
+  // 301-редиректы дублей блога переехали в proxy.ts (Map, O(1) лукап;
+  // бывший middleware.ts — переименован кодомодом апгрейда на Next 16,
+  // логика 1:1 та же) — 793 записи × 2 варианта пути (ru + en|uz)
+  // генерировали здесь ~1490 custom routes и Next.js на билде предупреждал
+  // "total number of custom routes exceeds 1000, this can reduce
+  // performance" (redirects() матчит последовательным перебором). См.
+  // proxy.ts, blogRedirectsMap.
   async redirects() {
     // Дубль города (2026-09-11): `chiangmai` и `chiang-mai` — один и тот же
     // Чиангмай двумя записями в cities (см. комментарий в lib/country-cost.ts,
@@ -85,6 +98,11 @@ const nextConfig = {
     // Кэш оптимизированных картинок держим дольше, чтобы повторные заходы
     // не пересобирали их заново.
     minimumCacheTTL: 2592000,
+    // Next 16: дефолт images.qualities сузился до [75]. CityHero.tsx — единственное
+    // место в проекте, где задан quality={72} (components/city/CityHero.tsx) —
+    // без явного добавления сюда next/image на билде кидал бы ошибку на этом
+    // значении.
+    qualities: [75, 72],
   },
 };
 
