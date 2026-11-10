@@ -57,6 +57,7 @@ function EmailForm({
           name="email"
           type="email"
           required
+          aria-label="Email"
           placeholder="Ваш email"
           className={
             compact
@@ -128,7 +129,17 @@ export function EmailSignupInline({
   if (subscribed) return null;
 
   return (
-    <div className="mt-10 rounded-3xl border border-dingley/35 bg-surface p-6 md:p-8">
+    <div
+      className="mt-10 rounded-3xl border border-dingley/35 bg-surface p-6 md:p-8"
+      // 2026-11-10 (SEO/UX-аудит, header-forms-ux-1): этот блок рендерится
+      // прямо перед Footer на city/country/blog страницах — на мобильном
+      // под ним находится фиксированная платная панель (StickyBar) или
+      // sticky-CTA блога (BlogStickyCta), оба пишут свою измеренную высоту
+      // в --sticky-bar-height. Без этого отступа кнопка "Получить" формы
+      // физически пряталась под панелью и клик по её месту попадал в
+      // панель, а не в submit (подтверждено hit-test через headless Chrome).
+      style={{ marginBottom: "var(--sticky-bar-height, 0px)" }}
+    >
       <p className="text-brandy/60 text-xs uppercase tracking-wider mb-2">
         Бесплатно
       </p>

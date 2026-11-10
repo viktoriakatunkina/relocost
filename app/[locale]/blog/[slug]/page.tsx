@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
+import { BlogStickyCta } from "@/components/blog/BlogStickyCta";
 import Image from "next/image";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -747,20 +748,11 @@ export default async function BlogPostPage(
           убрано целиком (см. components/blog/EmailSignup.tsx). Лид-магнит
           чек-листа остается доступен выше в потоке статьи — EmailSignupInline. */}
 
-      {/* Sticky bottom CTA — только на мобиле, всегда виден */}
-      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 px-3 pb-3">
-        <Link
-          href={mobileCTAHref}
-          className="flex items-center justify-between gap-3 w-full rounded-2xl bg-surface-elevated/95 backdrop-blur-md border border-copper/30 shadow-2xl px-5 py-3.5 text-cream hover:border-copper/60 transition"
-        >
-          <span className="text-sm font-medium leading-snug">
-            {mobileCTALabel}
-          </span>
-          <span className="shrink-0 px-4 py-2 rounded-pill bg-copper text-pine-tree font-semibold text-sm hover:bg-brandy transition">
-            Открыть
-          </span>
-        </Link>
-      </div>
+      {/* Sticky bottom CTA — только на мобиле, всегда виден. Вынесен в
+          client component (BlogStickyCta), чтобы измерять свою высоту и
+          писать --sticky-bar-height — иначе EmailSignupInline чуть выше по
+          потоку заезжает под этот бар на мобильном (header-forms-ux-1). */}
+      <BlogStickyCta href={mobileCTAHref} label={mobileCTALabel} />
     </main>
   );
 }
