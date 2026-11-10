@@ -14,7 +14,12 @@ import { CITY_CONTENT } from "@/lib/cities-content";
 import { CITY_EXTRA } from "@/lib/cities-content-extra";
 import type { City } from "@/lib/types";
 import { type Locale } from "@/i18n/routing";
-import { buildAlternates, buildRobotsForTranslation } from "@/lib/i18n-seo";
+import {
+  buildAlternates,
+  buildRobotsForTranslation,
+  buildOpenGraphDefaults,
+  buildOgImage,
+} from "@/lib/i18n-seo";
 import { cityName, countryName } from "@/lib/i18n-content";
 import {
   localizeCity,
@@ -31,7 +36,6 @@ import { MonthlyBudget } from "@/components/city/MonthlyBudget";
 import { CostVsMoscow } from "@/components/city/CostVsMoscow";
 import { SecondPersonSummary } from "@/components/city/SecondPersonSummary";
 import { EarnEquivalent } from "@/components/city/EarnEquivalent";
-import { LivingScore } from "@/components/city/LivingScore";
 import { LivingScoreCard } from "@/components/city/LivingScoreCard";
 import { QualityOfLife } from "@/components/city/QualityOfLife";
 import { getCityQuality } from "@/lib/city-quality";
@@ -186,14 +190,32 @@ export async function generateMetadata(
     openGraph: {
       // Профиль города — это не статья. Богатые данные (Place/TouristDestination,
       // гео, цены) отдаём через JSON-LD в <CitySchema>/<ProductSchema>.
+      ...buildOpenGraphDefaults(`/city/${params.slug}`, params.locale),
       title: seo.seo_title ?? undefined,
       description,
       type: "website",
+      // images — явно (см. lib/i18n-seo.ts/buildOgImage): автоматическая
+      // файловая конвенция (opengraph-image.tsx в этом же сегменте) строит
+      // URL с литеральным /ru/-префиксом, который 307-редиректит.
+      images: [
+        buildOgImage(
+          `/city/${params.slug}`,
+          params.locale,
+          "Relocost — стоимость жизни в городе",
+        ),
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: seo.seo_title ?? undefined,
       description,
+      images: [
+        buildOgImage(
+          `/city/${params.slug}`,
+          params.locale,
+          "Relocost — стоимость жизни в городе",
+        ),
+      ],
     },
   };
 }
@@ -500,14 +522,6 @@ export default async function CityPage(
           <DifficultyBars breakdown={content.difficulty_breakdown} />
         </Reveal>
       )}
-
-      <Reveal>
-        <LivingScore
-          city={cityForScore}
-          cityName={name}
-          breakdown={content?.difficulty_breakdown}
-        />
-      </Reveal>
 
       {content?.work && (
         <Reveal>

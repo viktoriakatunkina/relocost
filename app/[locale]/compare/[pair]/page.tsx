@@ -40,7 +40,7 @@ import { SecondPersonSummary } from "@/components/city/SecondPersonSummary";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Footer } from "@/components/Footer";
 import { type Locale } from "@/i18n/routing";
-import { buildAlternates } from "@/lib/i18n-seo";
+import { buildAlternates, buildOpenGraphDefaults, buildOgImage } from "@/lib/i18n-seo";
 import { cityName } from "@/lib/i18n-content";
 
 export const revalidate = 86400;
@@ -104,14 +104,28 @@ export async function generateMetadata(
     const title = delta
       ? `${delta.cheaper === "a" ? aName : bName} или ${delta.cheaper === "a" ? bName : aName}: где дешевле жить в 2026`
       : `${aName} или ${bName}: где дешевле жить в 2026`;
+    const countryPairPath = `/compare/${first}-vs-${second}`;
+    const countryOgDescription = `Где дешевле жить — ${aName} или ${bName}? Цены, виза, сложность переезда.`;
     return {
       title,
       description: `Сравнение стоимости жизни ${countryIn(countries.a.slug, aName)} и ${countryIn(countries.b.slug, bName)} в 2026 году: аренда, продукты, транспорт, ЖКХ, виза и сложность переезда. Реальные цены по городам.`,
-      alternates: buildAlternates(`/compare/${first}-vs-${second}`, params.locale),
+      alternates: buildAlternates(countryPairPath, params.locale),
       openGraph: {
+        ...buildOpenGraphDefaults(countryPairPath, params.locale),
         title,
-        description: `Где дешевле жить — ${aName} или ${bName}? Цены, виза, сложность переезда.`,
+        description: countryOgDescription,
         type: "article",
+        images: [
+          buildOgImage(countryPairPath, params.locale, "Relocost — сравнение стоимости жизни"),
+        ],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title,
+        description: countryOgDescription,
+        images: [
+          buildOgImage(countryPairPath, params.locale, "Relocost — сравнение стоимости жизни"),
+        ],
       },
     };
   }
@@ -126,14 +140,29 @@ export async function generateMetadata(
   const hookTitle = delta
     ? `${delta.cheaper === "a" ? aName : bName} дешевле ${delta.cheaper === "a" ? bName : aName} на ${delta.pct}% — стоимость жизни 2026`
     : t("title", { a: aName, b: bName });
+  const cityPairPath = `/compare/${canonicalPair}`;
+  const cityOgTitle = t("ogTitle", { a: aName, b: bName });
+  const cityOgDescription = t("ogDescription", { a: aName, b: bName });
   return {
     title: hookTitle,
     description: t("description", { a: aName, b: bName }),
-    alternates: buildAlternates(`/compare/${canonicalPair}`, params.locale),
+    alternates: buildAlternates(cityPairPath, params.locale),
     openGraph: {
-      title: t("ogTitle", { a: aName, b: bName }),
-      description: t("ogDescription", { a: aName, b: bName }),
+      ...buildOpenGraphDefaults(cityPairPath, params.locale),
+      title: cityOgTitle,
+      description: cityOgDescription,
       type: "article",
+      images: [
+        buildOgImage(cityPairPath, params.locale, "Relocost — сравнение стоимости жизни"),
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: cityOgTitle,
+      description: cityOgDescription,
+      images: [
+        buildOgImage(cityPairPath, params.locale, "Relocost — сравнение стоимости жизни"),
+      ],
     },
   };
 }

@@ -37,9 +37,13 @@ export function CityPartners() {
   return (
     <section className="max-w-6xl mx-auto px-6 pt-14 md:pt-20">
       <span className="eyebrow">ПАРТНЁРЫ</span>
-      <h2 className="font-serif text-3xl md:text-5xl text-cream mt-4 mb-10">
+      {/* h3, не h2: контент идентичен на всех страницах городов и не несёт
+          уникальной city-специфичной информации — не должен торчать в
+          документ-аутлайне страницы на одном уровне со смысловыми разделами
+          (аудит, #city-partners-h2-ad-block, 2026-11). */}
+      <h3 className="font-serif text-3xl md:text-5xl text-cream mt-4 mb-10">
         Подготовьтесь к переезду
-      </h2>
+      </h3>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {PARTNERS.map((p) => (

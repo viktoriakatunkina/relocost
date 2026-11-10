@@ -9,8 +9,9 @@ import { Header } from "@/components/Header";
 import { FavoritesLimitModal } from "@/components/FavoritesLimitModal";
 import { YandexMetrika } from "@/components/YandexMetrika";
 import { CookieBanner } from "@/components/CookieBanner";
-import { routing, type Locale } from "@/i18n/routing";
+import { routing } from "@/i18n/routing";
 import { getSiteStats } from "@/lib/site-stats";
+import { OG_LOCALE, buildOgImage } from "@/lib/i18n-seo";
 
 const manrope = Manrope({
   subsets: ["latin", "cyrillic"],
@@ -26,13 +27,6 @@ const cormorant = Cormorant_Garamond({
 });
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://relocost.ru";
-
-// OpenGraph locale в формате xx_XX для каждой локали сайта.
-const OG_LOCALE: Record<Locale, string> = {
-  ru: "ru_RU",
-  en: "en_US",
-  uz: "uz_UZ",
-};
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -75,11 +69,20 @@ export async function generateMetadata(
       siteName: "Relocost",
       title: "Relocost — калькулятор стоимости жизни для переезжающих",
       description: descShort,
+      // images — явно (не через автоматическую файловую конвенцию
+      // opengraph-image.tsx): см. комментарий у buildOgImage() в
+      // lib/i18n-seo.ts про баг с литеральным /ru/ в сгенерированном URL.
+      // Это дефолтная картинка главной — страницы, у которых своя
+      // generateMetadata задаёт собственный openGraph (city/country/blog/
+      // compare/rating и т.п.), её не используют: тот объект заменяет этот
+      // целиком, включая images.
+      images: [buildOgImage("/", locale, "Relocost — калькулятор стоимости жизни для переезжающих")],
     },
     twitter: {
       card: "summary_large_image",
       title: "Relocost — калькулятор стоимости жизни для переезжающих",
       description: descShort,
+      images: [buildOgImage("/", locale, "Relocost — калькулятор стоимости жизни для переезжающих")],
     },
     // Явный icons-блок убран 2026-08-24: он дублировал и конфликтовал с
     // автоматическими App Router иконками (app/favicon.ico, app/icon.svg,

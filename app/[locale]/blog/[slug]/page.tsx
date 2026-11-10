@@ -30,7 +30,11 @@ import { Footer } from "@/components/Footer";
 import { EmailSignupInline } from "@/components/blog/EmailSignup";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { defaultLocale, type Locale } from "@/i18n/routing";
-import { buildRuOnlyAlternates } from "@/lib/i18n-seo";
+import {
+  buildRuOnlyAlternates,
+  buildOpenGraphDefaults,
+  buildOgImage,
+} from "@/lib/i18n-seo";
 import { localizeBlogPost } from "@/lib/content-i18n";
 import { BLOG_TAG_FILTER, HIDDEN_BLOG_TAG } from "@/lib/blog-visibility";
 import { BLOG_CANONICAL_TO_COMPARE } from "@/lib/blog-compare-canonical";
@@ -121,6 +125,20 @@ export async function generateMetadata(
   // keyword-stuffed "DN-волна") реально проиндексирована Google. 2026-09-29:
   // закрываем их от индексации явно, раз уж не показываем их нигде на сайте.
   const isHidden = raw.tag === HIDDEN_BLOG_TAG;
+  // Канонический путь статьи — тот же, что уже используется для alternates
+  // ниже (/compare/<pair> для статей-сравнений, иначе /blog/<slug>).
+  // Используем и для og:url/og:image: для comparePair-статей изображение
+  // берём с САМОЙ /compare-страницы (её собственный opengraph-image.tsx
+  // точно соответствует теме, на которую указывает canonical), а не с
+  // блоговского шаблона текущей статьи.
+  const canonicalPath = comparePair
+    ? `/compare/${comparePair}`
+    : `/blog/${canonicalSlug}`;
+  const ogTitle = cleanSeoTitle(post.seo_title) ?? displayBlogTitle(post.title);
+  const ogDescription = post.seo_description ?? undefined;
+  const ogAlt = comparePair
+    ? "Relocost — сравнение стоимости жизни"
+    : "Relocost блог";
   return {
     title: cleanSeoTitle(post.seo_title) ?? post.title,
     description: post.seo_description ?? undefined,
@@ -130,19 +148,25 @@ export async function generateMetadata(
     // которых физически нет (это был тот же русский текст под другим URL).
     // Для статей-сравнений (comparePair) canonical ведёт на /compare — тот
     // маршрут не блоговый, поэтому строим alternates от его пути напрямую.
-    alternates: buildRuOnlyAlternates(
-      comparePair ? `/compare/${comparePair}` : `/blog/${canonicalSlug}`,
-    ),
+    alternates: buildRuOnlyAlternates(canonicalPath),
     openGraph: {
-      title: cleanSeoTitle(post.seo_title) ?? displayBlogTitle(post.title),
-      description: post.seo_description ?? undefined,
+      // defaultLocale (не params.locale): блог не переведён, middleware
+      // переписывает /en|uz/blog/* на /ru/blog/* до резолва [locale]
+      // (см. UNTRANSLATED_SECTION в middleware.ts) — params.locale сюда
+      // всегда приходит уже как "ru", но defaultLocale здесь явный и не
+      // зависит от этой детали реализации middleware.
+      ...buildOpenGraphDefaults(canonicalPath, defaultLocale),
+      title: ogTitle,
+      description: ogDescription,
       type: "article",
       publishedTime: post.created_at,
+      images: [buildOgImage(canonicalPath, defaultLocale, ogAlt)],
     },
     twitter: {
       card: "summary_large_image",
-      title: cleanSeoTitle(post.seo_title) ?? displayBlogTitle(post.title),
-      description: post.seo_description ?? undefined,
+      title: ogTitle,
+      description: ogDescription,
+      images: [buildOgImage(canonicalPath, defaultLocale, ogAlt)],
     },
   };
 }

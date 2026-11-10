@@ -24,7 +24,7 @@ import { Reveal } from "@/components/Reveal";
 import { SiteSchemas } from "@/components/SiteSchemas";
 import { Footer } from "@/components/Footer";
 import { HeroMist, WarmOrbs } from "@/components/decor/Atmosphere";
-import { buildAlternates } from "@/lib/i18n-seo";
+import { buildAlternates, buildOpenGraphDefaults, buildOgImage } from "@/lib/i18n-seo";
 import { type Locale } from "@/i18n/routing";
 
 // Подписи карточек блока «Подборки» на главной берём из уже переведённых
@@ -59,10 +59,34 @@ export async function generateMetadata(
   }
 ) {
   const params = await props.params;
-  // openGraph не переопределяем здесь — наследуем из layout (там per-locale
-  // og:locale ru_RU / en_US / uz_UZ). Задаём только canonical/hreflang.
+  // openGraph ЗАДАЁМ здесь целиком (title/description/url/siteName/locale —
+  // дублируя layout.tsx), а не наследуем, как раньше: главная — ЕДИНСТВЕННАЯ
+  // страница, у которой app/[locale]/opengraph-image.tsx лежит в ТОЙ ЖЕ
+  // папке, что и layout.tsx — Next.js резолвит метаданные layout.tsx и
+  // page.tsx этой папки как ДВА отдельных узла дерева, и у каждого — своя
+  // проверка «есть ли уже openGraph.images в этом узле» (см. mergeMetadata/
+  // mergeStaticMetadata в next/dist/lib/metadata/resolve-metadata.js). Пустой
+  // openGraph на узле page.tsx (как было раньше — просто unset) заставлял
+  // Next.js на ВТОРОМ проходе перезаписать images автоподстановкой файловой
+  // конвенции (с тем же битым литеральным /ru/-префиксом, см. buildOgImage()
+  // в lib/i18n-seo.ts) — даже после того, как узел layout.tsx получил
+  // корректный images. Эмпирически подтверждено локальной сборкой
+  // (2026-11): /ru → og:image совпадал со старым битым URL, /en и /uz —
+  // нет (аудит, #og-image-home-double-metadata-item). У остальных страниц
+  // (city/country/compare/blog/rating) такой папки с layout.tsx+page.tsx
+  // вместе нет — там одного явного openGraph в generateMetadata достаточно.
+  const { cityCount } = await getSiteStats();
+  const ogTitle = "Relocost — калькулятор стоимости жизни для переезжающих";
+  const ogDescription = `Считаем реальный бюджет на жизнь в любом городе. Цены, отзывы и гайды по ${cityCount} городам России и зарубежья.`;
   return {
     alternates: buildAlternates("/", params.locale),
+    openGraph: {
+      ...buildOpenGraphDefaults("/", params.locale),
+      title: ogTitle,
+      description: ogDescription,
+      type: "website",
+      images: [buildOgImage("/", params.locale, ogTitle)],
+    },
   };
 }
 

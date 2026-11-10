@@ -46,7 +46,12 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Footer } from "@/components/Footer";
 import { EmailSignupInline } from "@/components/blog/EmailSignup";
 import { defaultLocale, type Locale } from "@/i18n/routing";
-import { buildAlternates, buildRobotsForTranslation } from "@/lib/i18n-seo";
+import {
+  buildAlternates,
+  buildRobotsForTranslation,
+  buildOpenGraphDefaults,
+  buildOgImage,
+} from "@/lib/i18n-seo";
 import { localizeCountryContent, translatedLocalesFor } from "@/lib/content-i18n";
 import { countryName as localizedCountryName } from "@/lib/i18n-content";
 import {
@@ -134,9 +139,34 @@ export async function generateMetadata(
     // См. lib/i18n-seo.ts.
     robots: buildRobotsForTranslation(params.locale, translatedLocales),
     openGraph: {
+      ...buildOpenGraphDefaults(`/country/${params.slug}`, params.locale),
       title: t("ogTitle", { country: nameTo }),
       description: t("ogDescription", { country: nameTo }),
       type: "website",
+      images: [
+        buildOgImage(
+          `/country/${params.slug}`,
+          params.locale,
+          "Relocost — стоимость жизни в стране",
+        ),
+      ],
+    },
+    // Раньше twitter здесь вообще не задавался — страница целиком наследовала
+    // generic title/description с главной (layout.tsx), а og:image при этом
+    // был свой (автоподстановка файловой конвенции срабатывает по twitter и
+    // openGraph независимо, см. lib/i18n-seo.ts): twitter:title/description
+    // не совпадали с og:title/description на одной и той же странице.
+    twitter: {
+      card: "summary_large_image",
+      title: t("ogTitle", { country: nameTo }),
+      description: t("ogDescription", { country: nameTo }),
+      images: [
+        buildOgImage(
+          `/country/${params.slug}`,
+          params.locale,
+          "Relocost — стоимость жизни в стране",
+        ),
+      ],
     },
   };
 }

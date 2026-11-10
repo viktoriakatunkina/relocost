@@ -16,6 +16,67 @@ export function localizedUrl(path: string, locale: Locale): string {
   return `${SITE_URL}/${locale}${clean}`;
 }
 
+// og:locale в формате xx_XX для каждой локали сайта (единственный источник —
+// раньше дублировался отдельной константой в app/[locale]/layout.tsx).
+export const OG_LOCALE: Record<Locale, string> = {
+  ru: "ru_RU",
+  en: "en_US",
+  uz: "uz_UZ",
+};
+
+// Абсолютный URL og:image/twitter:image для страницы `path` в конкретной
+// локали — строится тем же `localizedUrl()`, что и canonical/hreflang, а НЕ
+// через автоматическую файловую конвенцию Next.js (opengraph-image.tsx в
+// [locale]-сегменте).
+//
+// Почему не файловая конвенция: Next.js сам строит URL такой картинки из
+// ЛИТЕРАЛЬНОГО значения динамического сегмента `locale`, не зная о
+// localePrefix:'as-needed' — для дефолтной локали (ru), у которой в реальных
+// URL нет префикса, автогенерация всё равно подставляет буквальный "/ru/" в
+// адрес картинки. Такой адрес сам next-intl-middleware считает «лишним
+// префиксом» и 307-редиректит на беспрификсный путь — то есть заявленный в
+// og:image/twitter:image URL никогда не резолвится напрямую (аудит,
+// #og-image-locale-redirect, 2026-11). Передавая `images` явно в
+// generateMetadata (openGraph.images И twitter.images — оба, иначе файловая
+// конвенция всё равно подставит свой battled URL в тот из двух тегов, где
+// `images` не указан явно, см. mergeStaticMetadata в next/dist/lib/metadata),
+// мы отключаем автоподстановку и строим корректный, не редиректящий адрес.
+//
+// Для untranslated-разделов (city/country/compare/blog/about — см.
+// middleware.ts UNTRANSLATED_SECTION) `locale`, с которым реально вызывается
+// эта функция, всегда равен routing.defaultLocale: en/uz-запросы к этим
+// разделам middleware переписывает на ru ДО того, как Next.js резолвит
+// [locale]-сегмент, поэтому у таких страниц ПРАВИЛЬНО получать один и тот же
+// (ru, без префикса) адрес картинки на всех трёх внешних URL — это отражает
+// то, что страница по всем трём адресам отдаёт буквально один и тот же HTML.
+// Для страниц с реальным переводом интерфейса (rating, главная) здесь
+// получаются три разных адреса — ровно то, что нужно.
+export function buildOgImage(
+  path: string,
+  locale: Locale,
+  alt: string,
+): { url: string; width: number; height: number; alt: string } {
+  const base = localizedUrl(path, locale).replace(/\/$/, "");
+  return { url: `${base}/opengraph-image`, width: 1200, height: 630, alt };
+}
+
+// Общие OpenGraph-поля (url, siteName, locale), которые теряются на дочерней
+// странице: если generateMetadata там задаёт собственный объект `openGraph`,
+// Next.js заменяет весь объект родителя (см. app/[locale]/layout.tsx)
+// целиком, а не сливает поля (аудит, #og-url-sitename-locale-missing,
+// 2026-11). Разворачивать спредом перед остальными полями:
+//   openGraph: { ...buildOpenGraphDefaults(path, locale), title, description, type }
+export function buildOpenGraphDefaults(
+  path: string,
+  locale: Locale,
+): { url: string; siteName: string; locale: string } {
+  return {
+    url: localizedUrl(path, locale),
+    siteName: "Relocost",
+    locale: OG_LOCALE[locale],
+  };
+}
+
 // alternates для metadata: canonical текущей локали + hreflang на локали, где
 // перевод РЕАЛЬНО существует, и x-default (на дефолтную локаль). Передаём
 // «локале-независимый» путь — тот же для всех языков (языковые версии

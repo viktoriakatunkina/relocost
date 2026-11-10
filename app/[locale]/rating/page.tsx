@@ -9,7 +9,12 @@ import { CrossLinks } from "@/components/CrossLinks";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Footer } from "@/components/Footer";
 import { type Locale } from "@/i18n/routing";
-import { buildAlternates, localizedUrl } from "@/lib/i18n-seo";
+import {
+  buildAlternates,
+  localizedUrl,
+  buildOpenGraphDefaults,
+  buildOgImage,
+} from "@/lib/i18n-seo";
 
 export const revalidate = 86400;
 
@@ -23,15 +28,29 @@ export async function generateMetadata(
   }
 ) {
   const params = await props.params;
+  const ogTitle = "Рейтинг городов для переезда";
+  const ogDescription = "Сравнение городов по доступности, климату и простоте переезда.";
   return {
     title: "Рейтинг городов для переезда 2026 — где лучше жить | Relocost",
     description:
       "Рейтинг городов для переезда по доступности, климату, простоте переезда и инфраструктуре. Сортируйте по любому параметру и сравнивайте направления.",
     alternates: buildAlternates("/rating", params.locale),
     openGraph: {
-      title: "Рейтинг городов для переезда",
-      description: "Сравнение городов по доступности, климату и простоте переезда.",
+      ...buildOpenGraphDefaults("/rating", params.locale),
+      title: ogTitle,
+      description: ogDescription,
       type: "website",
+      images: [
+        buildOgImage("/rating", params.locale, "Relocost — рейтинг городов для переезда"),
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: ogTitle,
+      description: ogDescription,
+      images: [
+        buildOgImage("/rating", params.locale, "Relocost — рейтинг городов для переезда"),
+      ],
     },
   };
 }

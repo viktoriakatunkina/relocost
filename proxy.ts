@@ -218,10 +218,21 @@ export const config = {
   //  - /_next/*          (внутренние ассеты Next)
   //  - /_vercel/*
   //  - служебных SEO/метаданных-роутов в корне (sitemap, robots, manifest,
-  //    opengraph-image, apple-icon — НЕ локализуются, иначе middleware
-  //    перепишет их в /ru/... и они станут 404)
+  //    apple-icon — файлы ВНЕ app/[locale]/, НЕ локализуются, иначе
+  //    middleware перепишет их в /ru/... и они станут 404)
   //  - любых путей с точкой (статика: .jpg, .svg, .ico, .png, .txt ...)
+  //
+  // "opengraph-image" раньше тоже был в этом списке (пока файл лежал в
+  // app/opengraph-image.tsx, вне [locale]) — но 2026-11 его перенесли в
+  // app/[locale]/opengraph-image.tsx (чтобы og:image главной реально
+  // привязался к реальному роуту, см. аудит #og-image-missing-on-home), и
+  // теперь, наоборот, беспрефиксный /opengraph-image (ru) БЕЗ рерайта
+  // middleware 404-ит: как и у любой другой страницы под [locale], без
+  // стандартного as-needed-рерайта в /ru/opengraph-image нет совпадающего
+  // маршрута. /en/opengraph-image и /uz/opengraph-image с префиксом не
+  // зависят от этого исключения вовсе (никогда не матчили литерал
+  // "opengraph-image" от начала пути) — ломался только беспрефиксный ru.
   matcher: [
-    "/((?!api|_next|_vercel|sitemap.xml|robots.txt|manifest.webmanifest|opengraph-image|apple-icon|.*\\..*).*)",
+    "/((?!api|_next|_vercel|sitemap.xml|robots.txt|manifest.webmanifest|apple-icon|.*\\..*).*)",
   ],
 };
