@@ -49,7 +49,7 @@ export const CHECKLIST_STEPS: Record<ChecklistVariant, ChecklistStep[]> = {
       title: "Апостиль и переводы документов",
       description:
         "Диплом, свидетельства о рождении и браке, справки — заранее проставьте апостиль и сделайте присяжный перевод.",
-      link: { href: "/blog/apostil-na-dokumenty-2026", label: "Где поставить апостиль и сколько это стоит" },
+      link: { href: "/blog/apostil-dokumentov-dlya-pereezda-2026", label: "Где поставить апостиль и сколько это стоит" },
     },
     {
       id: "money",
@@ -73,7 +73,7 @@ export const CHECKLIST_STEPS: Record<ChecklistVariant, ChecklistStep[]> = {
       title: "Откройте местный счёт и карту",
       description:
         "Локальная карта нужна для аренды, связи и повседневных платежей. Уточните список документов заранее.",
-      link: { href: "/blog/kak-otkryt-schet-v-zarubezhnom-banke-2026", label: "Как открыть счёт в зарубежном банке" },
+      link: { href: "/blog/gde-proshche-otkryt-schet-reyting-stran-2026", label: "Как открыть счёт в зарубежном банке" },
     },
     {
       id: "sim",
@@ -88,7 +88,7 @@ export const CHECKLIST_STEPS: Record<ChecklistVariant, ChecklistStep[]> = {
       title: "Оформите медицинскую страховку",
       description:
         "До получения местной страховки держите действующий полис путешественника с адекватным покрытием.",
-      link: { href: "/blog/meditsinskaya-strahovka-za-rubezhom", label: "Как выбрать медицинскую страховку" },
+      link: { href: "/blog/medicinskaya-strahovka-za-rubezhom", label: "Как выбрать медицинскую страховку" },
     },
     {
       id: "rent",

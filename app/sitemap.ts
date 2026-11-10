@@ -290,7 +290,14 @@ function languagesFor(
 // hreflang-альтернатами (так Google понимает языковые версии одной страницы).
 type Entry = {
   path: string;
-  lastModified: Date;
+  // Опционально (находка форензик-аудита #3, 2026-11): у части страниц
+  // (списки /list/*, пары /compare/*, маршруты /city/*/trip, архив блога)
+  // нет никакой реальной «даты последнего изменения» — раньше сюда клали
+  // `now = new Date()`, и сотни URL получали идентичный lastmod с точностью
+  // до миллисекунды генерации сайтмапа, который «плывёт» на каждую
+  // регенерацию (revalidate=3600). Отсутствие lastModified честнее лжи о
+  // свежести — Google нейтрально относится к его отсутствию.
+  lastModified?: Date;
   changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
   priority: number;
   // Локали, на которые страница реально переведена (ru подразумевается).
@@ -310,7 +317,9 @@ function expand(entries: Entry[]): MetadataRoute.Sitemap {
       if (!(locale in languages)) continue;
       out.push({
         url: urlFor(e.path, locale),
-        lastModified: e.lastModified,
+        // Next.js принимает lastModified опционально (string | Date | undefined) —
+        // при undefined поле <lastmod> в sitemap.xml просто не выводится.
+        ...(e.lastModified ? { lastModified: e.lastModified } : {}),
         changeFrequency: e.changeFrequency,
         priority: e.priority,
         alternates: { languages },
@@ -343,9 +352,32 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
 
   const now = new Date();
+  // Находка форензик-аудита #3 (2026-11): раньше `now` (момент генерации
+  // сайтмапа) подставлялся как lastModified статичным хаб-страницам, у
+  // которых нет собственной «даты последней content-правки» — при
+  // revalidate=3600 значение плыло на каждую регенерацию, и сотни URL в
+  // сумме получали совпадающий lastmod с точностью до миллисекунды. Для
+  // страниц, где контент правится не каждый час (а когда реально меняется
+  // текст/вёрстка), честнее зафиксированная дата последней такой правки —
+  // обновлять эту константу вручную при следующей content-правке одной из
+  // этих страниц, а не на каждый build/деплой.
+  const STATIC_CONTENT_LAST_MODIFIED = new Date("2026-11-10T00:00:00.000Z");
   const countries = Array.from(
     new Set(cityRows.map((c) => c.country_slug).filter(Boolean)),
   );
+  // Реальная дата «последнего изменения» страны — не хранится отдельно, но
+  // можно честно вывести из того же cityRows, который уже загружен выше: это
+  // максимум updated_at среди городов этой страны (чем свежее данные по её
+  // городам, тем свежее агрегированная страница страны). Если ни у одного
+  // города нет updated_at — лучше не указывать lastModified вовсе, чем
+  // врать текущим моментом (см. комментарий у типа Entry выше).
+  const countryLastModified = new Map<string, Date>();
+  for (const c of cityRows) {
+    if (!c.country_slug || !c.updated_at) continue;
+    const d = new Date(c.updated_at);
+    const prev = countryLastModified.get(c.country_slug);
+    if (!prev || d > prev) countryLastModified.set(c.country_slug, d);
+  }
 
   // Какие города/страны реально переведены на en/uz. Читает те же JSON из
   // content/i18n, что и страницы, с общим кешем в пределах процесса — то есть
@@ -370,20 +402,38 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // новостей — см. комментарий в начале функции).
 
   const entries: Entry[] = [
+    // "/" и "/countries" честно оставлены на `now`: обе страницы правда
+    // регенерируются по расписанию (revalidate) с живыми данными (счётчики
+    // городов/статистика) — и это всего 1 запись каждая (не вносят вклад в
+    // «сотни одинаковых lastmod» из находки #3.
     { path: "/", lastModified: now, changeFrequency: "weekly", priority: 1.0 },
     { path: "/countries", lastModified: now, changeFrequency: "weekly", priority: 0.8 },
-    { path: "/about", lastModified: now, changeFrequency: "monthly", priority: 0.5 },
-    { path: "/search", lastModified: now, changeFrequency: "monthly", priority: 0.6 },
-    { path: "/quiz", lastModified: now, changeFrequency: "monthly", priority: 0.8 },
-    { path: "/rating", lastModified: now, changeFrequency: "weekly", priority: 0.7 },
+    // /about, /search, /quiz, /rating, /compare (хаб), /checklist, /embed —
+    // статичные редакторские страницы без собственной даты правки в коде.
+    // Фиксированная константа вместо `now` (находка #3) — обновлять её
+    // руками при следующей content-правке одной из этих страниц.
+    { path: "/about", lastModified: STATIC_CONTENT_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.5 },
+    { path: "/search", lastModified: STATIC_CONTENT_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.6 },
+    { path: "/quiz", lastModified: STATIC_CONTENT_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.8 },
+    { path: "/rating", lastModified: STATIC_CONTENT_LAST_MODIFIED, changeFrequency: "weekly", priority: 0.7 },
     // Хаб /compare (2026-10-29): раньше точки входа в 89 готовых сравнений
     // не было вообще (curl /compare → 404) — ни в sitemap, ни в навигации.
-    { path: "/compare", lastModified: now, changeFrequency: "weekly", priority: 0.7 },
-    { path: "/checklist", lastModified: now, changeFrequency: "monthly", priority: 0.6 },
-    { path: "/embed", lastModified: now, changeFrequency: "monthly", priority: 0.5 },
+    { path: "/compare", lastModified: STATIC_CONTENT_LAST_MODIFIED, changeFrequency: "weekly", priority: 0.7 },
+    { path: "/checklist", lastModified: STATIC_CONTENT_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.6 },
+    { path: "/embed", lastModified: STATIC_CONTENT_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.5 },
+    // 6 страниц из находки #2 — отдавали 200/index,follow, но не попадали в
+    // sitemap.xml ни одной записью.
+    // /contacts генерируется на все 3 локали (generateStaticParams), как
+    // /match ниже — хотя сам текст страницы хардкожен по-русски (как и
+    // /about), hreflang для неё уже заявлен в её собственной generateMetadata
+    // (buildAlternates без translatedLocales = все локали) — здесь просто
+    // следуем тому же контракту, через общий expand().
+    { path: "/contacts", lastModified: STATIC_CONTENT_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.5 },
     ...getAllListSlugs().map((slug) => ({
       path: `/list/${slug}`,
-      lastModified: now,
+      // Нет собственной даты у списка (LISTS — статический справочник без
+      // updated_at) — убираем lastModified вовсе вместо лжи текущим моментом
+      // (находка #3: 65 списков × 3 локали = 195 URL делили один `now`).
       changeFrequency: "weekly" as const,
       priority: 0.7,
     })),
@@ -411,16 +461,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.75,
       translatedLocales: cityL(c.slug),
     })),
+    // /match — подбор города по приоритетам, тоже генерируется на все 3
+    // локали (generateStaticParams), как /contacts выше. Находка #2.
+    { path: "/match", lastModified: STATIC_CONTENT_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.6 },
     ...countries.map((slug) => ({
       path: `/country/${slug}`,
-      lastModified: now,
+      // Реальная дата вместо `now` (находка #3): максимум updated_at среди
+      // городов страны. Если ни у одного города нет updated_at — лучше не
+      // указывать lastModified вовсе, чем врать текущим моментом.
+      lastModified: countryLastModified.get(slug),
       changeFrequency: "monthly" as const,
       priority: 0.8,
       translatedLocales: countryL(slug),
     })),
+    // Пары сравнения (города и страны) — находка #3: нет никакой логики
+    // «дата последнего пересчёта» ни для одной из них, раньше тут тоже был
+    // `now`. Убираем lastModified вовсе — честнее, чем врать актуальностью
+    // (66 городских × 3 локали + 23 страновые делили один и тот же `now`).
     ...comparePairs.map((pair) => ({
       path: `/compare/${pair}`,
-      lastModified: now,
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),
@@ -431,7 +490,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // спрос на «X или Y» на уровне стран подтверждён подсказками.
     ...countryComparePairSlugs().map((pair) => ({
       path: `/compare/${pair}`,
-      lastModified: now,
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),
@@ -445,26 +503,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // по этим адресам русскую версию rewrite'ом, а canonical у них указывает на
   // бесперфиксный /blog/... — в сайтмапе им делать нечего.
   const blogEntries: Entry[] = [
-    { path: "/blog", lastModified: now, changeFrequency: "weekly", priority: 0.7 },
+    { path: "/blog", lastModified: STATIC_CONTENT_LAST_MODIFIED, changeFrequency: "weekly", priority: 0.7 },
     // Страницы архива блога — транзитные списки, через них краулер доходит
     // до статей, на которые с /blog нет серверных ссылок (список листается
     // на клиенте). Приоритет низкий: ценность в ссылках, не в самих списках.
+    // Нет собственной даты у страницы листинга (находка #3: раньше `now` —
+    // десятки страниц архива делили один и тот же момент генерации) —
+    // lastModified не указываем вовсе.
     ...Array.from({ length: archivePageCount(posts.length) }, (_, i) => i + 1).map((n) => ({
       path: `/blog/page/${n}`,
-      lastModified: now,
       changeFrequency: "weekly" as const,
       priority: 0.4,
     })),
     ...posts.map((p) => ({
       path: `/blog/${p.slug}`,
-      lastModified: p.created_at ? new Date(p.created_at) : now,
+      lastModified: p.created_at ? new Date(p.created_at) : undefined,
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),
   ];
   const blogSitemap: MetadataRoute.Sitemap = blogEntries.map((e) => ({
     url: urlFor(e.path, routing.defaultLocale),
-    lastModified: e.lastModified,
+    ...(e.lastModified ? { lastModified: e.lastModified } : {}),
     changeFrequency: e.changeFrequency,
     priority: e.priority,
   }));
@@ -472,30 +532,53 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // «Маршруты на день» — контент только на ru (dynamicParams=false, en/uz
   // не сгенерированы), поэтому НЕ идёт через expand() (размножил бы на все
   // локали и дал битые /en//uz-ссылки на 404). Одна ru-запись на город.
+  // CITY_ROUTES — статический справочник без даты правки (находка #3: 177
+  // маршрутов делили один и тот же `now`) — lastModified не указываем.
   const tripEntries: MetadataRoute.Sitemap = Object.keys(CITY_ROUTES).map((slug) => ({
     url: urlFor(`/city/${slug}/trip`, routing.defaultLocale),
-    lastModified: now,
     changeFrequency: "monthly" as const,
     priority: 0.6,
   }));
 
   // ── Новости: только ru, тот же принцип, что у блога (не переведены). ────
   const newsEntries: Entry[] = [
-    { path: "/news", lastModified: now, changeFrequency: "daily", priority: 0.7 },
+    { path: "/news", lastModified: STATIC_CONTENT_LAST_MODIFIED, changeFrequency: "daily", priority: 0.7 },
     ...newsItems.map((n) => ({
       path: `/news/${n.slug}`,
-      lastModified: n.created_at ? new Date(n.created_at) : now,
+      lastModified: n.created_at ? new Date(n.created_at) : undefined,
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),
   ];
   const newsSitemap: MetadataRoute.Sitemap = newsEntries.map((e) => ({
     url: urlFor(e.path, routing.defaultLocale),
-    lastModified: e.lastModified,
+    ...(e.lastModified ? { lastModified: e.lastModified } : {}),
+    changeFrequency: e.changeFrequency,
+    priority: e.priority,
+  }));
+
+  // ── Находка #2: 4 юридические/тарифные страницы, статичные только на ru
+  // (generateStaticParams возвращает только { locale: "ru" }) — кладём БЕЗ
+  // expand на en/uz, тем же способом, что уже сделано для /blog и /news
+  // выше (прямая запись в итоговый массив, без hreflang-альтернейтов).
+  const ruOnlyStaticSitemap: MetadataRoute.Sitemap = [
+    { path: "/privacy", changeFrequency: "yearly" as const, priority: 0.4 },
+    { path: "/tariffs", changeFrequency: "monthly" as const, priority: 0.6 },
+    { path: "/offer", changeFrequency: "yearly" as const, priority: 0.4 },
+    { path: "/project", changeFrequency: "monthly" as const, priority: 0.5 },
+  ].map((e) => ({
+    url: urlFor(e.path, routing.defaultLocale),
+    lastModified: STATIC_CONTENT_LAST_MODIFIED,
     changeFrequency: e.changeFrequency,
     priority: e.priority,
   }));
 
   // /favorites в sitemap не включаем (noindex). /search индексируется — он выше.
-  return [...expand(entries), ...blogSitemap, ...newsSitemap, ...tripEntries];
+  return [
+    ...expand(entries),
+    ...blogSitemap,
+    ...newsSitemap,
+    ...tripEntries,
+    ...ruOnlyStaticSitemap,
+  ];
 }

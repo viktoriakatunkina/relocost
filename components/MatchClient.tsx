@@ -291,6 +291,13 @@ function MatchRow({
 
 export function MatchClient({ cities }: { cities: CityWithBudget[] }) {
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
+  // Находка форензик-аудита #6: раньше write-эффект ниже писал ?r= в URL
+  // через 500мс ПОСЛЕ ЛЮБОГО визита, даже без единого действия пользователя
+  // — prefs стартует с DEFAULT_PREFS, ranked считается от них уже на первом
+  // рендере. Это перетирало ?r= из шаренной ссылки чужим (дефолтным)
+  // результатом. hasInteracted взводится только в set() (реальное изменение
+  // слайдера/веса пользователем) — до этого write-эффект не трогает URL.
+  const [hasInteracted, setHasInteracted] = useState(false);
   // До 2 городов для сравнения — простой выбор прямо в результатах (не
   // отдельная страница/логика): ведет на /compare/[a]-vs-[b], где уже готово
   // предложение купить бюджет по обоим сразу дешевле (CompareBundleCTA).
@@ -326,6 +333,7 @@ export function MatchClient({ cities }: { cities: CityWithBudget[] }) {
   }, []);
 
   function set<K extends keyof Prefs>(key: K, val: Prefs[K]) {
+    setHasInteracted(true);
     setPrefs(p => ({ ...p, [key]: val }));
   }
 
@@ -354,6 +362,10 @@ export function MatchClient({ cities }: { cities: CityWithBudget[] }) {
   // Пишем топ-2 совпадения в URL — с debounce, чтобы не дёргать replace на
   // каждое мгновенное изменение слайдера, только когда веса устоялись.
   useEffect(() => {
+    // Не трогаем URL, пока пользователь не взаимодействовал ни разу —
+    // иначе на /match и на /match?r=a,b (визит по шаренной ссылке) результат
+    // по DEFAULT_PREFS перезаписывал ?r= сам, без единого клика (находка #6).
+    if (!hasInteracted) return;
     if (ranked.length === 0) return;
     const next = ranked.slice(0, 2).map(r => r.city.slug).join(",");
     const timer = setTimeout(() => {
@@ -363,7 +375,7 @@ export function MatchClient({ cities }: { cities: CityWithBudget[] }) {
       router.replace({ pathname, query: Object.fromEntries(params.entries()) }, { scroll: false });
     }, 500);
     return () => clearTimeout(timer);
-  }, [ranked, pathname, router]);
+  }, [ranked, pathname, router, hasInteracted]);
 
   const topMatch = ranked[0];
   const shareText = topMatch

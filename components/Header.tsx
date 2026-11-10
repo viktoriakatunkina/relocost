@@ -37,6 +37,11 @@ export async function Header() {
     { href: "/checklist", label: t("checklist"), icon: "check" as const },
     { href: "/tariffs", label: tf("tariffs"), icon: "coins" as const },
     { href: "/about", label: tf("about"), icon: "info" as const },
+    // Находка форензик-аудита #7: /contacts была недостижима из мобильного
+    // бургера (только в футере, до которого на мобильном нужно долго
+    // скроллить) — rating/compare/checklist/tariffs/about уже тут есть,
+    // contacts был единственным пропуском в этом расширенном списке.
+    { href: "/contacts", label: tf("contacts"), icon: "mail" as const },
   ] as const;
 
   return (

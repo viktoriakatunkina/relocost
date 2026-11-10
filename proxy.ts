@@ -2,6 +2,7 @@ import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
 import blogRedirectsConfig from "./config/blog-redirects.json";
+import translatedContentManifest from "./config/translated-content-manifest.json";
 
 // next-intl middleware: определяет локаль и переписывает запрос на
 // app/[locale]/... . Для ru (as-needed) — без префикса.
@@ -30,13 +31,48 @@ const intlMiddleware = createMiddleware(routing);
 // /news — тот же принцип: новости пишутся и публикуются только на русском
 // (см. scripts/seed-50-news-sep2026.mjs), переводов не будет по дизайну.
 //
-// 2026-09-30 (SEO-аудит): тот же разнобой языков подтверждён ещё на 4
-// разделах — /city, /country, /compare тянут текст (intro/визы/сравнения)
-// из Supabase/COUNTRY_CONTENT, где есть только русский; /about — статичная
-// редакторская страница, целиком захардкожена по-русски в самом компоненте,
-// даже H1 не переведён. Только /, /search и другие UI-only страницы (чистый
-// next-intl без БД-контента) реально переведены — их в список НЕ добавляем.
-const UNTRANSLATED_SECTION = /^\/(?:en|uz)(\/(?:blog|news|city|country|compare|about)(?:\/.*)?)$/;
+// 2026-09-30 (SEO-аудит): тот же разнобой языков подтверждён ещё на 3
+// разделах — /compare тянет сравнение из Supabase/COUNTRY_CONTENT, где есть
+// только русский; /about — статичная редакторская страница, целиком
+// захардкожена по-русски в самом компоненте, даже H1 не переведён. Только
+// /, /search и другие UI-only страницы (чистый next-intl без БД-контента)
+// реально переведены — их в список НЕ добавляем.
+//
+// /city и /country были в этом списке до 2026-11 — находка форензик-аудита
+// #1: regex рероутил ВСЕ /en|uz/city и /en|uz/country безусловно, хотя к
+// этому моменту 99 городов и 25 стран уже имели полноценный перевод в
+// content/i18n/{en,uz}/{cities,countries}/*.json (см. lib/content-i18n.ts) —
+// sitemap.ts честно заявлял hreflang на эти переводы, а живой HTTP всё равно
+// отдавал русский рероутом. Теперь /city и /country проверяются per-slug
+// ниже (CITY_COUNTRY_PATH + translatedSlugs) — рероут на ru остаётся только
+// для городов/стран, у которых перевода правда нет.
+const UNTRANSLATED_SECTION = /^\/(?:en|uz)(\/(?:blog|news|compare|about)(?:\/.*)?)$/;
+
+// Манифест переведённых слагов (config/translated-content-manifest.json,
+// генерируется scripts/gen-translated-content-manifest.mjs) — статический
+// JSON-import, как blogRedirectsConfig выше: middleware по умолчанию живёт в
+// Edge Runtime без доступа к node:fs, живое чтение content/i18n/**/*.json
+// отсюда невозможно. Сеты строятся один раз при старте модуля.
+type TranslatedManifest = Record<"en" | "uz", Record<"cities" | "countries", string[]>>;
+const manifest = translatedContentManifest as TranslatedManifest;
+const translatedSlugs: Record<"en" | "uz", Record<"cities" | "countries", Set<string>>> = {
+  en: { cities: new Set(manifest.en.cities), countries: new Set(manifest.en.countries) },
+  uz: { cities: new Set(manifest.uz.cities), countries: new Set(manifest.uz.countries) },
+};
+
+// /city/<slug>/trip — ВСЕГДА на ru, независимо от перевода текста города: у
+// маршрутов на день dynamicParams=false и generateStaticParams отдаёт
+// ТОЛЬКО { locale: "ru" } (app/[locale]/city/[slug]/trip/page.tsx) — это
+// структурное ограничение, en/uz там не существует вообще ни для одного
+// города. Матчится и обрабатывается в middleware() РАНЬШЕ CITY_COUNTRY_PATH
+// ниже (возвращает раньше, чем тот успеет что-то сделать с тем же путём).
+const CITY_TRIP_PATH = /^\/(?:en|uz)(\/city\/[^/]+\/trip(?:\/.*)?)$/;
+
+// /en|uz/(city|country)/<slug>(/<rest>)? — per-slug проверка перевода для
+// всего остального в этих двух разделах (сама страница города/страны,
+// /city/<slug>/budget, /city/<slug>/prices — все три генерируются статикой
+// на все 3 локали с dynamicParams=true, см. соответствующие page.tsx).
+const CITY_COUNTRY_PATH = /^\/(en|uz)\/(city|country)\/([^/]+)(\/.*)?$/;
 
 // ───────────────────────────────────────────────────────────────────────────
 // Редиректы дублей блога (перенесено из next.config.mjs redirects(), см. git
@@ -132,6 +168,47 @@ export default function proxy(request: NextRequest) {
     url.pathname = `/${routing.defaultLocale}${match[1]}`;
     return NextResponse.rewrite(url);
   }
+
+  // /city/<slug>/trip — структурно ru-only (см. комментарий у CITY_TRIP_PATH
+  // выше), проверяется ПЕРЕД CITY_COUNTRY_PATH ниже и всегда рероутит на ru
+  // независимо от того, переведён ли сам город.
+  const tripMatch = pathname.match(CITY_TRIP_PATH);
+  if (tripMatch) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${routing.defaultLocale}${tripMatch[1]}`;
+    return NextResponse.rewrite(url);
+  }
+
+  // /en|uz/city/<slug>(/...) и /en|uz/country/<slug>(/...) — находка
+  // форензик-аудита #1: раньше рероутились на ru безусловно (были в
+  // UNTRANSLATED_SECTION). Теперь — per-slug: рероут на ru только если у
+  // ЭТОГО конкретного города/страны правда нет перевода в
+  // config/translated-content-manifest.json. Если перевод есть — пропускаем
+  // дальше, в intlMiddleware, который отрендерит настоящую en/uz-версию.
+  const cityCountryMatch = pathname.match(CITY_COUNTRY_PATH);
+  if (cityCountryMatch) {
+    const [, locale, kind, rawSlug] = cityCountryMatch;
+    let slug = rawSlug;
+    try {
+      slug = decodeURIComponent(rawSlug);
+    } catch {
+      // Битая percent-encoding — используем как есть, лукап просто не найдёт.
+    }
+    const kindKey = kind === "city" ? "cities" : "countries";
+    const isTranslated = translatedSlugs[locale as "en" | "uz"][kindKey].has(slug);
+    if (!isTranslated) {
+      const url = request.nextUrl.clone();
+      // /en/city/slug(/budget|/prices)? → /ru/city/slug(/budget|/prices)? —
+      // отсекаем префикс локали, оставляя остальной путь как есть (та же
+      // схема, что у UNTRANSLATED_SECTION выше).
+      url.pathname = pathname.replace(/^\/(?:en|uz)/, `/${routing.defaultLocale}`);
+      return NextResponse.rewrite(url);
+    }
+    // Переведено — явно отдаём intlMiddleware, не проваливаемся в общий
+    // случай ниже (там то же самое, но так нагляднее порядок проверок).
+    return intlMiddleware(request);
+  }
+
   return intlMiddleware(request);
 }
 

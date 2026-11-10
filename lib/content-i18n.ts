@@ -104,6 +104,12 @@ async function loadJson<T>(
 // Есть ли у объекта хоть одно непустое переведённое поле (строка, массив
 // строк или массив объектов со строками). Пустой/битый файл переводом не
 // считаем — иначе он даст ложный hreflang ровно так же, как его отсутствие.
+//
+// Та же логика продублирована в scripts/gen-translated-content-manifest.mjs
+// (генератор config/translated-content-manifest.json, который читает
+// middleware.ts — Edge Runtime там без node:fs, поэтому per-slug проверка
+// перевода в middleware идёт через статический JSON-манифест, а не через
+// это чтение с диска). Меняешь эту функцию — синхронизируй копию там же.
 function hasAnyTranslatedField(value: unknown): boolean {
   if (typeof value === "string") return value.trim().length > 0;
   if (Array.isArray(value)) return value.some(hasAnyTranslatedField);

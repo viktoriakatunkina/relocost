@@ -17,7 +17,8 @@ type IconName =
   | "info"
   | "news"
   | "list"
-  | "scale";
+  | "scale"
+  | "mail";
 
 interface NavItem {
   href: string;
@@ -155,6 +156,13 @@ function NavIcon({ name }: { name: IconName }) {
           <path d="M5 7 2.5 13a2.5 2.5 0 0 0 5 0L5 7z" />
           <path d="M19 7l-2.5 6a2.5 2.5 0 0 0 5 0L19 7z" />
           <line x1="8.5" y1="21" x2="15.5" y2="21" />
+        </svg>
+      );
+    case "mail":
+      return (
+        <svg {...common}>
+          <rect x="2" y="4" width="20" height="16" rx="2" />
+          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
         </svg>
       );
   }
