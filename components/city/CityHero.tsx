@@ -1,10 +1,10 @@
 import { Link } from "@/i18n/navigation";
-import Image from "next/image";
 import type { City } from "@/lib/types";
-import { cityPhotoSrc, isR2Src, isUnsplashSrc } from "@/lib/photo";
+import { cityPhotoSrc } from "@/lib/photo";
 import { getDifficulty } from "@/lib/difficulty";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { ShareButton } from "@/components/ShareButton";
+import { CityHeroImage } from "@/components/city/CityHeroImage";
 import { typo } from "@/lib/typography";
 
 const GRADIENTS: Record<string, string> = {
@@ -36,19 +36,10 @@ export function CityHero({ city }: { city: City }) {
   return (
     <section className="relative overflow-hidden bg-pine-tree">
       {photo ? (
-        <Image
+        <CityHeroImage
           src={photo}
           alt={`${city.name_ru} — ${city.country_ru}`}
-          fill
-          priority
-          fetchPriority="high"
-          loading="eager"
-          sizes="100vw"
-          quality={72}
-          placeholder="blur"
-          blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAEElEQVR42mOQUmSFIwbiOABphAQBZ5neoAAAAABJRU5ErkJggg=="
-          className="object-cover"
-          unoptimized={isR2Src(photo) || isUnsplashSrc(photo)}
+          gradient={gradient}
         />
       ) : (
         <div

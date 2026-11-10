@@ -224,7 +224,12 @@ export function MobileNav({
         aria-label={open ? "Закрыть меню" : "Открыть меню"}
         aria-expanded={open}
         onClick={toggle}
-        className="flex md:hidden items-center justify-center w-10 h-10 rounded-xl text-brandy hover:text-cream hover:bg-cream/10 transition"
+        // 2026-11-10: синхронизирован с хедером (components/Header.tsx) —
+        // там breakpoint десктоп-навигации/бургера поднят с md (768px) на
+        // lg (1024px), чтобы на 768–1023px не было ни горизонтального
+        // скролла от несжимающейся десктоп-навигации, ни (как было до этой
+        // правки) полного отсутствия и десктоп-меню, и бургера одновременно.
+        className="flex lg:hidden items-center justify-center w-10 h-10 rounded-xl text-brandy hover:text-cream hover:bg-cream/10 transition"
       >
         {open ? (
           <svg

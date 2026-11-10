@@ -55,8 +55,18 @@ export async function Header() {
           <Logo variant="horizontal" size="md" withHover />
         </Link>
 
-        {/* Десктопная навигация — скрыта на мобильном */}
-        <nav className="hidden md:flex items-center gap-1 text-sm">
+        {/* Десктопная навигация — скрыта на мобильном и планшете.
+            2026-11-10 (мобильный аудит): была на md: (768px), но реальная
+            ширина содержимого (7 пунктов + «Избранное» + CTA «Посчитать»)
+            — около 800px, не помещается в 768px. На ЛЮБОМ устройстве шириной
+            768–1023px (iPad mini/Air портрет и т.п.) это вызывало
+            горизонтальный скролл на ВСЕХ страницах сайта (хедер общий, не
+            только city-страницы) — document.scrollWidth=965 при
+            innerWidth=768 было стабильно на каждой проверенной странице.
+            lg: (1024px) — первая точка, где контенту гарантированно хватает
+            места; burger-меню (ниже) сдвинуто на тот же breakpoint, чтобы не
+            было разрыва без вообще никакой навигации. */}
+        <nav className="hidden lg:flex items-center gap-1 text-sm">
           {nav.map((item) => (
             <Link key={item.href} href={item.href} className={NAV_ITEM_CLASS}>
               {item.label}
@@ -75,7 +85,7 @@ export async function Header() {
             2026-09-27: переключатель языка убран из UI по всему хедеру
             (десктоп + мобайл) — сайт пока отказался от en/uz-перевода,
             механизм i18n/middleware не трогаем, просто скрыли переключатель. */}
-        <div className="flex md:hidden items-center gap-2">
+        <div className="flex lg:hidden items-center gap-2">
           <MobileNav
             nav={mobileNav}
             favoritesLabel={t("favorites")}

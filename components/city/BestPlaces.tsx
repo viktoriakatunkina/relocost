@@ -40,9 +40,18 @@ function PlaceCard({ p }: { p: CityContent["best_places"][number] }) {
         </div>
       )}
       <div className="p-6 md:p-7">
-        <div className="flex items-start justify-between gap-3 mb-3">
+        {/* 2026-11-10 (мобильный аудит): на узких экранах длинный
+            непереносимый лейбл («Достопримечательность», 21 символ, самый
+            длинный в TYPE_LABELS) в паре с двух-трёхстрочным названием места
+            не помещался в одну строку с shrink-0 + flex-wrap:nowrap —
+            обрезался border-radius/overflow-hidden карточки (воспроизвелось
+            не только у новых городов: Караганда, тип "Карлаг", тоже режется
+            без этого фикса). flex-wrap переносит чип на отдельную строку
+            вместо обрезки; ml-auto на чипе держит его у правого края и на
+            обёрнутой строке тоже. */}
+        <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 mb-3">
           <h3 className="font-serif text-2xl text-cream leading-tight text-pretty">{p.name}</h3>
-          <span className="chip chip-accent shrink-0">
+          <span className="chip chip-accent shrink-0 ml-auto">
             {TYPE_LABELS[p.type]}
           </span>
         </div>
