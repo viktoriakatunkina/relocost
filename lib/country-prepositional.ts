@@ -115,6 +115,9 @@ const CASES: Record<string, CountryCase> = {
     accusative: "Северную Македонию",
     genitive: "Северной Македонии",
   },
+  // 2026-11-10: Норвегия — новая страна каталога (Осло), см. lib/visa.ts
+  // этой волны.
+  norway: { prepositional: "Норвегии", accusative: "Норвегию", genitive: "Норвегии" },
   oman: { prepositional: "Омане", accusative: "Оман", genitive: "Омана" },
   panama: { prepositional: "Панаме", accusative: "Панаму", genitive: "Панамы" },
   peru: { prepositional: "Перу", accusative: "Перу", genitive: "Перу" },

@@ -172,6 +172,20 @@ export const VISA_BY_COUNTRY: Record<string, VisaStatus> = {
   cuba: "visa_free", // безвиз до 90 дней, по заграничному паспорту (источник: kdmid.ru)
   nicaragua: "visa_free", // безвиз до 90 дней за 180-дневный период (соглашение в силе с июля 2010)
   namibia: "visa_free", // безвиз до 90 дней за 180-дневный период (соглашение в силе с 02.08.2021)
+
+  // 2026-11-10: новая страна каталога (Осло) — проверено напрямую на
+  // kdmid.ru. Норвегия — Шенгенская виза нужна заранее (соглашение от
+  // 08.06.2007 только упрощает выдачу, не отменяет визу). ВАЖНО — два
+  // нюанса, не укладывающихся в бинарный статус, описаны текстом на
+  // странице города/визы: (1) прямого авиасообщения с Россией нет с
+  // 27.02.2022 (закрытие воздушного пространства Норвегией для российских
+  // судов) — лететь нужно через третьи страны (ОАЭ, Сербия, страны СНГ,
+  // Турция); (2) с 29.05.2026 Норвегия ужесточила правила въезда для
+  // россиян через внешнюю границу Шенгенской зоны с туристическими и иными
+  // целями «не первостепенной важности» — действуют исключения (виза,
+  // выданная самой Норвегией после 30.05.2022; поездка к близким
+  // родственникам; работа/учёба в Норвегии и т.п.).
+  norway: "visa_required", // Шенген + доп. ограничения для туристических целей с 29.05.2026
 };
 
 // Спорные страны переведены в «Без визы» по решению Виктории (2026-06-17);
@@ -263,6 +277,7 @@ export const VISA_SOURCES: Partial<Record<string, VisaSource>> = {
   "new-zealand": { sourceUrl: "https://www.kdmid.ru/docs/new-zealand/information-about-the-country/", verifiedAt: "2026-10-19" },
   "north-macedonia": { sourceUrl: "https://www.kdmid.ru/docs/macedonia/information-about-the-country/", verifiedAt: "2026-09-29" },
   "northern-cyprus": { sourceUrl: "https://mfa.gov.ct.tr/consular-info/visa-regulations/", verifiedAt: "2026-09-29" },
+  norway: { sourceUrl: "https://www.kdmid.ru/docs/norway/information-about-the-country/", verifiedAt: "2026-11-10" },
   oman: { sourceUrl: "https://www.kdmid.ru/docs/oman/information-about-the-country/", verifiedAt: "2026-09-29" },
   panama: { sourceUrl: "https://www.kdmid.ru/docs/panama/information-about-the-country/", verifiedAt: "2026-10-19" },
   paraguay: { sourceUrl: "https://www.kdmid.ru/docs/paraguay/information-about-the-country/", verifiedAt: "2026-10-15" },
