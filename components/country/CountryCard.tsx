@@ -3,6 +3,7 @@
 // Клиентский компонент — см. components/CityCard.tsx: та же причина
 // (useTranslations/useLocale без "use client" → расхождение при
 // гидратации, React error #418/#423).
+import { useState } from "react";
 import Image from "next/image";
 import { useTranslations, useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -19,6 +20,13 @@ export function CountryCard({ country }: { country: CountryAggregate }) {
   const locale = useLocale() as Locale;
   const td = useTranslations("difficulty");
   const tc = useTranslations("common");
+  // 2026-11-11 (бэклог мобильного аудита 2026-11-10, header-forms-ux cluster):
+  // тот же класс бага, что чинили для CityHero.tsx — cityPhotoSrc() строит
+  // URL по slug'у репрезентативного города страны, не проверяя, что файл
+  // реально залит в R2 (типично для только что добавленного города, пока
+  // он ещё не прогнан через scripts/migrate-to-r2.mjs). Без onError 404
+  // показывал бы сломанную иконку картинки вместо градиентного фоллбэка.
+  const [errored, setErrored] = useState(false);
 
   const name = countryName(country, locale);
   // Фон карточки — фото репрезентативного города страны через R2 (если доступен)
@@ -39,13 +47,14 @@ export function CountryCard({ country }: { country: CountryAggregate }) {
       href={`/country/${country.slug}`}
       className="group relative flex h-full min-h-[9rem] sm:min-h-[13rem] md:min-h-[16rem] flex-col overflow-hidden rounded-2xl sm:rounded-3xl border hairline bg-surface transition hover:-translate-y-1 hover:border-copper/40 hover:shadow-card"
     >
-      {photo ? (
+      {photo && !errored ? (
         <Image
           src={photo}
           alt={name}
           fill
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw"
           className="object-cover transition duration-700 group-hover:scale-105"
+          onError={() => setErrored(true)}
           unoptimized={isR2Src(photo) || isUnsplashSrc(photo)}
         />
       ) : (
