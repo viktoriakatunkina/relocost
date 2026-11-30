@@ -229,7 +229,11 @@ export function MobileNav({
         // lg (1024px), чтобы на 768–1023px не было ни горизонтального
         // скролла от несжимающейся десктоп-навигации, ни (как было до этой
         // правки) полного отсутствия и десктоп-меню, и бургера одновременно.
-        className="flex lg:hidden items-center justify-center w-10 h-10 rounded-xl text-brandy hover:text-cream hover:bg-cream/10 transition"
+        // 2026-11-18 (аудит вёрстки, п.13): breakpoint в Header.tsx поднят
+        // ещё раз, с lg (1024px) на xl (1280px) — на 1024–1279px самый
+        // длинный пункт навигации ("Куда переехать") переносился на 2
+        // строки. Бургер здесь синхронизирован с тем же xl.
+        className="flex xl:hidden items-center justify-center w-10 h-10 rounded-xl text-brandy hover:text-cream hover:bg-cream/10 transition"
       >
         {open ? (
           <svg
@@ -266,34 +270,28 @@ export function MobileNav({
       {/* Мобильное меню — full-screen overlay через portal (вне header, иначе backdrop-filter клипает fixed) */}
       {open && createPortal(
         <div
+          className="fixed inset-0 z-[9999] flex flex-col h-dvh bg-pine-tree"
           style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 9999,
-            background: "#1A2105",
             transition: "opacity 250ms ease, transform 250ms ease",
             opacity: visible ? 1 : 0,
             transform: visible ? "translateY(0)" : "translateY(-8px)",
-            overflowY: "auto",
           }}
           aria-label="Мобильное меню"
         >
-          {/* Шапка оверлея: логотип + крестик */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              padding: "1rem 1.25rem",
-              borderBottom: "1px solid rgba(245,240,232,0.08)",
-            }}
-          >
-            {/* Тот же компонент логотипа, что и в обычном хедере (иконка-пин
-                + "Relocost" одним словом) — раньше здесь была отдельная
-                самодельная вёрстка "Relo"/"cost" вразнобой, не совпадавшая
-                с закрытым состоянием (Виктория, скриншот 2026-08-25). */}
+          {/* Шапка оверлея: логотип + крестик. shrink-0 — не часть
+              скроллящейся области ниже, поэтому всегда на месте, даже если
+              список пунктов длиннее экрана (п.7 аудита вёрстки: раньше
+              overflow-y был на всём оверлее целиком, и шапка с крестиком
+              уезжала вверх при скролле списка — закрыть меню было нечем). */}
+          <div className="shrink-0 flex items-center justify-between gap-3 px-3 sm:px-6 py-3 border-b hairline">
+            {/* Тот же компонент логотипа и те же отступы, что и в обычном
+                хедере (components/Header.tsx: size="md", px-3 sm:px-6 py-3) —
+                раньше тут был size="sm" с другим паддингом: логотип заметно
+                меньше и смещён относительно закрытого состояния, при
+                открытии визуально «прыгало» (Виктория, скриншот 2026-08-25;
+                перепроверено 2026-11-18). */}
             <Link href="/" onClick={close} aria-label="Relocost — на главную">
-              <Logo variant="horizontal" size="sm" />
+              <Logo variant="horizontal" size="md" />
             </Link>
             <button
               type="button"
@@ -319,7 +317,10 @@ export function MobileNav({
             </button>
           </div>
 
-          {/* Пункты навигации — с иконками */}
+          {/* Скроллящаяся часть: пункты навигации + популярные города.
+              Шапка (крестик) и низ с «Посчитать» — вне этой зоны, всегда
+              видны (shrink-0 ниже). */}
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain scrollbar-none">
           <nav>
             <ul
               style={{
@@ -401,7 +402,12 @@ export function MobileNav({
                 ))}
               </div>
             </div>
+          </nav>
+          </div>
 
+          {/* Низ оверлея: «Избранное» + CTA «Посчитать». shrink-0, вне
+              скроллящейся зоны — виден без скролла, как и шапка выше. */}
+          <div className="shrink-0">
             <ul
               style={{
                 display: "flex",
@@ -465,7 +471,7 @@ export function MobileNav({
                 </Link>
               </li>
             </ul>
-          </nav>
+          </div>
         </div>,
         document.body
       )}

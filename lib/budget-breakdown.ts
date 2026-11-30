@@ -4,6 +4,80 @@ import {
   type Household,
 } from "./household";
 
+// 2026-11-16 (inline-калькулятор в блоге, см. components/blog/
+// InlineCityCalculator.tsx): нужен честный ДИАПАЗОН "от-до" на тех же 4
+// категориях, что уже даёт budgetBreakdown() — без изобретения новых
+// коэффициентов комфорта/стандарта (это область Calculator.tsx с его явными
+// "+N поездок такси"). У каждой строки prices уже есть и price_min, и
+// price_max — budgetBreakdown() использует только price_min. categoryAmounts()
+// обобщает именно выбор позиций (аренда "на окраине", "Продукты",
+// "проездной", ЖКХ+Домашний+Мобильная) под произвольное поле цены, чтобы не
+// дублировать pickMin/pickFallback-логику для min и max отдельно.
+type CategoryAmounts = {
+  rent: number;
+  food: number;
+  transport: number;
+  utilities: number;
+};
+
+function categoryAmounts(
+  prices: Record<PriceCategory, Price[]>,
+  field: "price_min" | "price_max",
+): CategoryAmounts | null {
+  const rentRows = prices.rent ?? [];
+  const foodRows = prices.food ?? [];
+  const transportRows = prices.transport ?? [];
+  const utilRows = prices.utilities ?? [];
+
+  const pickExactF = (rows: Price[], name: string): number =>
+    rows.find((r) => r.item_name_ru === name)?.[field] ?? 0;
+  const pickFallbackF = (rows: Price[], needle: string): number => {
+    const matches = rows.filter((r) => r.item_name_ru.includes(needle));
+    if (matches.length === 0) return 0;
+    matches.sort((a, b) => a.id.localeCompare(b.id));
+    return matches[0][field];
+  };
+  const pickF = (rows: Price[], exactName: string, needle: string): number => {
+    const exact = pickExactF(rows, exactName);
+    return exact > 0 ? exact : pickFallbackF(rows, needle);
+  };
+
+  const rent = pickF(rentRows, "1-комн. квартира на окраине", "окраине");
+  const food = pickFallbackF(foodRows, "Продукты");
+  const transport = pickFallbackF(transportRows, "проездной");
+  const utilities =
+    pickFallbackF(utilRows, "ЖКХ") +
+    pickFallbackF(utilRows, "Домашний") +
+    pickFallbackF(utilRows, "Мобильная");
+
+  if (rent <= 0 || food <= 0) return null;
+  return { rent, food, transport, utilities };
+}
+
+export type BudgetRange = { minTotal: number; maxTotal: number };
+
+// Диапазон экономичного бюджета (та же "окраина"-логика, что и
+// budgetBreakdown()) под конкретный состав домохозяйства — для компактного
+// inline-виджета в блоге, которому не нужны доли/бары, только "от-до".
+// null — если данных недостаточно (нет аренды или продуктов), как и у
+// budgetBreakdown().
+export function budgetRangeForHousehold(
+  prices: Record<PriceCategory, Price[]>,
+  household: Household,
+): BudgetRange | null {
+  const min = categoryAmounts(prices, "price_min");
+  const max = categoryAmounts(prices, "price_max");
+  if (!min || !max) return null;
+
+  const m = householdMultipliers(household);
+  const sum = (a: CategoryAmounts) =>
+    Math.round(a.rent * m.rent + a.food * m.food + a.transport * m.transport + a.utilities * m.utilities);
+
+  const minTotal = sum(min);
+  const maxTotal = Math.max(sum(max), minTotal);
+  return { minTotal, maxTotal };
+}
+
 // Разбор экономичного месячного бюджета по 4 базовым категориям — из тех же
 // позиций prices, что считает getCitiesWithBudget (аренда на окраине, продукты,
 // проездной, ЖКХ+интернет+мобильная). Используется визуальным блоком

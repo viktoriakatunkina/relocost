@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   CITY_PACKAGES,
   lockedRemaining,
@@ -37,6 +38,7 @@ export function StickyBar({
   countrySlug?: string;
   countryName?: string;
 }) {
+  const t = useTranslations("stickyBar");
   const unlocked = useUnlocked(slug);
   const remaining = lockedRemaining(unlocked, isForeign);
   const [openPkg, setOpenPkg] = useState<CityPackageType | null>(null);
@@ -80,6 +82,60 @@ export function StickyBar({
     };
   }, [barHeight]);
 
+  // 2026-11-16 (мобильный маркетинговый аудит): на мобиле страница города —
+  // ~41 экран скролла, этот бар — единственный CTA, который гарантированно
+  // виден в любой точке страницы (раньше покупку можно было увидеть только
+  // в hero или долистав обратно до низа). Но сам бар уже fixed на всю
+  // длину страницы, и внутри контента есть свои крупные CTA-карточки
+  // («Получить мой расчёт/Открыть за N ₽» — Calculator.tsx, MonthlyBudget.tsx,
+  // StartupCosts.tsx, LockedSection.tsx, все помечены `data-paywall-cta`) —
+  // когда такая карточка и так в кадре, этот бар снизу дублирует тот же
+  // оффер вторым CTA одновременно на маленьком экране. На мобиле (<768px,
+  // граница Tailwind `md`) прячем бар именно в эти моменты; на десктопе
+  // не трогаем — там места на экране больше и сам аудит не находил там
+  // проблемы с конверсией.
+  const [hiddenByOverlap, setHiddenByOverlap] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof IntersectionObserver === "undefined") return;
+    const mq = window.matchMedia("(max-width: 767px)");
+
+    let observer: IntersectionObserver | null = null;
+    const visible = new Set<Element>();
+
+    const setup = () => {
+      observer?.disconnect();
+      visible.clear();
+      setHiddenByOverlap(false);
+      if (!mq.matches) return;
+      const targets = document.querySelectorAll<HTMLElement>("[data-paywall-cta]");
+      if (targets.length === 0) return;
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) visible.add(entry.target);
+            else visible.delete(entry.target);
+          }
+          setHiddenByOverlap(visible.size > 0);
+        },
+        { threshold: 0.2 }
+      );
+      targets.forEach((t) => observer!.observe(t));
+    };
+
+    setup();
+    mq.addEventListener("change", setup);
+    return () => {
+      mq.removeEventListener("change", setup);
+      observer?.disconnect();
+    };
+    // remaining.join(",") как dependency: после покупки локальная карточка
+    // размонтируется (unlocked), а новых точек замка на странице не
+    // появляется — пересобираем набор наблюдаемых элементов на каждое
+    // изменение состава оставшихся пакетов, а не только один раз при монтаже.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [remaining.join(",")]);
+
   // 2026-10-29 (ночной аудит, #stickybar-post-purchase-crosssell): раньше
   // здесь было `return null` — после покупки ВСЕХ пакетов города единственная
   // точка повторной продажи (эта плашка) пропадала полностью именно в
@@ -91,24 +147,24 @@ export function StickyBar({
   // page.tsx и др., "Жизнь в {c.country_ru}"), не новая грамматика.
   if (remaining.length === 0) {
     return (
-      <div ref={barRef} className="fixed bottom-0 inset-x-0 z-40 px-3 pb-3 md:px-6 md:pb-6">
+      <div ref={barRef} className="fixed bottom-0 inset-x-0 z-40 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:px-6 md:pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
         <div className="max-w-5xl mx-auto rounded-2xl bg-surface-elevated/95 backdrop-blur-md border border-copper/20 shadow-xl px-3 py-2.5 md:px-4 flex items-center justify-center gap-x-4 gap-y-1.5 flex-wrap text-center">
           <span className="text-brandy/55 text-[11px] md:text-xs whitespace-nowrap">
-            <span aria-hidden>✓</span> Все пакеты этого города открыты
+            <span aria-hidden>✓</span> {t("allUnlocked")}
           </span>
           {countrySlug && (
             <Link
               href={`/country/${countrySlug}`}
               className="text-copper text-[11px] md:text-xs font-medium underline underline-offset-2 hover:text-brandy transition whitespace-nowrap"
             >
-              Жизнь в {countryName ?? "стране"} →
+              {t("lifeInCountry", { country: countryName ?? t("countryFallback") })}
             </Link>
           )}
           <Link
             href="/compare"
             className="text-copper text-[11px] md:text-xs font-medium underline underline-offset-2 hover:text-brandy transition whitespace-nowrap"
           >
-            Сравнить с другим городом →
+            {t("compareOtherCity")}
           </Link>
         </div>
       </div>
@@ -148,7 +204,12 @@ export function StickyBar({
 
   return (
     <>
-      <div ref={barRef} className="fixed bottom-0 inset-x-0 z-40 px-3 pb-3 md:px-6 md:pb-6">
+      <div
+        ref={barRef}
+        className={`fixed bottom-0 inset-x-0 z-40 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:px-6 md:pb-[calc(1.5rem+env(safe-area-inset-bottom))] transition-[transform,opacity] duration-200 ease-out md:translate-y-0 md:opacity-100 ${
+          hiddenByOverlap ? "translate-y-[140%] opacity-0 pointer-events-none" : "translate-y-0 opacity-100"
+        }`}
+      >
         <div className="max-w-5xl mx-auto rounded-2xl bg-surface-elevated/95 backdrop-blur-md border border-copper/25 shadow-2xl p-2.5 md:p-3">
           {/* Строка доверия — одна строка, без переноса, короче прежней
               (была "Безопасная оплата через ЮKassa" — 32 символа отдельно от
@@ -156,37 +217,66 @@ export function StickyBar({
               пользователь и так увидит в PaymentModal/CountryPaymentModal
               прямо перед кнопкой "Оплатить" — см. components/freemium/
               PaymentModal.tsx:312-313). Оставляем как краткий якорь доверия
-              на самой плашке, не повторяем длинно дважды. */}
+              на самой плашке, не повторяем длинно дважды.
+              2026-11-18 (аудит вёрстки, п.8): скрыта на < 640px — три
+              липких панели (шапка+табы+эта плашка) на мобиле вместе
+              занимали ~36% экрана, бюджет высоты плашки ≤72px не оставлял
+              места на отдельную строку доверия на самых узких экранах. */}
           {!!purchaseCount && (
-            <p className="text-brandy/55 text-[10.5px] text-center pb-1.5 whitespace-nowrap overflow-x-auto scrollbar-none">
-              <span aria-hidden>✓</span> Разовая оплата
+            <p className="hidden sm:block text-brandy/55 text-[10.5px] text-center pb-1.5 whitespace-nowrap overflow-x-auto scrollbar-none">
+              <span aria-hidden>✓</span> {t("trustOneTime")}
               <span aria-hidden className="text-brandy/30 mx-1.5">·</span>
-              <span aria-hidden>✓</span> Доступ навсегда
+              <span aria-hidden>✓</span> {t("trustForever")}
               <span aria-hidden className="text-brandy/30 mx-1.5">·</span>
-              <span aria-hidden>🔒</span> ЮKassa
+              <span aria-hidden>🔒</span> {t("trustYookassa")}
             </p>
           )}
 
-          {/* Мобиль: hero-кнопка (bundle, если оба пакета ещё заперты) +
-              downsell outline рядом. Один герой-оффер, а не три равноправные
-              цены перед оплатой. whitespace-nowrap — обе кнопки раньше могли
-              перенести текст на вторую строку на узких экранах (сама по себе
-              причина лишней высоты бара), короткие label из lib/packages.ts
-              это гарантированно убирают. */}
-          <div className="flex md:hidden items-center gap-2 w-full">
+          {/* < 640px: одна строка — герой-кнопка + компактная ссылка на
+              сравнение пакетов (там же теперь и "Уже оплатили?" —
+              components/freemium/PackageComparisonModal.tsx). Раньше здесь
+              было до 3 строк (траст + кнопки + сравнить/восстановить) —
+              высота плашки с табами и шапкой съедала ~36% экрана 375×812
+              (п.8 аудита вёрстки), а на 320px downsell-кнопка с shrink-0
+              не сжималась и вылезала за правый край на ~11px. */}
+          <div className="flex sm:hidden items-center gap-2 w-full">
             <button
               type="button"
               onClick={() => setOpenPkg(heroPkg)}
-              className="flex-1 rounded-xl bg-copper text-pine-tree font-semibold text-[13px] py-2.5 px-3 whitespace-nowrap hover:bg-brandy transition active:scale-95"
+              className="min-w-0 flex-1 rounded-xl bg-copper text-pine-tree font-semibold text-[13px] py-2.5 px-3 truncate hover:bg-brandy transition active:scale-95"
             >
-              {heroPkg === "bundle" && <PackageIcon pkg="bundle" size={14} className="mr-0.5" />}
+              {heroPkg === "bundle" && <PackageIcon pkg="bundle" size={14} className="mr-0.5 inline -mt-0.5" />}
+              {heroLabel} — {CITY_PACKAGES[heroPkg].price} ₽
+            </button>
+            <button
+              type="button"
+              onClick={() => setCompareOpen(true)}
+              className="shrink-0 text-copper text-[12px] font-medium underline underline-offset-2 hover:text-brandy transition whitespace-nowrap px-1"
+            >
+              {t("otherPackages")}
+            </button>
+          </div>
+
+          {/* 640–767px (sm..md): hero-кнопка (bundle, если оба пакета ещё
+              заперты) + downsell outline рядом — больше горизонтального
+              места, чем на < 640px, поэтому обе кнопки показываем полностью.
+              min-w-0 flex-1 на обеих (было shrink-0 на downsell) — если
+              текст всё же не влезает, кнопка сжимается и переносит текст,
+              а не вылезает за карточку. */}
+          <div className="hidden sm:flex md:hidden items-center gap-2 w-full">
+            <button
+              type="button"
+              onClick={() => setOpenPkg(heroPkg)}
+              className="min-w-0 flex-1 rounded-xl bg-copper text-pine-tree font-semibold text-[13px] py-2.5 px-3 text-center hover:bg-brandy transition active:scale-95"
+            >
+              {heroPkg === "bundle" && <PackageIcon pkg="bundle" size={14} className="mr-0.5 inline -mt-0.5" />}
               {heroLabel} — {CITY_PACKAGES[heroPkg].price} ₽
             </button>
             {downsellPkg && (
               <button
                 type="button"
                 onClick={() => setOpenPkg(downsellPkg)}
-                className="shrink-0 rounded-xl border border-copper/50 text-copper font-medium text-[13px] py-2.5 px-3 whitespace-nowrap hover:bg-copper/10 transition active:scale-95"
+                className="min-w-0 flex-1 rounded-xl border border-copper/50 text-copper font-medium text-[13px] py-2.5 px-3 text-center hover:bg-copper/10 transition active:scale-95"
               >
                 {CITY_PACKAGES[downsellPkg].short} — {CITY_PACKAGES[downsellPkg].price} ₽
               </button>
@@ -201,7 +291,7 @@ export function StickyBar({
           <div className="hidden md:flex items-center gap-4 overflow-x-auto scrollbar-none">
             <div className="flex items-center gap-3 flex-1 min-w-0">
               <span className="text-brandy/60 text-xs uppercase tracking-wider pl-2 pr-1 whitespace-nowrap">
-                Открыть
+                {t("openLabel")}
               </span>
               <button
                 type="button"
@@ -230,26 +320,25 @@ export function StickyBar({
                 onClick={() => setCompareOpen(true)}
                 className="text-brandy/70 text-xs underline underline-offset-2 hover:text-brandy transition whitespace-nowrap"
               >
-                Сравнить пакеты
+                {t("comparePackages")}
               </button>
             </div>
             <RestoreAccess slug={slug} />
           </div>
 
-          {/* Мобиль: было 3 отдельных строки — объяснение бандла текстом
-              ("«Мой полный расчёт» включает и расходы, и лучшие места"),
-              "Открывается сразу после оплаты" (дублирует PaymentModal) и
-              "Уже оплатили?". "Открывается сразу" убрана как чистый дубль;
-              выгода бандла теперь конкретным числом (не абзацем), сравнение
-              и восстановление доступа — одна строка слева/справа. */}
-          <div className="flex md:hidden items-center justify-between gap-2 pt-1.5 px-0.5">
+          {/* 640–767px (sm..md): сравнение + восстановление доступа одной
+              строкой. На < 640px этот ряд не рендерится — чтобы влезть в
+              бюджет высоты плашки ≤72px ссылка «другие пакеты» уже есть в
+              компактном ряду с кнопкой выше, а «Уже оплатили?» переехала в
+              подвал самой модалки сравнения (см. PackageComparisonModal). */}
+          <div className="hidden sm:flex md:hidden items-center justify-between gap-2 pt-1.5 px-0.5">
             <button
               type="button"
               onClick={() => setCompareOpen(true)}
               className="text-brandy/70 text-[11px] underline underline-offset-2 hover:text-brandy transition whitespace-nowrap"
             >
-              {hasBundleOffer && bundleSavings > 0 ? `Выгоднее на ${bundleSavings} ₽ · ` : ""}
-              Сравнить пакеты
+              {hasBundleOffer && bundleSavings > 0 ? `${t("cheaperByPrefix", { amount: bundleSavings })} ` : ""}
+              {t("comparePackages")}
             </button>
             <RestoreAccess slug={slug} />
           </div>
@@ -261,6 +350,7 @@ export function StickyBar({
         open={compareOpen}
         onClose={() => setCompareOpen(false)}
         onBuy={(pkg) => setOpenPkg(pkg)}
+        slug={slug}
       />
     </>
   );

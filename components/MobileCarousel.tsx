@@ -94,7 +94,7 @@ export function MobileCarousel({ children, className = "" }: MobileCarouselProps
       {/* Трек скролла */}
       <div
         ref={trackRef}
-        className="flex overflow-x-auto gap-4 snap-x snap-mandatory scrollbar-none pb-2 -mx-6 px-6"
+        className="flex overflow-x-auto gap-4 snap-x snap-mandatory scrollbar-none pb-2 -mx-6 px-6 scroll-px-6"
         style={{ WebkitOverflowScrolling: "touch" }}
       >
         {children.map((child, i) => (
@@ -112,6 +112,9 @@ export function MobileCarousel({ children, className = "" }: MobileCarouselProps
       {count > 1 && (
         <div className="flex justify-center gap-1.5 mt-3" role="tablist" aria-label="Слайды">
           {children.map((_, i) => (
+            // Визуальная точка маленькая (6×6/20×6 px), но кликабельная
+            // область — минимум 24×24 (п.21 аудита вёрстки): паддинг вокруг
+            // точки прозрачный, попасть пальцем в неё проще.
             <button
               key={i}
               type="button"
@@ -120,16 +123,29 @@ export function MobileCarousel({ children, className = "" }: MobileCarouselProps
               aria-selected={i === current}
               onClick={() => scrollTo(i)}
               style={{
-                width: i === current ? "20px" : "6px",
-                height: "6px",
-                borderRadius: "100px",
-                background: i === current ? "#E89B6E" : "rgba(245,240,232,0.25)",
-                border: "none",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: "24px",
+                height: "24px",
                 padding: 0,
+                border: "none",
+                background: "transparent",
                 cursor: "pointer",
-                transition: "width 250ms ease, background 250ms ease",
               }}
-            />
+            >
+              <span
+                aria-hidden
+                style={{
+                  display: "block",
+                  width: i === current ? "20px" : "6px",
+                  height: "6px",
+                  borderRadius: "100px",
+                  background: i === current ? "#E89B6E" : "rgba(245,240,232,0.25)",
+                  transition: "width 250ms ease, background 250ms ease",
+                }}
+              />
+            </button>
           ))}
         </div>
       )}

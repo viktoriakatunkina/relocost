@@ -28,7 +28,7 @@ export function CountryVerdict({ block, t }: CountryVerdictProps) {
   return (
     <section
       id="verdict"
-      className="max-w-6xl mx-auto px-4 sm:px-6 pt-14 md:pt-20"
+      className="max-w-6xl mx-auto px-6 pt-14 md:pt-20"
       aria-label={t.title}
     >
       <span className="eyebrow">{t.eyebrow}</span>

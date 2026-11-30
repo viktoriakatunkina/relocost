@@ -762,7 +762,12 @@ export function SearchClient({ cities }: { cities: CityWithBudget[] }) {
           </div>
         </div>
 
-        {/* Нижняя панель: тумблеры + сортировка */}
+        {/* Нижняя панель: тумблеры. 2026-11-18 (аудит вёрстки, п.17):
+            сортировка раньше была здесь же, через ml-auto — на узких
+            экранах, где тумблеры и так забирали большую часть ширины ряда,
+            она переносилась на отдельную строку и «висела» одна справа без
+            видимой связи со счётчиком результатов. Переехала в ряд со
+            счётчиком «N городов» ниже — там она логически и уместнее. */}
         <div className="flex flex-wrap items-center gap-3 sm:gap-4 mt-4 pt-4 sm:mt-7 sm:pt-6 border-t hairline">
           <Toggle
             on={seasideOnly}
@@ -774,8 +779,31 @@ export function SearchClient({ cities }: { cities: CityWithBudget[] }) {
             onClick={() => setDirectOnly((v) => !v)}
             label={t("directFlight")}
           />
+        </div>
+      </div>
 
-          <label className="inline-flex items-center gap-2 ml-auto text-brandy/70 text-sm">
+      {/* Счетчик + сортировка + сброс. resultsRef — якорь, к которому
+          скроллим при пагинации. */}
+      <div ref={resultsRef} className="flex flex-wrap items-center justify-between gap-y-2 gap-x-3 mb-6 scroll-mt-24">
+        <span className="text-cream font-medium tabular-nums">
+          {t("found", { count: filtered.length })}
+        </span>
+        <div className="flex items-center gap-3 ml-auto">
+          {hasAnyFilter && (
+            <button
+              type="button"
+              onClick={reset}
+              className="inline-flex items-center gap-1.5 text-copper text-sm hover:text-brandy transition whitespace-nowrap"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+              {t("clearAll")}
+              {activeFilters > 0 ? ` (${activeFilters})` : ""}
+            </button>
+          )}
+          <label className="inline-flex items-center gap-2 text-brandy/70 text-sm">
             <span className="hidden sm:inline">{t("sort")}</span>
             <div className="relative">
               <select
@@ -798,27 +826,6 @@ export function SearchClient({ cities }: { cities: CityWithBudget[] }) {
             </div>
           </label>
         </div>
-      </div>
-
-      {/* Счетчик + сброс. resultsRef — якорь, к которому скроллим при пагинации. */}
-      <div ref={resultsRef} className="flex items-center justify-between mb-6 scroll-mt-24">
-        <span className="text-cream font-medium tabular-nums">
-          {t("found", { count: filtered.length })}
-        </span>
-        {hasAnyFilter && (
-          <button
-            type="button"
-            onClick={reset}
-            className="inline-flex items-center gap-1.5 text-copper text-sm hover:text-brandy transition"
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-            {t("clearAll")}
-            {activeFilters > 0 ? ` (${activeFilters})` : ""}
-          </button>
-        )}
       </div>
 
       {filtered.length === 0 ? (

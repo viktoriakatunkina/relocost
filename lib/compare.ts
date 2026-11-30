@@ -274,7 +274,14 @@ export function compareSecondPerson(data: CompareResult): string {
   const sumA = moneySum(data, "a");
   const sumB = moneySum(data, "b");
   if (sumA <= 0 || items.length === 0) return "";
-  const overallDiffPct = ((sumB - sumA) / sumA) * 100;
+  // База — более дорогой из двух городов (как в compareDelta), а не всегда
+  // город A. Раньше считали всегда от A: при A дешевле B это давало другой
+  // (больший по модулю) процент, чем headline-дельта compareDelta — те же
+  // два города показывали разные "N%" на одной странице без объяснения.
+  // Теперь оба места считают "разницу в % от более дорогого варианта" —
+  // число совпадает с compareDelta(), просто со знаком направления A→B.
+  const hi = Math.max(sumA, sumB);
+  const overallDiffPct = hi > 0 ? ((sumB - sumA) / hi) * 100 : 0;
 
   return comparePhrase({
     fromName: data.a.name_ru,

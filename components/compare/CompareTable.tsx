@@ -12,7 +12,7 @@ export function CompareTable({
   lines: CompareLine[];
 }) {
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 md:pt-16">
+    <section className="max-w-6xl mx-auto px-6 pt-10 md:pt-16">
       <h2 className="font-serif text-3xl md:text-4xl text-cream mb-8">
         Победитель по категориям
       </h2>

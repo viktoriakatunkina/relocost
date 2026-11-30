@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { getAllCitiesForSearch, getPopularCities } from "@/lib/cities";
 import { getPublishedPosts } from "@/lib/blog";
+import { isLowPerformingCluster } from "@/lib/blog-visibility";
 import {
   getAllCountriesAggregated,
   getAllCountriesForSearch,
@@ -103,11 +104,15 @@ export default async function HomePage(
   const tc = await getTranslations("common");
   const tf = await getTranslations("footer");
 
-  const [popular, cities, posts, allCountries, searchCountries, crowdCount, listsPreview, siteStats] =
+  const [popular, cities, postsPool, allCountries, searchCountries, crowdCount, listsPreview, siteStats] =
     await Promise.all([
       getPopularCities(6),
       getAllCitiesForSearch(),
-      getPublishedPosts(3),
+      // 2026-11-11 (контент-стратегия блога): берём пул побольше, чтобы
+      // после отфильтровывания низкоэффективного кластера IT/nomad (см.
+      // CLAUDE.md, «Контент-стратегия блога — приоритет темам») всё равно
+      // осталось 3 свежих статьи для блока «Журнал». Fallback — ниже.
+      getPublishedPosts(12),
       getAllCountriesAggregated(),
       getAllCountriesForSearch(),
       getCrowdPricesCount(),
@@ -115,6 +120,9 @@ export default async function HomePage(
       getSiteStats(),
     ]);
   const countriesPreview = allCountries.slice(0, 8);
+
+  const filteredPosts = postsPool.filter((p) => !isLowPerformingCluster(p.slug));
+  const posts = (filteredPosts.length >= 3 ? filteredPosts : postsPool).slice(0, 3);
 
   // 2026-10-29 (#hero-photo-swap): фон hero-секции раньше был Лондон
   // (hero-v3.jpg) — страны Великобритания нет в каталоге и для российской
@@ -202,8 +210,20 @@ export default async function HomePage(
 
         <HeroMist />
 
+        {/* 2026-11-18 (аудит вёрстки, п.19): элементы первого экрана (eyebrow,
+            H1, подзаголовок, поиск, быстрые города, CTA, статистика) больше
+            НЕ анимируются через класс `fade-up` (animation: opacity 0 → 1).
+            LCP-кандидат (обычно H1 или поле поиска) не считается «отрисованным»
+            у браузера, пока его opacity не поднимется до видимого значения —
+            при быстрой прокрутке/медленном JS это давало пустой экран на
+            несколько секунд (в тесте — герой иногда оставался пустым 3–5с).
+            Ниже первого экрана (<Reveal> в components/Reveal.tsx) анимация
+            оставлена: там пользователь ещё не долистал, LCP не затрагивается,
+            а IntersectionObserver там уже и так показывает контент сразу,
+            если он попал в вьюпорт без скролла. Не возвращать fade-up сюда
+            без отдельного решения Виктории. */}
         <div className="max-w-5xl mx-auto w-full">
-          <div className="flex items-center gap-3 mb-4 md:mb-8 fade-up" style={{ animationDelay: "0ms" }}>
+          <div className="flex items-center gap-3 mb-4 md:mb-8">
             <span className="h-px w-12 bg-copper" />
             <p className="text-copper font-medium tracking-[0.18em] uppercase text-xs">
               {t("eyebrow")}
@@ -214,21 +234,20 @@ export default async function HomePage(
               На md+ уменьшаем кап и сужаем ширину — заголовок компактнее,
               мобильный размер (base clamp) не трогаем. */}
           <h1
-            className="font-serif text-[clamp(2.25rem,7vw,6.5rem)] md:text-[clamp(2.75rem,4.5vw,4.5rem)] md:max-w-3xl text-cream leading-[1.05] md:leading-[1.05] mb-4 md:mb-8 fade-up text-balance text-shadow-hero"
-            style={{ animationDelay: "120ms", letterSpacing: "-0.02em" }}
+            className="font-serif text-[clamp(2.25rem,7vw,6.5rem)] md:text-[clamp(2.75rem,4.5vw,4.5rem)] md:max-w-3xl text-cream leading-[1.05] md:leading-[1.05] mb-4 md:mb-8 text-balance text-shadow-hero"
+            style={{ letterSpacing: "-0.02em" }}
           >
             {t("heroTitlePre")}
             <span className="text-copper italic">{t("heroTitleAccent")}</span>
             {t("heroTitlePost")}
           </h1>
           <p
-            className="text-cream/95 text-base md:text-2xl max-w-2xl mb-6 md:mb-12 fade-up text-pretty leading-relaxed text-shadow-body font-medium"
-            style={{ animationDelay: "240ms" }}
+            className="text-cream/95 text-base md:text-2xl max-w-2xl mb-6 md:mb-12 text-pretty leading-relaxed text-shadow-body font-medium"
           >
             {t("heroSubtitle", { count: cityCount })}
           </p>
 
-          <div className="fade-up max-w-2xl relative z-30" style={{ animationDelay: "360ms" }}>
+          <div className="max-w-2xl relative z-30">
             <SearchBar items={searchItems} />
           </div>
 
@@ -238,7 +257,7 @@ export default async function HomePage(
               тот же курируемый топ-5, что и в блоке "Популярные направления".
               2026-09-03: имена локализованы (были захардкожены по-русски
               даже на /en и /uz — первый экран сайта смешивал языки). */}
-          <div className="fade-up mt-3 md:mt-4 flex flex-wrap gap-2 max-w-2xl relative z-20" style={{ animationDelay: "420ms" }}>
+          <div className="mt-3 md:mt-4 flex flex-wrap gap-2 max-w-2xl relative z-20">
             <span className="text-brandy/50 text-xs self-center pr-1">{t("popularQuickLabel")}</span>
             {[
               { slug: "tbilisi", name: HERO_CITY_NAMES.tbilisi[params.locale] },
@@ -258,7 +277,7 @@ export default async function HomePage(
           </div>
 
           {/* Явная CTA-кнопка для тех, кто не хочет набирать в поиске */}
-          <div className="fade-up mt-4 md:mt-7 flex items-center gap-4 flex-wrap relative z-10" style={{ animationDelay: "460ms" }}>
+          <div className="mt-4 md:mt-7 flex items-center gap-4 flex-wrap relative z-10">
             <Link
               href="/match"
               className="inline-flex items-center gap-2 px-7 py-4 rounded-pill bg-copper text-pine-tree font-semibold text-base hover:bg-pale-copper transition shadow-glow"
@@ -271,7 +290,7 @@ export default async function HomePage(
           {/* Статистика (городов/стран/категорий) — скрыта на мобильном:
               наименее критичный блок, съедала ~110px и уводила CTA выше
               за пределы первого экрана на телефоне. */}
-          <div className="hidden md:grid mt-10 grid-cols-3 max-w-2xl gap-3 sm:gap-5 fade-up relative z-10" style={{ animationDelay: "480ms" }}>
+          <div className="hidden md:grid mt-10 grid-cols-3 max-w-2xl gap-3 sm:gap-5 relative z-10">
             <HeroStat value={String(cityCount)} label={t("statCities")} />
             <HeroStat value={String(countryCount)} label={t("statCountries")} />
             <HeroStat value="7" label={t("statCategories")} />

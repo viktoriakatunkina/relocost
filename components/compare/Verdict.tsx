@@ -67,7 +67,11 @@ function Card({
         href={`/city/${city.slug}`}
         className="inline-block px-5 py-2.5 rounded-pill bg-copper text-pine-tree text-sm font-semibold transition hover:bg-brandy"
       >
-        Подробно про {city.name_ru} →
+        {/*   перед стрелкой — не разрывается на новую строку отдельно
+            от названия города (п.14 аудита вёрстки: стрелка переносилась
+            одна на вторую строку при узкой карточке). */}
+        Подробно про {city.name_ru}
+        {" →"}
       </Link>
     </div>
   );

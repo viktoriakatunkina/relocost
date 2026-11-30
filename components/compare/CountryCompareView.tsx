@@ -79,7 +79,7 @@ function cityWord(n: number): string {
 export function CountryCompareTable({ data }: { data: CountryCompareResult }) {
   const { a, b, lines } = data;
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 md:pt-16">
+    <section className="max-w-6xl mx-auto px-6 pt-10 md:pt-16">
       <h2 className="font-serif text-3xl md:text-4xl text-cream mb-3">
         Стоимость жизни: {a.name_ru} против {b.name_ru}
       </h2>
@@ -142,7 +142,7 @@ export function CountryCompareFacts({ data }: { data: CountryCompareResult }) {
   if (rows.length === 0) return null;
 
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 md:pt-20">
+    <section className="max-w-6xl mx-auto px-6 pt-12 md:pt-20">
       <h2 className="font-serif text-3xl md:text-4xl text-cream mb-8">
         Виза, язык и налоги: что отличается
       </h2>
@@ -176,7 +176,7 @@ export function CountryCompareCities({ data }: { data: CountryCompareResult }) {
   const { a, b } = data;
   const top = (s: CountryCompareSide) => s.cost.cities.slice(0, 5);
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 md:pt-20">
+    <section className="max-w-6xl mx-auto px-6 pt-12 md:pt-20">
       <h2 className="font-serif text-3xl md:text-4xl text-cream mb-3">
         Самые доступные города
       </h2>
@@ -216,7 +216,7 @@ export function CountryCompareVerdict({ data }: { data: CountryCompareResult }) 
   const { a, b, scoreA, scoreB } = data;
   const leader = scoreA === scoreB ? null : scoreA > scoreB ? a : b;
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 md:pt-20">
+    <section className="max-w-6xl mx-auto px-6 pt-12 md:pt-20">
       <div className="rounded-3xl bg-surface-elevated border hairline p-6 md:p-8">
         <p className="text-copper text-xs uppercase tracking-wider mb-3">Счет по категориям</p>
         <div className="flex items-baseline gap-4 mb-4">

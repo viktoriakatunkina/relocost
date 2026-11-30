@@ -1,3 +1,4 @@
+import { isValidElement } from "react";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { BlogStickyCta } from "@/components/blog/BlogStickyCta";
@@ -21,6 +22,7 @@ import { RelatedPosts } from "@/components/blog/RelatedPosts";
 import { ArticleCityData } from "@/components/blog/ArticleCityData";
 import { BlogReportCTA } from "@/components/blog/BlogReportCTA";
 import { ArticleInlineCTA } from "@/components/blog/ArticleInlineCTA";
+import { InlineCityCalculator } from "@/components/blog/InlineCityCalculator";
 import { getPricesByCity } from "@/lib/prices";
 import { fetchWithHardTimeout } from "@/lib/supabase";
 import type { City, Price, PriceCategory } from "@/lib/types";
@@ -40,6 +42,7 @@ import { BLOG_TAG_FILTER, HIDDEN_BLOG_TAG } from "@/lib/blog-visibility";
 import { BLOG_CANONICAL_TO_COMPARE } from "@/lib/blog-compare-canonical";
 import { extractBlogFaqItems } from "@/lib/blog-faq";
 import { FaqSchema } from "@/components/FaqSchema";
+import { getBlogAuthor } from "@/lib/blog-authors";
 
 // 2026-10-26: было 3600. ~2650 статей × раз в час под ботами — постоянная
 // нагрузка на Supabase, а статьи почти не меняются. Сутки — как у городов.
@@ -58,6 +61,40 @@ export const dynamicParams = true;
 // всех затронутых статей.
 function stripHtmlComments(md: string): string {
   return md.replace(/<!--[\s\S]*?-->/g, "");
+}
+
+// Точечный lookup города по slug (id/slug/name_ru) — только для override
+// города в editorial-маркере ```calc``` inline-калькулятора (см.
+// markdownComponents.pre ниже). Реализован через raw REST (тот же паттерн,
+// что уже использует generateStaticParams в этом файле), а НЕ как отдельный
+// экспорт в lib/cities.ts — намеренно: добавление совершенно новой функции
+// в уже импортированный на этой странице модуль оказалось ненадёжно в живой
+// dev-сессии (Turbopack HMR, 2026-11-16: в уже запущенном процессе
+// `next dev` свежедобавленный named export из lib/cities.ts резолвился в
+// `undefined` в SSR-чанке этой страницы — "is not a function", хотя тот же
+// запрос напрямую через supabase-js вне Next отрабатывал корректно;
+// функции из УЖЕ импортированных модулей, использованные в новом месте
+// вызова, например getPricesByCity ниже, проблеме не подвержены). На
+// проде/при чистой пересборке такого класса проблем не бывает, но лишнего
+// риска тут нет — тем более узкий point-запрос и так логичнее держать
+// локально, рядом с единственным местом использования.
+async function lookupCityBySlugLite(
+  slug: string,
+): Promise<{ id: string; slug: string; name_ru: string } | null> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return null;
+  try {
+    const res = await fetchWithHardTimeout(
+      `${url}/rest/v1/cities?select=id,slug,name_ru&slug=eq.${encodeURIComponent(slug)}`,
+      { apikey: key, Authorization: `Bearer ${key}` },
+    );
+    if (!res.ok) return null;
+    const rows: Array<{ id: string; slug: string; name_ru: string }> = await res.json();
+    return rows[0] ?? null;
+  } catch {
+    return null;
+  }
 }
 
 // Консолидация дублей: слабая статья отдаёт canonical на более полную версию,
@@ -263,6 +300,57 @@ export default async function BlogPostPage(
   const ctaCity = city ?? titleMatchedCities[0] ?? null;
   const ctaCountrySlug = effectiveCountrySlug ?? (titleMatchedCities.length ? null : titleMatchedCountry?.slug ?? null);
 
+  // Inline-калькулятор в теле статьи (виджет по editorial-маркеру ```calc```
+  // в content_md, см. markdownComponents.pre ниже и components/blog/
+  // InlineCityCalculator.tsx) — 2026-11-16, встроен в топ-трафиковые статьи
+  // по итогам SEO+маркетинг аудита (замок-в-процессе вместо ссылки на
+  // отдельную страницу). Доп. запрос(ы) к Supabase делаем ТОЛЬКО если маркер
+  // реально есть в content_md (дешёвая строковая проверка; подавляющее
+  // большинство ~2200 статей блога маркера не содержит).
+  //
+  // Город резолвится в 2 режима:
+  //  1) В маркере ЯВНО указан "city: <slug>" (так вставлены все 11 статей
+  //     этой волны, см. отчёт) — slug в маркере АВТОРИТЕТНЫЙ: для статей без
+  //     city_id он осознанно выбран редактором (конкретная столица/крупный
+  //     город страны), а не выведен автоматически по алфавиту, как
+  //     countryCities[0] (тот список — для соседнего блока "Города этой
+  //     страны", не предназначен быть "лучшим представителем"). Если slug
+  //     совпадает с уже загруженным city_id-городом — переиспользуем prices
+  //     без доп. запроса; иначе — один точечный lookup по slug + prices по
+  //     его id (узкие select, см. lookupCityBySlugLite/getPricesByCity).
+  //  2) Маркер без параметра (пустой ```calc```) — фолбэк на тот же ctaCity,
+  //     что уже резолвлен выше для ArticleInlineCTA, без доп. запросов.
+  //
+  // Оборачиваем в try/catch: сбой доп. запроса (сеть/Supabase) не должен
+  // ронять всю страницу статьи — просто не покажем виджет в этом рендере
+  // (ISR подхватит на следующей ревалидации).
+  const hasCalcWidget = post.content_md.includes("```calc");
+  let widgetCity: { id: string; slug: string; name_ru: string } | null = null;
+  let widgetPrices: Record<PriceCategory, Price[]> | null = null;
+  if (hasCalcWidget) {
+    try {
+      const markerSlug = post.content_md
+        .match(/```calc\s*\n\s*city:\s*([a-z0-9-]+)/i)?.[1]
+        ?.toLowerCase();
+      if (markerSlug && city && markerSlug === city.slug) {
+        widgetCity = city;
+        widgetPrices = prices;
+      } else if (markerSlug) {
+        const resolved = await lookupCityBySlugLite(markerSlug);
+        if (resolved) {
+          widgetCity = resolved;
+          widgetPrices = await getPricesByCity(resolved.id);
+        }
+      } else {
+        widgetCity = ctaCity;
+        widgetPrices = city && ctaCity && ctaCity.id === city.id ? prices : null;
+      }
+    } catch {
+      widgetCity = null;
+      widgetPrices = null;
+    }
+  }
+
   // Месяц пишем по-русски: подпись стоит рядом с русским «обновлено:».
   const updatedLabel = new Intl.DateTimeFormat(defaultLocale, {
     month: "long",
@@ -273,6 +361,7 @@ export default async function BlogPostPage(
   const heroAuthorUrl = unsplashAuthorUrlWithUtm(post.cover_author_url);
 
   const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://relocost.ru").replace(/\/$/, "");
+  const blogAuthor = getBlogAuthor({ tag: post.tag, slug: post.slug });
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -291,8 +380,10 @@ export default async function BlogPostPage(
     // начнёт отражать реальную дату правки content_md автоматически.
     dateModified: post.updated_at ?? post.created_at,
     author: {
-      "@type": "Organization",
-      name: "Редакция Relocost",
+      "@type": "Person",
+      name: blogAuthor.name,
+      jobTitle: blogAuthor.jobTitle,
+      description: blogAuthor.bio,
       url: `${SITE_URL}/about`,
     },
     publisher: {
@@ -378,7 +469,7 @@ export default async function BlogPostPage(
       // фиксирует ширину обёртки контейнером — скроллится гарантированно
       // только то, что внутри div, независимо от ширины таблицы.
       return (
-        <div className="w-full max-w-full overflow-x-auto">
+        <div className="w-full max-w-full overflow-x-auto rounded-lg table-scroll-hint">
           <table {...props} />
         </div>
       );
@@ -427,14 +518,48 @@ export default async function BlogPostPage(
         </span>
       );
     },
+    // 2026-11-16: распознаём editorial-маркер ```calc``` (фенсед code-блок,
+    // НЕ HTML-комментарий — те вырезаются stripHtmlComments() до рендера,
+    // см. комментарий у функции выше, поэтому маркер не мог быть
+    // комментарием) и заменяем его на InlineCityCalculator. Переопределяем
+    // именно `pre` (не `code`): react-markdown рендерит фенсед-блок как
+    // <pre><code className="language-calc">...</code></pre> — чтобы не
+    // получить невалидную вложенность (виджет внутри <pre>), подменяем весь
+    // <pre> целиком, когда единственный потомок — именно такой code-блок.
+    // Обычный код (инлайновый `код` и любые другие ```язык``` блоки)
+    // продолжает рендериться штатно через проброс {...props}.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    pre({ node, children, ...props }) {
+      const child = Array.isArray(children) ? children[0] : children;
+      const isCalcBlock =
+        isValidElement(child) &&
+        typeof (child.props as { className?: string }).className === "string" &&
+        (child.props as { className: string }).className.includes("language-calc");
+      if (isCalcBlock && widgetCity && widgetPrices) {
+        return (
+          <InlineCityCalculator
+            citySlug={widgetCity.slug}
+            cityName={widgetCity.name_ru}
+            prices={widgetPrices}
+          />
+        );
+      }
+      // Маркер есть, но город/цены не резолвились (напр. статья без
+      // реальной привязки и без распознанной страны/города в заголовке) —
+      // тихо скрываем блок вместо показа пустого <pre></pre> редактору.
+      if (isCalcBlock) return null;
+      return <pre {...props}>{children}</pre>;
+    },
   };
 
   // Ссылка для мобильного sticky-CTA: на город статьи (реальный или угаданный
   // по заголовку — см. ctaCity выше) или на поиск.
   const mobileCTAHref = ctaCity ? `/city/${ctaCity.slug}` : `/search`;
+  //   перед стрелкой — не разрывается на новую строку отдельно от
+  // последнего слова в узкой плашке (п.14 аудита вёрстки).
   const mobileCTALabel = ctaCity
-    ? `Рассчитайте стоимость жизни в ${ctaCity.name_ru} →`
-    : "Рассчитайте стоимость переезда →";
+    ? `Рассчитайте стоимость жизни в ${ctaCity.name_ru} →`
+    : "Рассчитайте стоимость переезда →";
 
   // h1: см. displayBlogTitle() в начале файла (та же логика, что уже
   // используется для OG/Twitter/JSON-LD ниже в generateMetadata/articleSchema
@@ -512,9 +637,15 @@ export default async function BlogPostPage(
             {displayTitle}
           </h1>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-brandy/70 text-sm mb-8">
-            <Link href="/about" className="text-brandy/90 hover:text-copper transition">
-              Редакция Relocost
+            <Link
+              href="/about"
+              className="text-brandy/90 hover:text-copper transition"
+              title={blogAuthor.bio}
+            >
+              {blogAuthor.name}
             </Link>
+            <span aria-hidden>·</span>
+            <span>{blogAuthor.jobTitle}</span>
             <span aria-hidden>·</span>
             <span>обновлено: {updatedLabel}</span>
           </div>

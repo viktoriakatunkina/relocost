@@ -135,7 +135,7 @@ function WeightSegment({
     { v: 2, label: "очень" },
   ];
   return (
-    <div className="flex shrink-0 rounded-xl overflow-hidden border border-cream/10">
+    <div className="flex w-full min-[400px]:w-auto min-[400px]:shrink-0 rounded-xl overflow-hidden border border-cream/10">
       {opts.map(({ v, label }) => (
         <button
           key={v}
@@ -143,7 +143,7 @@ function WeightSegment({
           aria-pressed={value === v}
           onClick={() => onChange(v)}
           className={[
-            "px-2.5 py-1.5 text-[11px] transition border-r border-cream/10 last:border-r-0",
+            "flex-1 px-2.5 py-1.5 text-[11px] text-center whitespace-nowrap transition border-r border-cream/10 last:border-r-0",
             value === v
               ? v === 0
                 ? "bg-brandy/25 text-pine-tree font-semibold"
@@ -175,7 +175,7 @@ function DimRow({
 }) {
   return (
     <div>
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap min-[400px]:flex-nowrap items-center justify-between gap-y-2 gap-x-4">
         <span className="flex items-center gap-2 text-sm text-brandy/75 min-w-0">
           <span aria-hidden>{emoji}</span>
           <span>{label}</span>
@@ -384,10 +384,10 @@ export function MatchClient({ cities }: { cities: CityWithBudget[] }) {
 
   return (
     <div className="max-w-6xl mx-auto px-6 pb-12">
-      <div className="grid md:grid-cols-[360px_1fr] gap-8 md:gap-12 items-start">
+      <div className="grid lg:grid-cols-[360px_minmax(0,1fr)] gap-8 md:gap-12 items-start">
 
         {/* Панель приоритетов */}
-        <div className="md:sticky md:top-6">
+        <div className="min-w-0 lg:sticky lg:top-6">
           <div className="bg-surface border hairline rounded-3xl p-6 md:p-7">
             <h2 className="font-serif text-2xl text-cream mb-2">Что важно</h2>
             <p className="text-brandy/50 text-xs mb-6 leading-relaxed">
@@ -398,7 +398,7 @@ export function MatchClient({ cities }: { cities: CityWithBudget[] }) {
 
             {/* Бюджет */}
             <div className="mb-6 pb-6 border-b border-cream/8">
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex flex-wrap min-[400px]:flex-nowrap items-center justify-between gap-y-2 gap-x-4 mb-3">
                 <span className="flex items-center gap-2 text-sm text-brandy/75">
                   <span aria-hidden>💰</span>
                   <span>Бюджет в месяц</span>
@@ -487,11 +487,11 @@ export function MatchClient({ cities }: { cities: CityWithBudget[] }) {
         </div>
 
         {/* Результаты */}
-        <div>
-          <div className="flex items-baseline justify-between mb-1.5 gap-3">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-1.5">
             <h2 className="font-serif text-2xl text-cream">Топ совпадений</h2>
-            <div className="flex items-center gap-3 shrink-0">
-              <span className="text-brandy/75 text-sm">{cities.length} городов</span>
+            <div className="flex items-center gap-3">
+              <span className="text-brandy/75 text-sm whitespace-nowrap">{cities.length} городов</span>
               <ShareButton
                 title="Подбор города для переезда — Relocost"
                 text={shareText}

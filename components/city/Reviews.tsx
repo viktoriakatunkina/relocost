@@ -62,7 +62,7 @@ export function Reviews({
       {/* Мобиль: горизонтальная карусель со свайпом — раньше карточки шли
           полноразмерным вертикальным списком и съедали весь экран на один
           отзыв (2026-09-09). Десктоп — прежняя сетка в 2 колонки. */}
-      <div className="flex md:grid md:grid-cols-2 md:max-w-6xl md:mx-auto gap-4 md:gap-5 overflow-x-auto md:overflow-visible snap-x snap-mandatory px-6 md:px-6 pb-2 md:pb-0 scrollbar-none">
+      <div className="flex md:grid md:grid-cols-2 md:max-w-6xl md:mx-auto gap-4 md:gap-5 overflow-x-auto md:overflow-visible snap-x snap-mandatory px-6 md:px-6 pb-2 md:pb-0 scroll-px-6 scrollbar-none">
         {reviews.map((r, i) => (
           <ReviewCard key={i} r={r} />
         ))}

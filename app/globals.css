@@ -3,28 +3,72 @@
 @tailwind utilities;
 
 :root {
-  --pine-tree: #1A2105;
-  --kombu-green: #2C3A24;
-  --dingley: #6A784D;
-  --brandy: #E6CFA8;
-  --pale-copper: #D89478;
-  --copper: #E89B6E;
-  --white: #F6F1E8;
-  --muted: #8A9A6E;
-  --dim: #5A6A45;
-  --surface: #28321A;
-  --surface-elevated: #34401F;
+  /* Цвета заданы как каналы "R G B" (без запятых) специально для
+     Tailwind-формата rgb(var(--x) / <alpha-value>) — он подставляет альфу
+     модификатором bg-cream/8 и т.п. Если нужен HEX для не-Tailwind кода
+     (например вне проекта), смотри исходные значения в комментариях. */
+  --pine-tree: 26 33 5;         /* было #1A2105 */
+  --kombu-green: 44 58 36;      /* было #2C3A24 */
+  --dingley: 106 120 77;        /* было #6A784D */
+  --brandy: 230 207 168;        /* было #E6CFA8 */
+  --pale-copper: 216 148 120;   /* было #D89478 */
+  --copper: 232 155 110;        /* было #E89B6E */
+  --white: 246 241 232;         /* было #F6F1E8 */
+  --muted: 138 154 110;         /* было #8A9A6E */
+  --dim: 90 106 69;             /* было #5A6A45 */
+  --surface: 40 50 26;          /* было #28321A */
+  --surface-elevated: 52 64 31; /* было #34401F */
+  /* Альфа уже зашита в HEX — не переводить в формат "R G B", используется
+     как есть через var(--hairline) без обёртки rgb(). */
   --hairline: rgba(222, 197, 158, 0.14);
 }
 
+/* ---------------------------------------------------------------------------
+   Redesign demo (app/[locale]/redesign/city/[slug]) — ОТДЕЛЬНАЯ палитра
+   "журнального" макета, см. docs ТЗ "новая страница города relocost.ru".
+   НЕ используется на боевой /city/[slug] — только на /redesign/*. Префикс
+   rd- специально отделяет эти токены от основной палитры выше, чтобы не
+   столкнуться с ней и не задеть боевые страницы при будущих правках.
+   Тот же формат "R G B" под rgb(var(--x) / <alpha-value>) в tailwind.config.ts
+   (см. там блок colors.rd-*) — повторяем уже принятый в проекте паттерн,
+   а не изобретаем второй способ подключения прозрачности. */
+:root {
+  --rd-sand: 239 229 208;        /* #EFE5D0 — основной фон страницы */
+  --rd-paper: 247 240 225;       /* #F7F0E1 — чередующиеся секции, полоса фактов */
+  --rd-card: 255 251 242;        /* #FFFBF2 — карточки */
+  --rd-line: 220 207 179;        /* #DCCFB3 — рамки, разделители */
+  --rd-ink: 30 42 18;            /* #1E2A12 — заголовки и текст на светлом */
+  --rd-ink-soft: 62 70 48;       /* #3E4630 — лиды, описания */
+  --rd-muted: 86 95 67;          /* #565F43 — подписи, источники */
+  --rd-pine: 30 42 18;           /* #1E2A12 — тёмные секции */
+  --rd-pine-2: 43 58 28;         /* #2B3A1C — карточки/чипы на тёмном */
+  --rd-copper: 217 130 79;       /* #D9824F — главная кнопка (текст — rd-ink) */
+  --rd-copper-dark: 156 74 32;   /* #9C4A20 — надзаголовки, номера, ссылки */
+  --rd-clay: 232 212 187;        /* #E8D4BB — секция пакетов, апселлы */
+  --rd-good: 47 111 58;          /* #2F6F3A — «дешевле», плюсы */
+  --rd-bad: 163 70 27;           /* #A3461B — «дороже», минусы */
+  --rd-track: 227 215 189;       /* #E3D7BD — дорожки прогресс-баров/шкал */
+  --rd-dark-heading: 247 240 225; /* заголовки на тёмном */
+  --rd-dark-text: 231 223 203;    /* текст на тёмном */
+  --rd-dark-caption: 207 198 174; /* подписи на тёмном */
+  --rd-good-bg: 227 237 217;      /* фон плюсов #E3EDD9 */
+  --rd-bad-bg: 245 225 210;       /* фон минусов #F5E1D2 */
+}
+
 html, body {
-  background: var(--pine-tree);
-  color: var(--white);
+  background: rgb(var(--pine-tree));
+  color: rgb(var(--white));
   font-family: var(--font-manrope), system-ui, -apple-system, sans-serif;
   color-scheme: dark;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* Страховка от горизонтального скролла (аудит вёрстки, п.2/3): ловит
+     контейнеры шире экрана, которые пропустили при вёрстке. `clip`,
+     а не `hidden` — не создает скролл-контейнер и не ломает
+     position: sticky внутри страницы. Не заменяет точечные фиксы
+     причины переполнения, только подстраховка. */
+  overflow-x: clip;
 }
 
 body {
@@ -52,7 +96,7 @@ html {
 }
 
 *:focus-visible {
-  outline: 2px solid var(--pale-copper);
+  outline: 2px solid rgb(var(--pale-copper));
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -160,10 +204,48 @@ a:focus:not(:focus-visible) {
     padding: 0.55rem 0.85rem;
   }
   .prose thead th {
-    background: var(--surface-elevated);
+    background: rgb(var(--surface-elevated));
   }
   .prose tbody tr:nth-child(even) {
     background: rgba(222, 197, 158, 0.04);
+  }
+
+  /* 2026-11-18 (аудит вёрстки, п.22): таблицы статей (min-width:600px выше)
+     в узком .prose-контейнере на мобиле (~327px) скроллятся горизонтально,
+     но без подсказки пользователь не понимает, что справа есть что
+     прокручивать. Классическая CSS-only «теневая» техника (без JS): два
+     градиента-«тени» с background-attachment:scroll (привязаны к вьюпорту
+     обёртки) перекрыты двумя сплошными заливками с background-
+     attachment:local (едут вместе с контентом) — тень у края исчезает
+     сама, когда докручено до начала/конца, без обсёрвера скролла. */
+  .table-scroll-hint {
+    background-color: rgb(var(--surface));
+    background-image:
+      linear-gradient(to right, rgb(var(--surface)) 50%, transparent),
+      linear-gradient(to left, rgb(var(--surface)) 50%, transparent),
+      linear-gradient(to right, rgba(0, 0, 0, 0.35), transparent),
+      linear-gradient(to left, rgba(0, 0, 0, 0.35), transparent);
+    background-repeat: no-repeat;
+    background-size: 24px 100%, 24px 100%, 10px 100%, 10px 100%;
+    background-position: 0 0, 100% 0, 0 0, 100% 0;
+    background-attachment: local, local, scroll, scroll;
+  }
+
+  /* Первая колонка остаётся на месте при горизонтальном скролле — не
+     теряется подпись строки, когда остальные столбцы уехали влево. */
+  .prose table td:first-child,
+  .prose table th:first-child {
+    position: sticky;
+    left: 0;
+    background: rgb(var(--surface));
+    z-index: 1;
+  }
+  .prose table thead th:first-child {
+    background: rgb(var(--surface-elevated));
+  }
+  .prose table tbody tr:nth-child(even) td:first-child {
+    background-color: rgb(var(--surface));
+    background-image: linear-gradient(rgba(222, 197, 158, 0.04), rgba(222, 197, 158, 0.04));
   }
 
   .grain::before {
@@ -179,7 +261,7 @@ a:focus:not(:focus-visible) {
   .chip {
     @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-pill text-[11px] font-medium tracking-wide;
     background: rgba(222, 197, 158, 0.10);
-    color: var(--brandy);
+    color: rgb(var(--brandy));
     border: 1px solid rgba(222, 197, 158, 0.16);
   }
 
@@ -193,7 +275,7 @@ a:focus:not(:focus-visible) {
 
   .chip-accent {
     background: rgba(216, 148, 120, 0.16);
-    color: var(--copper);
+    color: rgb(var(--copper));
     border: 1px solid rgba(216, 148, 120, 0.28);
   }
 

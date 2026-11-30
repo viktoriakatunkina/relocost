@@ -39,8 +39,10 @@ import { LockedCountryFacts } from "@/components/country/LockedCountryFacts";
 import { CountryStickyBar } from "@/components/freemium/CountryStickyBar";
 import { VerifyOnReturn } from "@/components/freemium/VerifyOnReturn";
 import { CrossLinks } from "@/components/CrossLinks";
+import { pickCountryListCrossLink } from "@/lib/lists";
 import { CountryLegal } from "@/components/country/CountryLegal";
-import { getVisaSource } from "@/lib/visa";
+import { getVisa, getVisaSource } from "@/lib/visa";
+import { NumbeoDiff } from "@/components/city/NumbeoDiff";
 import { TrueSizeMap } from "@/components/country/TrueSizeMap";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Footer } from "@/components/Footer";
@@ -238,6 +240,27 @@ export default async function CountryPage(
   const gradient =
     content?.hero_gradient ?? "from-kombu-green/60 via-pine-tree to-pine-tree";
 
+  // CTA «рассчитать точный бюджет для <город>» внутри CountryCostOfLiving —
+  // SEO-аудит 2026-11-16 (102 страницы /country/*, 49 с трафиком за 60 дней,
+  // 0 package_click и 0 payment_success за весь период). Цифры бюджета на
+  // странице страны уже были (блок ниже существует с 2026-09-08), но
+  // единственным переходом к городу, где есть сам платный калькулятор,
+  // была строка в таблице «по городам» или карточка города — без явного
+  // призыва к действию. cost.cheapest — самый доступный город страны с
+  // ПОЛНЫМ набором категорий цен (см. lib/country-cost.ts), поэтому цифра
+  // честная. Если такого города нет (у ~10% стран ни один город не имеет
+  // всех 4 категорий), берём популярный/первый город страны без цифры —
+  // лучше нейтральный текст, чем выдуманная цена.
+  const ctaCity = cost?.cheapest
+    ? { slug: cost.cheapest.slug, name: cost.cheapest.name_ru, monthly: cost.cheapest.monthly }
+    : cities.length > 0
+      ? {
+          slug: (cities.find((c) => c.is_popular) ?? cities[0]).slug,
+          name: (cities.find((c) => c.is_popular) ?? cities[0]).name_ru,
+          monthly: undefined,
+        }
+      : null;
+
   // Агрегируем quality-данные городов страны для блока вердикта.
   const qualityList = cities.map((c) => getCityQuality(c.slug)).filter(Boolean);
   const avgQuality = (key: keyof NonNullable<ReturnType<typeof getCityQuality>>) => {
@@ -352,7 +375,7 @@ export default async function CountryPage(
         citiesCountLabel={t("citiesInCatalog", { count: cities.length })}
       />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-3 pb-1">
+      <div className="max-w-6xl mx-auto px-6 pt-3 pb-1">
         <DataSourceBadge
           updatedLabel={t("dataUpdated")}
           sourceLabel={t("dataSource")}
@@ -360,7 +383,7 @@ export default async function CountryPage(
       </div>
 
       {(content || cost) && (
-        <section className="max-w-4xl mx-auto px-4 sm:px-6 pt-10 md:pt-16">
+        <section className="max-w-4xl mx-auto px-6 pt-10 md:pt-16">
           {/* Хук с главной цифрой — прямой ответ на «сколько стоит жить в X».
               Стоит ПЕРЕД описательным интро: до этого лид страницы говорил про
               климат и менталитет, а не про деньги, ради которых сюда приходят. */}
@@ -403,10 +426,15 @@ export default async function CountryPage(
             costNoteTitle: t("costNoteTitle"),
           }}
           costNote={isRu ? content?.cost_note : undefined}
+          cta={
+            isRu && ctaCity
+              ? { citySlug: ctaCity.slug, cityName: ctaCity.name, monthly: ctaCity.monthly }
+              : undefined
+          }
         />
       )}
 
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 md:pt-16 overflow-hidden md:overflow-visible">
+      <section className="max-w-6xl mx-auto px-6 pt-10 md:pt-16 overflow-hidden md:overflow-visible">
         <h2 className="font-serif text-3xl md:text-4xl text-cream mb-8">
           {t("citiesIn", { country: countryNameInCities })}
         </h2>
@@ -420,7 +448,7 @@ export default async function CountryPage(
                 ПУСТЫМ locked-массивом (ничего реально не скрыто). Теперь
                 одно число отовсюду. Если городов не больше FREE_COUNT —
                 показываем все бесплатно */}
-            <div className="flex overflow-x-auto gap-4 snap-x snap-mandatory scrollbar-none pb-2 -mx-4 sm:-mx-6 px-4 sm:px-6 md:hidden">
+            <div className="flex overflow-x-auto gap-4 snap-x snap-mandatory scrollbar-none pb-2 -mx-4 sm:-mx-6 px-4 sm:px-6 scroll-px-4 sm:scroll-px-6 md:hidden">
               {cities.map((c, i) => (
                 <div key={c.id} className="shrink-0 w-[78vw] max-w-[320px] snap-start">
                   <CityCard city={c} index={i} />
@@ -439,7 +467,7 @@ export default async function CountryPage(
       </section>
 
       {content && (
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 md:pt-20">
+        <section className="max-w-6xl mx-auto px-6 pt-12 md:pt-20">
           <h2 className="font-serif text-3xl md:text-4xl text-cream mb-8">
             {t("aboutTitle")}
           </h2>
@@ -487,7 +515,7 @@ export default async function CountryPage(
       ) : null}
 
       {content && (
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 md:pt-20">
+        <section className="max-w-6xl mx-auto px-6 pt-12 md:pt-20">
           <h2 className="font-serif text-3xl md:text-4xl text-cream mb-3">
             {t("difficultyTitle")}
           </h2>
@@ -535,6 +563,20 @@ export default async function CountryPage(
         titleEn={t("trueSizeTitle")}
       />
 
+      {isRu && (
+        <NumbeoDiff
+          cityIn={countryWhere}
+          cityTo={countryWhereTo}
+          visaLine={
+            meta.is_foreign && params.slug !== "russia"
+              ? getVisa({ country_slug: params.slug }).status === "visa_free"
+                ? `Виза заранее не нужна: ${countryWhere} действует безвизовый режим или виза по прилёту для граждан России — Numbeo таких деталей не показывает вовсе.`
+                : `Для переезда ${countryWhereTo} россиянам нужна виза заранее — мы прямо пишем об этом на странице, в отличие от Numbeo, где визовых условий нет.`
+              : null
+          }
+        />
+      )}
+
       <CountryFAQ
         items={[...costFaqItems, ...faqItems]}
         eyebrow={t("faqEyebrow")}
@@ -572,6 +614,10 @@ export default async function CountryPage(
             label: `${countryName} или ${p.otherName}`,
           })),
           { href: "/rating", label: "Рейтинг городов по стоимости" },
+          ...(() => {
+            const link = pickCountryListCrossLink(params.slug);
+            return link ? [link] : [];
+          })(),
           { href: "/countries", label: "Все страны" },
           { href: "/search", label: "Подобрать город" },
           ...(cities.length >= 2
@@ -590,7 +636,7 @@ export default async function CountryPage(
           человек уже видел цены и панель пакетов, то есть теплее.
           2026-10-13: убрано обещание "на почту" — реальной отправки нет,
           чек-лист открыт на сайте сразу (см. EmailSignup.tsx). */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 pt-10 md:pt-16">
+      <section className="max-w-4xl mx-auto px-6 pt-10 md:pt-16">
         <EmailSignupInline
           source={`country-${params.slug}`}
           title={isRu ? `Чек-лист переезда ${countryWhereTo}` : undefined}

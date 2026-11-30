@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import type { Price, PriceCategory } from "@/lib/types";
 import { formatRub } from "@/lib/cities";
 import { PACKAGES, isUnlocked, useUnlocked } from "@/lib/unlocked";
@@ -10,33 +11,16 @@ import { PackageIcon } from "@/components/icons/PackageIcons";
 
 type Lifestyle = "econom" | "standard" | "comfort";
 
-const LIFESTYLE_OPTIONS: Array<{
-  id: Lifestyle;
-  label: string;
-  hint: string;
-}> = [
-  {
-    id: "econom",
-    label: "Эконом",
-    hint: "Окраина, готовим дома, общественный транспорт.",
-  },
-  {
-    id: "standard",
-    label: "Стандарт",
-    hint: "Окраина или ближе к центру, иногда кафе и такси.",
-  },
-  {
-    id: "comfort",
-    label: "Комфорт",
-    hint: "Квартира в центре, кафе пару раз в неделю, такси регулярно.",
-  },
-];
-
-const CATEGORY_LABELS: Record<string, string> = {
-  rent: "Аренда",
-  food: "Еда и продукты",
-  transport: "Транспорт",
-  utilities: "ЖКХ и связь",
+type CategoryLabels = {
+  rent: string;
+  rentCenter: string;
+  food: string;
+  foodStandard: string;
+  foodComfort: string;
+  transport: string;
+  transportStandard: string;
+  transportComfort: string;
+  utilities: string;
 };
 
 function pick<T>(arr: T[], match: (x: T) => boolean): T | undefined {
@@ -46,6 +30,7 @@ function pick<T>(arr: T[], match: (x: T) => boolean): T | undefined {
 function lineMinMax(
   prices: Record<PriceCategory, Price[]>,
   lifestyle: Lifestyle,
+  labels: CategoryLabels,
 ) {
   const rent = prices.rent ?? [];
   const food = prices.food ?? [];
@@ -86,22 +71,22 @@ function lineMinMax(
     const rentMin = room?.price_min ?? okraina?.price_min ?? 0;
     const rentMax = okraina?.price_min ?? rentMin;
     lines = [
-      { category: "rent", label: CATEGORY_LABELS.rent, min: rentMin, max: rentMax },
+      { category: "rent", label: labels.rent, min: rentMin, max: rentMax },
       {
         category: "food",
-        label: CATEGORY_LABELS.food,
+        label: labels.food,
         min: groceries?.price_min ?? 0,
         max: groceries?.price_max ?? 0,
       },
       {
         category: "transport",
-        label: CATEGORY_LABELS.transport,
+        label: labels.transport,
         min: monthlyPass?.price_min ?? 0,
         max: monthlyPass?.price_max ?? 0,
       },
       {
         category: "utilities",
-        label: CATEGORY_LABELS.utilities,
+        label: labels.utilities,
         min: sum([ghk, internet, mobile], "min"),
         max: sum([ghk, internet, mobile], "max"),
       },
@@ -110,25 +95,25 @@ function lineMinMax(
     lines = [
       {
         category: "rent",
-        label: CATEGORY_LABELS.rent,
+        label: labels.rent,
         min: okraina?.price_min ?? 0,
         max: okraina?.price_max ?? 0,
       },
       {
         category: "food",
-        label: CATEGORY_LABELS.food + " + 4 обеда в кафе",
+        label: labels.foodStandard,
         min: (groceries?.price_min ?? 0) + 4 * (lunch?.price_min ?? 0),
         max: (groceries?.price_max ?? 0) + 4 * (lunch?.price_max ?? 0),
       },
       {
         category: "transport",
-        label: CATEGORY_LABELS.transport + " + 6 поездок такси",
+        label: labels.transportStandard,
         min: (monthlyPass?.price_min ?? 0) + 6 * (taxi?.price_min ?? 0),
         max: (monthlyPass?.price_max ?? 0) + 6 * (taxi?.price_max ?? 0),
       },
       {
         category: "utilities",
-        label: CATEGORY_LABELS.utilities,
+        label: labels.utilities,
         min: sum([ghk, internet, mobile], "min"),
         max: sum([ghk, internet, mobile], "max"),
       },
@@ -137,13 +122,13 @@ function lineMinMax(
     lines = [
       {
         category: "rent",
-        label: CATEGORY_LABELS.rent + " в центре",
+        label: labels.rentCenter,
         min: centerOne?.price_min ?? okraina?.price_max ?? 0,
         max: centerOne?.price_max ?? 0,
       },
       {
         category: "food",
-        label: CATEGORY_LABELS.food + " + 8 обедов и 4 ужина",
+        label: labels.foodComfort,
         min:
           (groceries?.price_min ?? 0) +
           8 * (lunch?.price_min ?? 0) +
@@ -157,13 +142,13 @@ function lineMinMax(
       },
       {
         category: "transport",
-        label: CATEGORY_LABELS.transport + " + 20 такси",
+        label: labels.transportComfort,
         min: (monthlyPass?.price_min ?? 0) + 20 * (taxi?.price_min ?? 0),
         max: (monthlyPass?.price_max ?? 0) + 20 * (taxi?.price_max ?? 0),
       },
       {
         category: "utilities",
-        label: CATEGORY_LABELS.utilities,
+        label: labels.utilities,
         min: sum([ghk, internet, mobile], "max"),
         max: Math.round(sum([ghk, internet, mobile], "max") * 1.2),
       },
@@ -184,10 +169,30 @@ export function Calculator({
   prices: Record<PriceCategory, Price[]>;
   cityName: string;
 }) {
+  const t = useTranslations("calculator");
+  const categoryLabels: CategoryLabels = useMemo(
+    () => ({
+      rent: t("categoryRent"),
+      rentCenter: t("categoryRentCenter"),
+      food: t("categoryFood"),
+      foodStandard: t("categoryFoodStandard"),
+      foodComfort: t("categoryFoodComfort"),
+      transport: t("categoryTransport"),
+      transportStandard: t("categoryTransportStandard"),
+      transportComfort: t("categoryTransportComfort"),
+      utilities: t("categoryUtilities"),
+    }),
+    [t],
+  );
+  const lifestyleOptions: Array<{ id: Lifestyle; label: string; hint: string }> = [
+    { id: "econom", label: t("lifestyleEconomLabel"), hint: t("lifestyleEconomHint") },
+    { id: "standard", label: t("lifestyleStandardLabel"), hint: t("lifestyleStandardHint") },
+    { id: "comfort", label: t("lifestyleComfortLabel"), hint: t("lifestyleComfortHint") },
+  ];
   const [lifestyle, setLifestyle] = useState<Lifestyle>("standard");
   const result = useMemo(
-    () => lineMinMax(prices, lifestyle),
-    [prices, lifestyle],
+    () => lineMinMax(prices, lifestyle, categoryLabels),
+    [prices, lifestyle, categoryLabels],
   );
   const unlocked = useUnlocked(slug);
   const opened = isUnlocked(unlocked, "budget");
@@ -196,16 +201,16 @@ export function Calculator({
 
   return (
     <section id="calculator" className="scroll-mt-[120px] max-w-6xl mx-auto px-6 pt-14 md:pt-20">
-      <span className="eyebrow">Бюджет</span>
+      <span className="eyebrow">{t("eyebrow")}</span>
       <h2 className="section-title-primary mt-6 mb-3">
-        Калькулятор переезда
+        {t("title")}
       </h2>
       <p className="text-brandy/80 text-lg mb-10 max-w-xl text-pretty">
-        {typo(`Сколько будет стоить месяц жизни в ${cityName} — выберите образ жизни.`)}
+        {typo(t("subtitle", { city: cityName }))}
       </p>
 
       <div className="grid md:grid-cols-3 gap-3 mb-8">
-        {LIFESTYLE_OPTIONS.map((opt) => {
+        {lifestyleOptions.map((opt) => {
           const active = lifestyle === opt.id;
           return (
             <button
@@ -265,23 +270,25 @@ export function Calculator({
           </ul>
 
           {!opened && (
-            <div className="absolute inset-0 flex items-center justify-center px-4">
+            // data-paywall-cta: см. комментарий в LockedSection.tsx — прячет
+            // глобальный StickyBar на мобиле, пока эта карточка в кадре.
+            <div data-paywall-cta className="absolute inset-0 flex items-center justify-center px-4">
               <div className="max-w-md w-full bg-surface-elevated/95 backdrop-blur-md border border-copper/30 rounded-3xl p-5 md:p-8 text-center shadow-card">
                 <div className="mb-3 flex justify-center text-copper" aria-hidden>
                   <PackageIcon pkg="budget" size={32} />
                 </div>
                 <h3 className="font-serif text-2xl text-cream mb-3 text-pretty">
-                  {typo(`Ваш расчёт для «${cityName}» готов`)}
+                  {typo(t("readyTitle", { city: cityName }))}
                 </h3>
                 <p className="text-brandy/85 text-sm mb-6 leading-relaxed text-pretty">
-                  {typo("Сколько уходит на аренду, еду, транспорт и ЖКХ по отдельности — плюс сравнение с другим городом.")}
+                  {typo(t("readyText"))}
                 </p>
                 <button
                   type="button"
                   onClick={() => setPayOpen(true)}
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-pill bg-copper text-pine-tree font-semibold transition hover:bg-brandy hover:shadow-glow"
                 >
-                  Получить мой расчёт — {budget.price} ₽
+                  {t("getCalcCta", { price: budget.price })}
                 </button>
               </div>
             </div>
@@ -291,7 +298,7 @@ export function Calculator({
         <div className="pt-6 border-t hairline flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <p className="text-copper text-xs uppercase tracking-[0.18em] mb-2 font-medium">
-              Итого за месяц
+              {t("totalLabel")}
             </p>
             <p
               className="font-serif text-3xl md:text-5xl text-cream tabular-nums"
@@ -306,12 +313,12 @@ export function Calculator({
                 onClick={() => setPayOpen(true)}
                 className="mt-2 text-copper text-sm font-medium underline underline-offset-2 hover:text-brandy transition"
               >
-                Получить мой расчёт — {budget.price} ₽
+                {t("getCalcCta", { price: budget.price })}
               </button>
             )}
           </div>
           <p className="text-brandy/70 text-sm md:text-right md:max-w-xs text-pretty">
-            {typo(`Точный бюджет с медициной, развлечениями и сравнением — в пакете «${budget.label}».`)}
+            {typo(t("footnote", { pkg: budget.label }))}
           </p>
         </div>
       </div>

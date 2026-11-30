@@ -115,6 +115,25 @@ const BLOG_SLUG_PATH = /^(?:\/(en|uz))?\/blog\/([^/]+)\/?$/;
 const BLOG_PAGE_ONE_PATH = /^(?:\/(?:en|uz))?\/blog\/page\/1\/?$/;
 const COMPARE_PAIR_PATH = /^(?:\/(?:en|uz))?\/compare\/([a-z][a-z-]*)-vs-([a-z][a-z-]*)\/?$/;
 
+// Редиректы подборок /list/[slug], которые были сняты с маршрута (слиты в
+// статью блога или объединены с другой подборкой). Отдельная карта от
+// blogRedirectsMap выше, потому что blogRedirectsMap матчит только
+// /blog/:slug и остается внутри /blog — здесь исходный путь /list/:slug,
+// а цель может быть в /blog (как ниже) или в другом /list/:slug.
+// /list/[slug] генерируется только для ru (generateStaticParams в
+// app/[locale]/list/[slug]/page.tsx отдает только { locale: "ru" }),
+// поэтому без локале-веток en/uz, в отличие от BLOG_SLUG_PATH.
+//
+// 2026-11-16 (слияние /list в блог, аудит перелинковки /list): подборка
+// держала 22 города хардкодом без критерия отбора (в отличие от остальных
+// 13 подборок, см. комментарий у lib/lists.ts), а сам поисковый термин
+// "разведка перед переездом" не похож на реальный запрос — контент
+// развернут в статью-чек-лист, подборка убрана из lib/lists.ts.
+const listRedirectsMap: Map<string, string> = new Map([
+  ["razvedka-pered-pereezdom", "/blog/probnaya-poezdka-pered-pereezdom-chek-list-2026"],
+]);
+const LIST_SLUG_PATH = /^\/list\/([^/]+)\/?$/;
+
 export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -122,6 +141,23 @@ export default function proxy(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = "/blog";
     return NextResponse.redirect(url, 308);
+  }
+
+  const listMatch = pathname.match(LIST_SLUG_PATH);
+  if (listMatch) {
+    const target = listRedirectsMap.get(listMatch[1]);
+    if (target) {
+      const url = request.nextUrl.clone();
+      url.pathname = target;
+      // 308, не 301 — тот же выбор и то же обоснование, что у
+      // blogRedirectsMap/BLOG_PAGE_ONE_PATH/COMPARE_PAIR_PATH выше в этом
+      // файле: self-hosted Next.js 14.2 отдает permanentRedirect() на
+      // ISR/SSG-странице как 307, а не заявленный 308/301 (код теряется
+      // при кешировании) — редирект собирается вручную здесь, в middleware,
+      // без этой проблемы. 308 сохраняет метод запроса и семантически
+      // эквивалентен 301 для постоянного редиректа обычной GET-навигации.
+      return NextResponse.redirect(url, 308);
+    }
   }
 
   const compareMatch = pathname.match(COMPARE_PAIR_PATH);

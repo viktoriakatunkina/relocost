@@ -12,6 +12,7 @@ import { fetchWithHardTimeout } from "@/lib/supabase";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { defaultLocale, type Locale } from "@/i18n/routing";
 import { buildRuOnlyAlternates } from "@/lib/i18n-seo";
+import { getBlogAuthor } from "@/lib/blog-authors";
 
 export const revalidate = 3600;
 // Неизвестные (новые, опубликованные после билда) slug рендерятся по первому
@@ -138,6 +139,7 @@ export default async function NewsItemPage(
   const ctaTarget = matchCityForNews(post.title, post.summary, citiesForMatch);
 
   const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://relocost.ru").replace(/\/$/, "");
+  const newsAuthor = getBlogAuthor({ tag: post.category, slug: post.slug });
   const newsSchema = {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
@@ -145,7 +147,13 @@ export default async function NewsItemPage(
     description: post.summary,
     datePublished: post.created_at,
     dateModified: post.created_at,
-    author: { "@type": "Organization", name: "Редакция Relocost", url: `${SITE_URL}/about` },
+    author: {
+      "@type": "Person",
+      name: newsAuthor.name,
+      jobTitle: newsAuthor.jobTitle,
+      description: newsAuthor.bio,
+      url: `${SITE_URL}/about`,
+    },
     publisher: {
       "@type": "Organization",
       name: "Relocost",

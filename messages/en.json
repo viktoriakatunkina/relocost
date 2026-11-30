@@ -107,8 +107,7 @@
     "listVisaFree": "Visa-free countries",
     "listEurope": "Moving to Europe",
     "listKids": "Moving with kids",
-    "listSeniors": "For retirees",
-    "listRecon": "Scouting trip first"
+    "listSeniors": "For retirees"
   },
   "home": {
     "eyebrow": "Relocation calculator · 2026",
@@ -198,7 +197,7 @@
   "country": {
     "dataUpdated": "Updated",
     "dataSource": "Source",
-    "dynFaqEyebrow": "FAQ",
+    "dynFaqEyebrow": "More questions",
     "dynFaqTitle": "Frequently asked questions about moving to {country}",
     "dynFaqQ1": "How much does it cost to live in {country}?",
     "dynFaqA1": "The cost of living in {country} varies by city. Our catalog covers {count} destinations with real prices for rent, groceries, transport and utilities.",
@@ -387,5 +386,94 @@
   "projectIndex": {
     "title": "About Relocost",
     "subtitle": "Pricing, the blogger widget, legal documents and contacts — everything about the service in one place."
+  },
+  "calculator": {
+    "eyebrow": "Budget",
+    "title": "Relocation calculator",
+    "subtitle": "How much a month of life in {city} will cost — pick a lifestyle.",
+    "lifestyleEconomLabel": "Budget",
+    "lifestyleEconomHint": "Outskirts, cooking at home, public transport.",
+    "lifestyleStandardLabel": "Standard",
+    "lifestyleStandardHint": "Outskirts or closer to the center, occasional cafes and taxis.",
+    "lifestyleComfortLabel": "Comfort",
+    "lifestyleComfortHint": "Apartment in the center, cafes a couple of times a week, regular taxis.",
+    "categoryRent": "Rent",
+    "categoryRentCenter": "Rent in the center",
+    "categoryFood": "Food and groceries",
+    "categoryFoodStandard": "Food and groceries + 4 cafe lunches",
+    "categoryFoodComfort": "Food and groceries + 8 lunches and 4 dinners",
+    "categoryTransport": "Transport",
+    "categoryTransportStandard": "Transport + 6 taxi rides",
+    "categoryTransportComfort": "Transport + 20 taxi rides",
+    "categoryUtilities": "Utilities and connectivity",
+    "readyTitle": "Your estimate for {city} is ready",
+    "readyText": "How much goes to rent, food, transport and utilities separately — plus a comparison with another city.",
+    "getCalcCta": "Get my estimate — {price} ₽",
+    "totalLabel": "Total per month",
+    "footnote": "The exact budget with healthcare, entertainment and comparison is in the \"{pkg}\" package."
+  },
+  "monthlyBudget": {
+    "eyebrow": "Budget from",
+    "title": "How much you need per month",
+    "subtitle": "The most budget-friendly scenario for living in {city}: rent on the outskirts, groceries, a monthly transit pass, and utilities with internet and mobile service. Cafes, taxis and entertainment aren't included — the calculator below covers those. Pick a household — the numbers will recalculate.",
+    "householdAriaLabel": "Household composition",
+    "budgetFromLabel": "Budget \"from\" per month",
+    "indexTooltip": "Cost of living index relative to Moscow: 100 = Moscow",
+    "indexLabel": "Index {index}",
+    "indexMoscowSuffix": "Moscow = 100",
+    "openCalcAria": "Open \"{pkg}\" for {price} ₽",
+    "getCalcCta": "Get my estimate — {price} ₽",
+    "buyFullListDesktop": "Buy the full breakdown",
+    "buyFullListMobile": "In the package",
+    "detailedBreakdownTitle": "Detailed breakdown",
+    "detailedBreakdownText": "Exact amounts and % for each category — in the \"{pkg}\" package",
+    "footnote": "Estimate for the \"{preset}\" household: figures are approximate, at the exchange rate of early 2026 — a realistic starting minimum. For a family, a slightly bigger apartment plus food and transport for the child are included; daycare and school are not. The exact budget with healthcare, cafes and entertainment is in the calculator below."
+  },
+  "startupCosts": {
+    "eyebrow": "One-off, at the start",
+    "title": "Startup relocation costs",
+    "subtitle": "What you need to pay once, before life in {city} settles into a regular monthly budget: flight, deposit, visa processing, first days on the ground.",
+    "totalLabel": "Total at the start",
+    "openCalcAria": "Open \"{pkg}\" for {price} ₽",
+    "getCalcCta": "Get my estimate — {price} ₽",
+    "buyFullListDesktop": "Buy the full breakdown",
+    "buyFullListMobile": "In the package",
+    "fullBreakdownTitle": "Full startup breakdown",
+    "fullBreakdownText": "Flight, deposit, visa and settling in — exact ranges in the \"{pkg}\" package",
+    "rowFlight": "Flight",
+    "rowDeposit": "Deposit + first month's rent",
+    "rowVisa": "Visa / paperwork",
+    "rowSettling": "Settling in",
+    "footnote": "Approximate ranges: flight and visa — from open aggregator data as of September 2026, economy class, one way, without a residence/work visa; deposit and rent — from the Relocost database for this city. The real amount depends on dates, airline and specific visa."
+  },
+  "pricesTable": {
+    "eyebrow": "Price base",
+    "title": "Prices by category",
+    "subtitle": "Prices in rubles, updated quarterly. The range is a typical minimum and maximum.",
+    "morePositions": "+ {count} more items — in the full cost breakdown",
+    "getFullCalcCta": "Get the full cost breakdown — {price} ₽"
+  },
+  "lockedSection": {
+    "getCalcCta": "Get my estimate — {price} ₽",
+    "upsellExtra": "+{extra} ₽ to also get all the prices",
+    "placesOnly": "places only — {price} ₽"
+  },
+  "stickyBar": {
+    "allUnlocked": "All packages for this city are unlocked",
+    "lifeInCountry": "Life in {country} →",
+    "countryFallback": "this country",
+    "compareOtherCity": "Compare with another city →",
+    "trustOneTime": "One-time payment",
+    "trustForever": "Lifetime access",
+    "trustYookassa": "YooKassa",
+    "openLabel": "Unlock",
+    "otherPackages": "other packages",
+    "comparePackages": "Compare packages",
+    "cheaperByPrefix": "{amount} ₽ cheaper ·"
+  },
+  "purchaseCount": {
+    "oneTime": "One-time payment",
+    "forever": "Lifetime access",
+    "securePayment": "Secure payment via YooKassa"
   }
 }

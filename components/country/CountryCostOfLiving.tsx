@@ -1,5 +1,6 @@
 import { Link } from "@/i18n/navigation";
 import { formatRub } from "@/lib/cities";
+import { cityIn } from "@/lib/city-prepositional";
 import type { CountryCost } from "@/lib/country-cost";
 
 // Главный блок страницы страны: отвечает на запрос «стоимость жизни в <стране>
@@ -33,17 +34,30 @@ export type CountryCostLabels = {
   costNoteTitle: string;
 };
 
+/** CTA на «рассчитать точный бюджет для конкретного города» сразу под
+ *  агрегатом страны — см. тип ниже и комментарий у места рендера. */
+export type CountryCostCta = {
+  citySlug: string;
+  cityName: string;
+  /** Экономный месяц на одного по этому городу, ₽. Не передан — кнопка
+   *  без цифры (когда у города нет полного набора категорий цен и цифру
+   *  давать нечестно, см. комментарий в app/[locale]/country/[slug]/page.tsx). */
+  monthly?: number;
+};
+
 export function CountryCostOfLiving({
   cost,
   labels,
   summary,
   costNote,
+  cta,
 }: {
   cost: CountryCost;
   labels: CountryCostLabels;
   summary: string[];
   /** Ручной абзац из COUNTRY_CONTENT.cost_note — контекст, которого нет в цифрах. */
   costNote?: string;
+  cta?: CountryCostCta;
 }) {
   // Комфортный бюджет пары/семьи оцениваем той же надбавкой, что и для одного
   // (отношение комфорт/эконом), чтобы не заводить второй набор множителей.
@@ -55,7 +69,7 @@ export function CountryCostOfLiving({
   ];
 
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 md:pt-20">
+    <section className="max-w-6xl mx-auto px-6 pt-12 md:pt-20">
       <h2 className="font-serif text-3xl md:text-4xl text-cream mb-3">{labels.title}</h2>
       <p className="text-brandy/70 mb-8 max-w-3xl">{labels.subtitle}</p>
 
@@ -85,6 +99,30 @@ export function CountryCostOfLiving({
           {p}
         </p>
       ))}
+
+      {/* CTA на точный расчёт по городу — SEO-аудит 2026-11-16 нашёл, что
+          раздел /country/* давал трафик (143 визита/60 дней на 49 из 102
+          страниц), но 0 package_click и 0 payment_success: цифры бюджета на
+          странице страны ЕСТЬ (эта секция), но дальше них единственным
+          переходом к городу была строка в таблице ниже или карточка города —
+          без явного призыва к действию. Здесь — прямая кнопка с конкретной
+          цифрой сразу после абзаца, который её называет в прозе. */}
+      {cta && (
+        <div className="mb-10 rounded-2xl border border-copper/30 bg-copper/5 px-5 py-5 md:px-6 md:py-6 max-w-3xl flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+          <p className="text-brandy/90 leading-relaxed flex-1">
+            {cta.monthly
+              ? `Экономный месяц ${cityIn(cta.citySlug, cta.cityName)} обходится в среднем в ${formatRub(cta.monthly)} — но точная цифра зависит от района и образа жизни.`
+              : `Цифры выше — медиана по стране. Точный бюджет зависит от конкретного города.`}
+          </p>
+          <Link
+            href={`/city/${cta.citySlug}#calculator`}
+            className="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-pill bg-copper text-pine-tree font-semibold text-sm whitespace-nowrap hover:bg-brandy transition"
+          >
+            {cta.cityName} — рассчитать точный бюджет
+            <span aria-hidden>→</span>
+          </Link>
+        </div>
+      )}
 
       {/* Что двигает бюджет именно здесь — единственный неавтоматический абзац
           блока. Выделен рамкой, потому что это самая полезная часть для того,

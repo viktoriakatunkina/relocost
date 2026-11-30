@@ -24,6 +24,8 @@
 // очистки, но всё ещё далеко от начала (позиция ⩾ CONFIDENT_POS_MAX) тоже
 // отбрасывается как маловероятно являющееся подлежащим статьи.
 
+import { countryCaseForms } from "./country-prepositional";
+
 export type CityMatchLite = {
   id: string;
   slug: string;
@@ -106,8 +108,20 @@ export function matchCountryInTitle(
   for (const c of cities) byCountry.set(c.country_slug, c.country_ru);
   const found: { slug: string; name: string; index: number }[] = [];
   byCountry.forEach((name, slug) => {
-    const m = t.match(wordBoundaryRegex(normalize(name)));
-    if (m && m.index !== undefined) found.push({ slug, name, index: m.index });
+    // Ищем не только именительный падеж («Сербия»), но и падежные формы из
+    // lib/country-prepositional.ts («Сербии», «Японию», «Канаду») — заголовки
+    // блога почти всегда используют не именительный падеж (см. комментарий
+    // над countryCaseForms()). Берём самое раннее совпадение среди всех форм
+    // этой страны.
+    const candidates = [name, ...countryCaseForms(slug)];
+    let bestIndex: number | undefined;
+    for (const candidate of candidates) {
+      const m = t.match(wordBoundaryRegex(normalize(candidate)));
+      if (m && m.index !== undefined && (bestIndex === undefined || m.index < bestIndex)) {
+        bestIndex = m.index;
+      }
+    }
+    if (bestIndex !== undefined) found.push({ slug, name, index: bestIndex });
   });
   if (found.length !== 1) return null;
   if (found[0].index >= CONFIDENT_POS_MAX) return null;

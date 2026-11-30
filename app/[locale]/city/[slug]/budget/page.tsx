@@ -235,7 +235,7 @@ export default async function CityBudgetPage(
         isForeign={!!c.is_foreign}
         purchaseCount={purchaseCount}
         countrySlug={c.country_slug}
-        countryName={c.country_ru}
+        countryName={country}
       />
     </main>
   );

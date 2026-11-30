@@ -45,7 +45,7 @@ export function LockedCities({
   return (
     <>
       {/* Горизонтальный скролл на мобильном */}
-      <div className="flex overflow-x-auto gap-4 snap-x snap-mandatory scrollbar-none pb-2 -mx-4 sm:-mx-6 px-4 sm:px-6 md:hidden">
+      <div className="flex overflow-x-auto gap-4 snap-x snap-mandatory scrollbar-none pb-2 -mx-4 sm:-mx-6 px-4 sm:px-6 scroll-px-4 sm:scroll-px-6 md:hidden">
         {free.map((c, i) => (
           <div key={c.id} className="shrink-0 w-[78vw] max-w-[320px] snap-start">
             <CityCard city={c} index={i} />

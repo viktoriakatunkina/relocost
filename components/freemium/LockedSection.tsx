@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { CITY_PACKAGES, type CityPackageType } from "@/lib/unlocked";
 import { PaymentModal } from "./PaymentModal";
 import { PurchaseCount } from "@/components/PurchaseCount";
@@ -13,6 +14,7 @@ export function LockedSection({
   purchaseCount,
   onOpen,
   children,
+  hideUnderlay = false,
 }: {
   slug: string;
   pkg: CityPackageType;
@@ -25,7 +27,20 @@ export function LockedSection({
    *  "package_click" сам, это для контекстных целей поверх него). */
   onOpen?: () => void;
   children: React.ReactNode;
+  /** 2026-11-18 (аудит вёрстки, п.9): по умолчанию контент под оверлеем
+   *  виден, но размыт (`filter: blur`) — сознательный приём «дать
+   *  почувствовать нехватку данных», используется почти везде. На узких по
+   *  высоте карточках (EarnEquivalent.tsx — короткая заблюренная сумма под
+   *  оверлеем-карточкой с иконкой+заголовком+подсказкой+кнопкой, которая
+   *  заведомо выше самой суммы) из-под оверлея по бокам торчал обрезанный
+   *  текст. true — контент полностью скрыт (`invisible`, но место под него
+   *  сохраняется — высота блока не меняется), а не просто размыт. Включать
+   *  точечно только там, где реально воспроизводится этот баг, не по
+   *  умолчанию — иначе теряется сам приём "видно, но размыто" почти везде
+   *  на сайте. */
+  hideUnderlay?: boolean;
 }) {
+  const t = useTranslations("lockedSection");
   const [openPkg, setOpenPkg] = useState<CityPackageType | null>(null);
   const meta = CITY_PACKAGES[pkg];
   const bundle = CITY_PACKAGES.bundle;
@@ -47,13 +62,29 @@ export function LockedSection({
       <div className="relative">
         <div
           aria-hidden
-          style={{ filter: "blur(6px)" }}
-          className="pointer-events-none select-none"
+          style={hideUnderlay ? undefined : { filter: "blur(6px)" }}
+          className={`pointer-events-none select-none ${hideUnderlay ? "invisible" : ""}`}
         >
           {children}
         </div>
 
-        <div className="absolute inset-0 flex items-center justify-center px-4">
+        {/* data-paywall-cta: маркер для StickyBar.tsx — на мобиле глобальный
+            sticky-бар прячется, пока эта карточка (свой «Получить/Открыть за
+            N ₽») уже видна в кадре, чтобы не показывать два одинаковых CTA
+            одновременно (продуктовый аудит 2026-11-16). См. такой же маркер
+            в Calculator.tsx/MonthlyBudget.tsx/StartupCosts.tsx.
+            2026-11-18 (аудит вёрстки, п.9): карточка `max-w-md` центрируется
+            и на широких блоках уже самого размытого содержимого — слева и
+            справа из-под неё торчал обрезанный заблюренный текст. Добавлена
+            полупрозрачная подложка на весь inset-0 (не только на саму
+            карточку) — она приглушает всё, что не попадает под карточку по
+            ширине/высоте, не трогая сам приём «видно, но размыто» внутри
+            карточки (кроме hideUnderlay=true — там контент и так скрыт
+            полностью, подложка просто не нужна визуально, но не мешает). */}
+        <div
+          data-paywall-cta
+          className="absolute inset-0 flex items-center justify-center px-4 bg-pine-tree/55"
+        >
           <div className="max-w-md w-full bg-surface-elevated/95 backdrop-blur-md border border-copper/25 rounded-3xl p-6 md:p-7 text-center shadow-2xl">
             <div className="mb-3 flex justify-center text-copper" aria-hidden>
               <PackageIcon pkg={pkg} size={32} />
@@ -74,11 +105,11 @@ export function LockedSection({
               }}
               className="inline-block px-6 py-3 rounded-pill bg-copper text-pine-tree font-semibold transition hover:bg-brandy"
             >
-              Получить мой расчёт — {primaryMeta.price} ₽
+              {t("getCalcCta", { price: primaryMeta.price })}
             </button>
             {upsellBundle && extra > 0 && (
               <p className="mt-2 text-brandy/50 text-xs leading-snug">
-                +{extra} ₽ и получи еще все цены ·{" "}
+                {t("upsellExtra", { extra })} ·{" "}
                 <button
                   type="button"
                   onClick={() => {
@@ -87,7 +118,7 @@ export function LockedSection({
                   }}
                   className="underline underline-offset-2 hover:text-brandy transition"
                 >
-                  только места — {meta.price} ₽
+                  {t("placesOnly", { price: meta.price })}
                 </button>
               </p>
             )}

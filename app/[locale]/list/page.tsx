@@ -24,14 +24,15 @@ export async function generateMetadata(
   return {
     title: "Все подборки городов для переезда 2026 — Relocost",
     description:
-      "14 готовых подборок городов для переезда: по бюджету, климату, визам, работе и семье. Выберите свою и переходите к реальным ценам.",
+      "13 готовых подборок городов для переезда: по бюджету, климату, визам, работе и семье. Выберите свою и переходите к реальным ценам.",
     alternates: buildAlternates("/list", params.locale),
   };
 }
 
 // Ключи footer.list* — уже переведённые подписи подборок (используются и в
 // подвале сайта, и в блоке "Подборки" на главной). Здесь единый источник
-// подписей для всех 14 карточек индекса (правка 9, 2026-09-29).
+// подписей для всех 13 карточек индекса (правка 9, 2026-09-29; было 14 до
+// слияния razvedka-pered-pereezdom в статью блога 2026-11-16, см. lib/lists.ts).
 const LABEL_KEY: Record<string, string> = {
   "samye-deshevye": "listCheapest",
   "do-50000-rubley": "listBudget",
@@ -46,7 +47,6 @@ const LABEL_KEY: Record<string, string> = {
   "evropa": "listEurope",
   "s-detmi": "listKids",
   "dlya-pensionerov": "listSeniors",
-  "razvedka-pered-pereezdom": "listRecon",
 };
 
 export default async function ListsIndexPage(

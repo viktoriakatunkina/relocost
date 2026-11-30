@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import type { Price, PriceCategory } from "@/lib/types";
 import { applyHousehold, budgetBreakdown } from "@/lib/budget-breakdown";
 import { formatRub } from "@/lib/cities";
@@ -42,6 +43,7 @@ export function MonthlyBudget({
    *  заблюренной зоны с суммой (см. комментарий 2026-09-14 ниже про блюр). */
   costIndex?: number | null;
 }) {
+  const t = useTranslations("monthlyBudget");
   const unlocked = useUnlocked(slug);
   const budgetUnlocked = isUnlocked(unlocked, "budget");
   const budgetPkg = CITY_PACKAGES.budget;
@@ -92,20 +94,18 @@ export function MonthlyBudget({
   return (
   <>
     <section className="max-w-4xl mx-auto px-6 pt-14 md:pt-20 overflow-x-hidden">
-      <span className="eyebrow">Бюджет от</span>
+      <span className="eyebrow">{t("eyebrow")}</span>
       <h2 className="section-title-primary mt-6 mb-3">
-        Сколько нужно на месяц
+        {t("title")}
       </h2>
       <p className="text-brandy/80 text-lg mb-8 max-w-2xl text-pretty">
-        {typo(
-          `Самый экономичный сценарий жизни в ${cityName}: аренда на окраине, продукты, проездной и коммуналка с интернетом и связью. Без кафе, такси и развлечений — это считает калькулятор ниже. Выберите состав — цифры пересчитаются.`,
-        )}
+        {typo(t("subtitle", { city: cityName }))}
       </p>
 
       {/* Сегмент-переключатель состава: 1 человек · Пара · Семья с ребенком */}
       <div
         role="tablist"
-        aria-label="Состав домохозяйства"
+        aria-label={t("householdAriaLabel")}
         className="inline-flex flex-wrap gap-1.5 rounded-pill bg-cream/5 border hairline p-1.5 mb-10"
       >
         {HOUSEHOLD_PRESETS.map((p) => {
@@ -143,7 +143,7 @@ export function MonthlyBudget({
         <div className="relative">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-2">
             <p className="text-copper text-xs uppercase tracking-[0.18em] font-medium">
-              Бюджет «от» в месяц · {activePreset.label}
+              {t("budgetFromLabel")} · {activePreset.label}
             </p>
             {/* Индекс «Москва = 100» — та же цифра, что в бейдже для блогеров
                 (lib/moscow-baseline.ts), только выведена прямо на странице.
@@ -152,10 +152,10 @@ export function MonthlyBudget({
             {costIndex != null && (
               <span
                 className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-pill bg-cream/8 border hairline text-brandy/85 text-[11px] font-medium normal-case tracking-normal"
-                title="Индекс стоимости жизни относительно Москвы: 100 = Москва"
+                title={t("indexTooltip")}
               >
-                Индекс {costIndex}
-                <span className="text-brandy/50">· Москва = 100</span>
+                {t("indexLabel", { index: costIndex })}
+                <span className="text-brandy/50">· {t("indexMoscowSuffix")}</span>
               </span>
             )}
           </div>
@@ -167,7 +167,13 @@ export function MonthlyBudget({
               защищать. Платный триггер — весь блок с цифрами.
               2026-09-14: продуктовый аудит воронки предлагал разблюрить —
               решение сознательно отклонено, блюр остаётся. */}
-          <div className="relative inline-block">
+          {/* 2026-11-18 (аудит вёрстки, п.4): было `relative inline-block` —
+              ширина обёртки равнялась ширине заблюренной суммы (~120px), а
+              кнопка через `inset-0` растягивалась именно на эту узкую
+              ширину и центрированный текст вылезал за карточку. Обёртка
+              теперь блочная на всю ширину, кнопка центрируется в ней сама
+              (mx-auto + w-fit), а не растягивается на размер суммы. */}
+          <div className="relative block w-full min-h-[44px]">
             <p
               className="font-serif text-4xl md:text-6xl text-cream tabular-nums leading-none"
               style={!budgetUnlocked ? { filter: "blur(8px)" } : undefined}
@@ -180,14 +186,17 @@ export function MonthlyBudget({
               />
             </p>
             {!budgetUnlocked && (
+              // data-paywall-cta: см. комментарий в LockedSection.tsx —
+              // прячет глобальный StickyBar на мобиле, пока эта кнопка в кадре.
               <button
                 type="button"
+                data-paywall-cta
                 onClick={() => setOpenModal(true)}
-                className="absolute inset-0 flex items-center justify-center"
-                aria-label={`Открыть «${budgetPkg.label}» за ${budgetPkg.price} ₽`}
+                className="absolute inset-x-0 top-1/2 -translate-y-1/2 mx-auto w-fit max-w-full flex items-center justify-center"
+                aria-label={t("openCalcAria", { pkg: budgetPkg.label, price: budgetPkg.price })}
               >
-                <span className="bg-surface-elevated/95 backdrop-blur-md border border-copper/30 rounded-2xl px-5 py-2.5 text-copper text-sm font-semibold whitespace-nowrap hover:bg-brandy hover:text-pine-tree transition">
-                  Получить мой расчёт — {budgetPkg.price} ₽
+                <span className="bg-surface-elevated/95 backdrop-blur-md border border-copper/30 rounded-2xl px-5 py-2.5 text-copper text-sm font-semibold whitespace-normal text-center hover:bg-brandy hover:text-pine-tree transition">
+                  {t("getCalcCta", { price: budgetPkg.price })}
                 </span>
               </button>
             )}
@@ -288,8 +297,16 @@ export function MonthlyBudget({
                           </span>
                           <span className="flex items-center gap-1.5 text-copper text-xs font-medium shrink-0">
                             <span aria-hidden>🔒</span>
-                            <span className="hidden sm:inline">Купить полный список</span>
-                            <span className="sm:hidden">Купить</span>
+                            <span className="hidden sm:inline">{t("buyFullListDesktop")}</span>
+                            {/* Мобиль (67% трафика, см. комментарий в PaymentModal.tsx):
+                                раньше тут был голый "Купить" без пояснения — тап по
+                                замку у ОДНОЙ категории ("Продукты") открывал модалку
+                                с офером на ВЕСЬ пакет бюджета, а не только эту строку.
+                                Несовпадение ожидания ("плачу за эту строку" vs "плачу
+                                за весь список") — находка аудита воронки 2026-11-20,
+                                кандидат в причины отказа внутри модалки. "В пакете"
+                                сразу сообщает, что это часть большего набора. */}
+                            <span className="sm:hidden">{t("buyFullListMobile")}</span>
                           </span>
                         </button>
                       ))}
@@ -297,17 +314,26 @@ export function MonthlyBudget({
                       {/* единая карточка с ценой и гарантией — под запертыми строками */}
                       <div className="mt-3 bg-surface-elevated/80 border border-copper/25 rounded-2xl px-5 py-4 text-center">
                         <p className="text-cream font-serif text-lg mb-1 flex items-center justify-center gap-1.5">
-                          <PackageIcon pkg="budget" size={18} /> Детальная разбивка
+                          <PackageIcon pkg="budget" size={18} /> {t("detailedBreakdownTitle")}
                         </p>
                         <p className="text-brandy/75 text-sm mb-3 leading-snug">
-                          Точные суммы и % по каждой категории — в пакете «{budgetPkg.label}»
+                          {t("detailedBreakdownText", { pkg: budgetPkg.label })}
                         </p>
+                        {/* data-paywall-cta: см. комментарий у первой кнопки выше
+                            (строка ~190) — без этого атрибута StickyBar на
+                            мобиле не считал эту карточку «паывол-кнопкой в
+                            кадре» и показывал себя рядом: пользователь видел
+                            одновременно «Получить мой расчёт — 99 ₽» тут и
+                            «Все включено — 129 ₽» в sticky bar внизу экрана
+                            (два разных предложения/цены в одном кадре —
+                            найдено аудитом воронки 2026-11-20). */}
                         <button
                           type="button"
+                          data-paywall-cta
                           onClick={() => setOpenModal(true)}
                           className="inline-block px-5 py-2.5 rounded-pill bg-copper text-pine-tree font-semibold text-sm hover:bg-brandy transition"
                         >
-                          Получить мой расчёт — {budgetPkg.price} ₽
+                          {t("getCalcCta", { price: budgetPkg.price })}
                         </button>
                         <PurchaseCount count={purchaseCount ?? 0} />
                       </div>
@@ -319,9 +345,7 @@ export function MonthlyBudget({
           })()}
 
           <p className="mt-8 pt-6 border-t hairline text-brandy/65 text-sm text-pretty">
-            {typo(
-              `Оценка для состава «${activePreset.label.toLowerCase()}»: цифры ориентировочные, по курсу начала 2026 года — реальный минимум на старте. Для семьи учтена квартира побольше, продукты и транспорт на ребенка; детский сад и школа не входят. Точный бюджет с медициной, кафе и развлечениями — в калькуляторе ниже.`,
-            )}
+            {typo(t("footnote", { preset: activePreset.label.toLowerCase() }))}
           </p>
         </div>
       </div>

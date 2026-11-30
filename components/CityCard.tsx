@@ -64,7 +64,12 @@ export function CityCard({
           />
         ) : (
           <div
-            className={`absolute inset-0 bg-gradient-to-br ${gradient} flex flex-col items-center justify-center gap-1`}
+            // 2026-11-18 (аудит вёрстки, п.11): было items-center — на
+            // городах без фото (Манагуа, Сува, Ла-Пас) заглушка-флаг стояла
+            // по центру карточки и налезала на название города внизу (имя +
+            // цена тоже в нижней половине, flex-col justify-between). Флаг
+            // теперь в верхней половине, под плашкой страны.
+            className={`absolute inset-0 bg-gradient-to-br ${gradient} flex flex-col items-center justify-center gap-1 pb-[38%]`}
             aria-hidden
           >
             {city.flag_emoji && (
@@ -81,11 +86,19 @@ export function CityCard({
 
         <div className="relative h-full flex flex-col justify-between p-2.5 sm:p-4 lg:p-6">
           <div className="flex items-start justify-between gap-3">
+            {/* 2026-11-18 (аудит вёрстки, п.11): название страны было
+                text-[9px] + truncate — у длинных названий («Индонезия»,
+                «Кыргызстан», «Никарагуа», «Казахстан») обрезалось на
+                полуслове («ИНДОНЕ…»), а 9px мельче заявленного минимума
+                11px для чипов. На < 400px страну в этой плашке больше не
+                показываем совсем (остаётся только флаг) — полное название
+                переехало строкой под именем города и ценой, где нет
+                жёсткого ограничения ширины под 2-колоночную сетку. */}
             <span
-              className="inline-flex items-center gap-1 sm:gap-2 px-2 py-1 sm:px-3 sm:py-1.5 rounded-pill bg-black/45 backdrop-blur-md text-[9px] sm:text-xs uppercase tracking-[0.1em] sm:tracking-[0.15em] text-white font-semibold mr-8 sm:mr-12 max-w-[65%] sm:max-w-[70%] border border-white/15 drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]"
+              className="inline-flex items-center gap-1 sm:gap-2 px-2 py-1 sm:px-3 sm:py-1.5 rounded-pill bg-black/45 backdrop-blur-md text-[11px] sm:text-xs uppercase tracking-[0.1em] sm:tracking-[0.15em] text-white font-semibold mr-8 sm:mr-12 max-w-[65%] sm:max-w-[70%] border border-white/15 drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]"
             >
               <span className="text-sm sm:text-base leading-none" aria-hidden>{city.flag_emoji}</span>
-              <span className="truncate">{country}</span>
+              <span className="truncate hidden min-[400px]:inline">{country}</span>
             </span>
           </div>
 
@@ -95,7 +108,8 @@ export function CityCard({
                 {name}
               </h3>
               {city.min_rent > 0 && (
-                <p className="mt-0.5 sm:mt-2 text-copper text-[10px] sm:text-sm font-medium tracking-wide drop-shadow-[0_1px_8px_rgba(0,0,0,0.7)] truncate">
+                <p className="mt-0.5 sm:mt-2 text-copper text-[12px] sm:text-sm font-medium tracking-wide drop-shadow-[0_1px_8px_rgba(0,0,0,0.7)] truncate">
+                  <span className="text-brandy/70 inline min-[400px]:hidden">{country} · </span>
                   {tc("rentFrom")}{" "}
                   <span className="text-cream font-semibold">{formatMinRent(city.min_rent, null)}</span>
                   {tc("perMonth")}
@@ -105,12 +119,12 @@ export function CityCard({
 
             <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 pt-0.5 sm:pt-1">
               {difficulty && (
-                <span className="chip !px-1.5 !py-0.5 !text-[9px] sm:!px-2.5 sm:!py-1 sm:!text-[11px]">
+                <span className="chip !px-1.5 !py-0.5 !text-[11px] sm:!px-2.5 sm:!py-1">
                   <span className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full ${difficulty.dotClass}`} aria-hidden />
                   {td(DIFFICULTY_KEY[difficulty.color])}
                 </span>
               )}
-              <span className="chip !px-1.5 !py-0.5 !text-[9px] sm:!px-2.5 sm:!py-1 sm:!text-[11px]">
+              <span className="chip !px-1.5 !py-0.5 !text-[11px] sm:!px-2.5 sm:!py-1">
                 {visa.status === "visa_free" ? <VisaFreeIcon /> : <VisaRequiredIcon />}
                 {visa.status === "visa_free" ? tv("free") : tv("required")}
               </span>

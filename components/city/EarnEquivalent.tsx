@@ -111,6 +111,7 @@ export function EarnEquivalent({
               slug={slug}
               pkg="budget"
               hint="Точная сумма пересчитывается под Ваш бюджет — вместе с полной разбивкой по категориям."
+              hideUnderlay
             >
               <div className="text-center">
                 <div className="font-serif text-5xl md:text-7xl text-copper tabular-nums leading-none">

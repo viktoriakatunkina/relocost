@@ -70,7 +70,10 @@ export function RestoreAccess({ slug }: { slug: string }) {
 
       {open && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-pine-tree/80 backdrop-blur-sm"
+          // z-[110]: выше z-[100] у PaymentModal/PackageComparisonModal — эту
+          // форму теперь можно открыть и из подвала модалки сравнения
+          // пакетов (п.8 аудита вёрстки), а не только прямо со StickyBar.
+          className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-pine-tree/80 backdrop-blur-sm"
           onClick={() => setOpen(false)}
         >
           <div

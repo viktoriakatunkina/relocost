@@ -9,6 +9,7 @@ import { Header } from "@/components/Header";
 import { FavoritesLimitModal } from "@/components/FavoritesLimitModal";
 import { YandexMetrika } from "@/components/YandexMetrika";
 import { CookieBanner } from "@/components/CookieBanner";
+import { BackToTop } from "@/components/BackToTop";
 import { routing } from "@/i18n/routing";
 import { getSiteStats } from "@/lib/site-stats";
 import { OG_LOCALE, buildOgImage } from "@/lib/i18n-seo";
@@ -153,6 +154,7 @@ export default async function LocaleLayout(
               визите (P1 продуктового аудита). */}
           <CookieBanner />
           {children}
+          <BackToTop />
           <FavoritesLimitModal />
         </NextIntlClientProvider>
         <YandexMetrika />

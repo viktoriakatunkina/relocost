@@ -82,22 +82,26 @@ export function EmbedCityPicker({ cities }: { cities: EmbedCity[] }) {
           городов.
         </p>
       ) : (
-        <ul className="grid sm:grid-cols-2 gap-3">
+        <ul className="grid sm:grid-cols-2 gap-3 min-w-0">
           {filtered.map((c) => (
             <li
               key={c.slug}
-              className="rounded-2xl bg-surface border hairline p-4 flex items-center gap-3 hover:border-copper/30 transition"
+              className="rounded-2xl bg-surface border hairline p-4 flex flex-wrap sm:flex-nowrap items-center gap-3 hover:border-copper/30 transition"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={badgeImageSrc(c.slug)}
-                alt={`Бейдж стоимости жизни в ${c.name_ru}`}
-                width={120}
-                height={30}
-                loading="lazy"
-                className="rounded-md shrink-0"
-                style={{ width: 120, height: 30 }}
-              />
+              {/* Светлая подложка — бейдж рисуется под светлую страницу
+                  (например WordPress) и на тёмном фоне сайта почти не виден
+                  без контрастной рамки/фона под превью. */}
+              <span className="shrink-0 inline-flex items-center justify-center rounded-md bg-cream/90 p-1">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={badgeImageSrc(c.slug)}
+                  alt={`Бейдж стоимости жизни в ${c.name_ru}`}
+                  width={120}
+                  height={30}
+                  loading="lazy"
+                  className="rounded-sm w-24 sm:w-[120px] h-auto"
+                />
+              </span>
               <div className="min-w-0 flex-1">
                 <p className="text-cream font-medium text-sm truncate">
                   <span aria-hidden>{c.flag_emoji}</span> {c.name_ru}
@@ -107,7 +111,7 @@ export function EmbedCityPicker({ cities }: { cities: EmbedCity[] }) {
               <button
                 type="button"
                 onClick={() => copy(c.slug, c.name_ru)}
-                className="shrink-0 text-xs px-3 py-2 rounded-pill bg-copper/15 text-copper hover:bg-copper/25 transition whitespace-nowrap min-h-[36px]"
+                className="w-full sm:w-auto shrink-0 text-xs px-3 py-2 rounded-pill bg-copper/15 text-copper hover:bg-copper/25 transition whitespace-nowrap min-h-[36px]"
               >
                 {copiedSlug === c.slug ? "Скопировано ✓" : "Скопировать код"}
               </button>

@@ -140,7 +140,7 @@ export function CountryCompareUnlockCTA({
   if (!anyCities && !anyOverview) return null;
 
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-14 md:pt-20">
+    <section className="max-w-6xl mx-auto px-6 pt-14 md:pt-20">
       <div
         className="rounded-3xl border-2 border-copper/45 p-6 md:p-8"
         style={{

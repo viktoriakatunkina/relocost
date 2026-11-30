@@ -1,5 +1,5 @@
 import { supabase } from "./supabase";
-import { HIDDEN_BLOG_TAG } from "./blog-visibility";
+import { HIDDEN_BLOG_TAG, isLowPerformingCluster } from "./blog-visibility";
 
 export type BlogPost = {
   id: string;
@@ -211,6 +211,22 @@ async function rows(
   return error ? [] : ((data ?? []) as BlogPostRelated[]);
 }
 
+// 2026-11-11 (контент-стратегия блога, см. CLAUDE.md «Контент-стратегия
+// блога — приоритет темам»): отфильтровывает низкоэффективный кластер
+// «IT/цифровой кочевник» из пула-кандидата ДО скоринга/ротации — чтобы он
+// не конкурировал за места в «Похожие материалы» / «Читайте также» с
+// кластером «статистика/тренды». Graceful fallback: если после фильтра в
+// пуле осталось меньше `minCount` статей, возвращаем пул как есть
+// (неотфильтрованный) — чтобы блок не остался пустым/неполным там, где
+// других кандидатов просто нет.
+function withClusterFallback<T extends { slug: string }>(
+  pool: T[],
+  minCount: number,
+): T[] {
+  const filtered = pool.filter((p) => !isLowPerformingCluster(p.slug));
+  return filtered.length >= minCount ? filtered : pool;
+}
+
 /**
  * Похожие статьи: по совпадению тега (+3), страны (+2) и города (+2) — тот же
  * скоринг, что раньше считался по 1000 статьям, но кандидаты берутся тремя
@@ -234,23 +250,25 @@ export async function getRelatedPostCards(
 
   const seen = new Map<string, BlogPostRelated>();
   for (const pool of pools) for (const p of pool) seen.set(p.id, p);
-  let candidates = Array.from(seen.values());
+  const candidates = Array.from(seen.values());
   if (candidates.length < limit) {
     const fresh = await byFresh(relatedQuery());
     for (const p of fresh) if (!seen.has(p.id)) candidates.push(p);
   }
+
+  const scored = withClusterFallback(candidates, limit);
 
   const score = (p: BlogPostRelated) =>
     (current.tag && p.tag === current.tag ? 3 : 0) +
     (current.country_slug && p.country_slug === current.country_slug ? 2 : 0) +
     (current.city_id && p.city_id === current.city_id ? 2 : 0);
 
-  candidates = candidates.sort((a, b) => {
+  const sorted = scored.sort((a, b) => {
     const d = score(b) - score(a);
     if (d !== 0) return d;
     return a.created_at < b.created_at ? 1 : -1;
   });
-  return candidates.slice(0, limit);
+  return sorted.slice(0, limit);
 }
 
 export async function getAllPostSlugs(limit = 2000): Promise<string[]> {
@@ -341,13 +359,14 @@ export async function getPostsForCity(
       : Promise.resolve([] as BlogPostRelated[]),
   ]);
 
-  const own = rotatingSlice(ownPool, `city:${cityId}`, limit);
+  const own = rotatingSlice(withClusterFallback(ownPool, limit), `city:${cityId}`, limit);
   if (own.length >= limit) return own;
 
   // Городских статей не хватает — дополняем страновыми, тоже через
   // ротацию (своя скользящая выборка на оставшийся пул), не просто топ-N.
-  const countryCandidates = countryPool.filter(
-    (p) => !own.some((o) => o.id === p.id),
+  const countryCandidates = withClusterFallback(
+    countryPool.filter((p) => !own.some((o) => o.id === p.id)),
+    limit - own.length,
   );
   const country = rotatingSlice(
     countryCandidates,
@@ -373,7 +392,7 @@ export async function getPostsForCountry(
       .order("created_at", { ascending: false })
       .limit(COUNTRY_ARTICLE_POOL),
   );
-  return rotatingSlice(pool, `country:${countrySlug}`, limit);
+  return rotatingSlice(withClusterFallback(pool, limit), `country:${countrySlug}`, limit);
 }
 
 export async function getCityForPost(cityId: string | null) {

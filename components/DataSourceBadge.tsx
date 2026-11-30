@@ -3,6 +3,14 @@
 export const DATA_UPDATED_DATE = "29.06.2026";
 export const DATA_SOURCE = "Numbeo";
 
+// GEO/AEO-аудит 2026-11-16: та же дата, что видна пользователю в бейдже
+// ("Обновлено 29.06.2026"), нужна и в JSON-LD (dateModified) — чтобы текст и
+// структурированные данные не расходились. DD.MM.YYYY → ISO 8601.
+export function dataUpdatedISO(): string {
+  const [day, month, year] = DATA_UPDATED_DATE.split(".");
+  return `${year}-${month}-${day}`;
+}
+
 export function DataSourceBadge({
   updatedLabel,
   sourceLabel,

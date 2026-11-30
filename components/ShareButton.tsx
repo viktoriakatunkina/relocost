@@ -90,8 +90,13 @@ export function ShareButton({
       },
     ];
 
+  // variant="ghost" используется в тесных шапках списков (/match, /quiz,
+  // сравнение) — на мобиле оставляем только иконку, чтобы кнопка не толкала
+  // соседний текст и не вылезала за край экрана (п.2 аудита вёрстки).
   const base =
-    "inline-flex items-center gap-2 px-4 py-2.5 rounded-pill text-sm transition";
+    variant === "ghost"
+      ? "inline-flex items-center justify-center gap-2 size-10 sm:size-auto sm:px-4 sm:py-2.5 rounded-pill text-sm transition"
+      : "inline-flex items-center gap-2 px-4 py-2.5 rounded-pill text-sm transition";
   const styles =
     variant === "ghost"
       ? "border border-cream/10 text-brandy hover:text-cream hover:border-copper/30"
@@ -108,7 +113,9 @@ export function ShareButton({
         className={`${base} ${styles} ${open ? "border-copper/40 text-cream" : ""}`}
       >
         {copied ? <CheckIcon /> : <ShareIcon />}
-        <span>{copied ? t("copied") : t("share")}</span>
+        <span className={variant === "ghost" ? "hidden sm:inline" : ""}>
+          {copied ? t("copied") : t("share")}
+        </span>
       </button>
 
       {open && (

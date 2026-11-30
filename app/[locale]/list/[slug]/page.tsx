@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getListData, getListDef, getAllListSlugs, type Tip } from "@/lib/lists";
 import { ListCitiesGrid } from "@/components/lists/ListCitiesGrid";
+import { ListPackageCTA } from "@/components/lists/ListPackageCTA";
 import { CityDeepLinks } from "@/components/CityDeepLinks";
 import { OtherLists } from "@/components/lists/OtherLists";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -100,6 +101,13 @@ export default async function ListPage(
             ))}
           </div>
         </section>
+      )}
+
+      {cities.length > 0 && (
+        <ListPackageCTA
+          firstCitySlug={cities[0].slug}
+          firstCityName={cities[0].name_ru}
+        />
       )}
 
       <section className="max-w-6xl mx-auto px-6 pt-8">

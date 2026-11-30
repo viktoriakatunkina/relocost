@@ -29,16 +29,24 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
       />
       <ol className="flex flex-wrap items-center gap-1.5">
         {items.map((c, i) => (
-          <li key={i} className="flex items-center gap-1.5">
+          // min-w-0 — без него flex-item по умолчанию не может сжаться уже
+          // своего содержимого (min-width: auto), и длинный последний крумб
+          // (часто это весь H1 страницы, см. заголовки /list/[slug]) рискует
+          // вытолкнуть <ol> шире вьюпорта вместо переноса текста — сайтвайд
+          // риск горизонтального скролла на мобильном (аудит 2026-11-16).
+          <li key={i} className="flex items-center gap-1.5 min-w-0">
             {c.href ? (
               <Link
                 href={c.href}
-                className="hover:text-copper transition"
+                className="hover:text-copper transition break-words"
               >
                 {c.name}
               </Link>
             ) : (
-              <span className="text-brandy/80" aria-current="page">
+              <span
+                className="text-brandy/80 break-words min-w-0"
+                aria-current="page"
+              >
                 {c.name}
               </span>
             )}

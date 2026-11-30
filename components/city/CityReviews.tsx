@@ -54,7 +54,7 @@ const REVIEWS = [
   {
     city: "phuket",
     role: "разработчик",
-    text: "Пхукет подходит если любишь море и тепло. Аренда студии в Джомтьене — 8000 бат. Сезон дождей (июнь-октябрь) — некомфортно, лучше уехать.",
+    text: "Пхукет подходит если любишь море и тепло. Аренда студии в Чалонге — 8000 бат, рядом коворкинги для удаленки. Сезон дождей (июнь-октябрь) — некомфортно, лучше уехать.",
   },
   {
     city: "podgorica",
@@ -70,10 +70,10 @@ export function CityReviews({ city }: { city: string }) {
   return (
     <section id="city-reviews" className="max-w-6xl mx-auto px-6 pt-14 md:pt-20">
       <span className="eyebrow">Опыт</span>
-      <h2 className="font-serif text-3xl md:text-5xl mt-6 mb-3" style={{ color: "var(--white)" }}>
+      <h2 className="font-serif text-3xl md:text-5xl mt-6 mb-3" style={{ color: "rgb(var(--white))" }}>
         Типичные истории переезда
       </h2>
-      <p className="text-xs md:text-sm mb-10" style={{ color: "var(--dim)" }}>
+      <p className="text-xs md:text-sm mb-10" style={{ color: "rgb(var(--dim))" }}>
         Иллюстративные примеры по частым сценариям переезда — не отзывы конкретных людей и не форма обратной связи с сайта.
       </p>
 
@@ -89,7 +89,7 @@ export function CityReviews({ city }: { city: string }) {
           >
             <p
               className="leading-relaxed text-sm flex-1"
-              style={{ color: "var(--brandy)" }}
+              style={{ color: "rgb(var(--brandy))" }}
             >
               {r.text}
             </p>
@@ -97,13 +97,13 @@ export function CityReviews({ city }: { city: string }) {
             <footer>
               <p
                 className="font-semibold text-sm leading-tight"
-                style={{ color: "var(--white)" }}
+                style={{ color: "rgb(var(--white))" }}
               >
                 Типичный случай
               </p>
               <p
                 className="text-xs leading-tight mt-0.5"
-                style={{ color: "var(--muted)" }}
+                style={{ color: "rgb(var(--muted))" }}
               >
                 {r.role}
               </p>

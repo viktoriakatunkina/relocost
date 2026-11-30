@@ -80,7 +80,23 @@ export function monthlyBudgetFrom(
 ): { min_rent: number; monthly_from: number } {
   const find = (needle: string) =>
     rows.find((r) => r.item_name_ru.includes(needle))?.price_min ?? 0;
-  const rent = find("окраине");
+  // 2026-11-18 (аудит вёрстки, п.24): "Бюджет от" на странице города
+  // (MonthlyBudget.tsx → lib/budget-breakdown.ts::budgetBreakdown) и
+  // "от N ₽/мес" в бейдже/OG-картинке/карточках городов (эта функция) —
+  // два независимых расчёта по тем же самым данным, и у budgetBreakdown()
+  // уже 2026-10-30 нашли и починили конкретную неоднозначность: у 7 из 251
+  // города ("Москва", "Санкт-Петербург", "Калининград", "Екатеринбург",
+  // "Актау", "Бухара", "Улан-Батор") ПОМИМО точной позиции
+  // "1-комн. квартира на окраине" есть ещё одна строка аренды, которая
+  // тоже содержит подстроку "окраине" — простой find()/includes() мог
+  // вернуть любую из двух в зависимости от порядка строк, которые приходят
+  // от Supabase. budgetBreakdown() починили (exact-match-first), эту
+  // сестринскую функцию — забыли: отсюда возможное расхождение сумм на
+  // одной и той же странице города (см. lib/budget-breakdown.ts::pickMin
+  // — тот же приём, exact-match здесь гарантированно есть у всех 7
+  // городов, см. диагностику там же).
+  const exact = rows.find((r) => r.item_name_ru === "1-комн. квартира на окраине")?.price_min;
+  const rent = exact && exact > 0 ? exact : find("окраине");
   const food = find("Продукты");
   const transport = find("проездной");
   const utilities =

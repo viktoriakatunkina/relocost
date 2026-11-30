@@ -72,7 +72,7 @@ export function TrueSizeMap({
   return (
     <section
       ref={containerRef}
-      className={`max-w-6xl mx-auto px-4 sm:px-6 pt-12 md:pt-20 transition-all duration-700 ${
+      className={`max-w-6xl mx-auto px-6 pt-12 md:pt-20 transition-all duration-700 ${
         visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
       }`}
       aria-label={heading}

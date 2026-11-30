@@ -24,7 +24,7 @@ export function SimilarCities({
             : "Другие города России, которые часто рассматривают вместе.",
         )}
       </p>
-      <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory -mx-6 px-6">
+      <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory -mx-6 px-6 scroll-px-6">
         {cities.map((c) => (
           <Link
             key={c.id}

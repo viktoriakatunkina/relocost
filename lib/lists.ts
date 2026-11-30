@@ -26,7 +26,11 @@ import type { CityWithBudget } from "./types";
 //   климат-рейтинг    — teplye-strany (все тёплые, сорт. по температуре)
 //   безопасность      — s-detmi (safety/медицина из city-quality)
 //   комфорт+медицина  — dlya-pensionerov
-//   география         — u-morya, evropa, bezvizovye, razvedka-pered-pereezdom
+//   география         — u-morya, evropa, bezvizovye
+// 2026-11-16: razvedka-pered-pereezdom слита в статью блога (слабый
+// поисковый термин + отбор городов хардкодом без оси, в отличие от
+// остальных подборок ниже) — см. content/blog/probnaya-poezdka-pered-
+// pereezdom-chek-list-2026.md и редирект в proxy.ts (listRedirectsMap).
 // Порог пересечения после правки — ниже 50% на всех парах (проверено скриптом).
 
 export type Tip = {
@@ -55,6 +59,25 @@ export type ListDef = {
 const hasBudget = (c: CityWithBudget) => c.monthly_from > 0;
 const byBudget = (a: CityWithBudget, b: CityWithBudget) =>
   a.monthly_from - b.monthly_from;
+
+// Вынесены из select()-функций ниже (bezvizovye/evropa) в экспортируемые
+// константы — нужны повторно в pickListCrossLink() для условной
+// перелинковки со страниц city/[slug] и country/[slug] (аудит перелинковки
+// /list, 2026-11-16: контекстных ссылок на подборки с денежных страниц не
+// было вообще, только boilerplate в футере).
+export const VISA_FREE_COUNTRIES: Set<string> = new Set([
+  "georgia", "armenia", "kazakhstan", "kyrgyzstan", "uzbekistan",
+  "tajikistan", "azerbaijan", "moldova", "belarus",
+  "serbia", "montenegro", "turkey", "thailand", "vietnam",
+  "indonesia", "malaysia", "uae", "morocco",
+]);
+
+export const EUROPE_COUNTRIES: Set<string> = new Set([
+  "serbia", "montenegro", "albania", "north-macedonia",
+  "cyprus", "portugal", "spain", "greece", "italy",
+  "croatia", "czech-republic", "poland", "latvia", "lithuania",
+  "hungary", "romania", "bulgaria", "moldova",
+]);
 
 // ── Сигналы отбора ──────────────────────────────────────────────────────────
 
@@ -140,9 +163,11 @@ export const LISTS: ListDef[] = [
     shortTitle: "Жизнь на 50 000 ₽",
     intro:
       "Направления, где базовый бюджет на одного человека укладывается примерно в 50 000 ₽ в месяц: аренда на окраине, продукты, транспорт и коммуналка. Ориентировочно, по курсу начала 2026 года.",
-    seoTitle: "Куда переехать на 50 000 ₽ в месяц — города по бюджету 2026 | Relocost",
+    // 2026-11-16 (аудит /list): точная сумма в title — не то, как реально
+    // формулируют запрос, люди ищут "бюджетный переезд", а не "50000 рублей".
+    seoTitle: "Бюджетный переезд: куда хватит 50 000 ₽ в месяц — список 2026 | Relocost",
     seoDescription:
-      "Города, где реально жить на 50 000 рублей в месяц: аренда, еда, транспорт и ЖКХ. Подборка доступных направлений для переезда в 2026 году.",
+      "Бюджетный переезд из России: города, где реально жить на 50 000 рублей в месяц — аренда, еда, транспорт и ЖКХ. Подборка доступных направлений 2026.",
     fallbackSlugs: [
       "tbilisi", "batumi", "kutaisi", "yerevan", "bishkek", "tashkent",
       "antalya", "bodrum", "fethiye", "chiang-mai", "pattaya", "phu-quoc",
@@ -331,9 +356,13 @@ export const LISTS: ListDef[] = [
     shortTitle: "Города у моря",
     intro:
       "Приморские направления — от Адриатики и Средиземноморья до Юго-Восточной Азии и Залива. Отсортированы по стоимости жизни, чтобы было проще выбрать море по бюджету.",
-    seoTitle: "Города у моря для переезда в 2026 — жизнь у океана по бюджету | Relocost",
+    // 2026-11-16 (аудит /list): "жизнь у океана по бюджету" звучит как
+    // туристический гид, а не переезд — уточнено в title и description,
+    // чтобы отсечь туристический интент и привлечь именно тех, кто ищет
+    // переезд, а не отпуск.
+    seoTitle: "Переезд к морю: города для жизни у воды (не туристический гид) 2026 | Relocost",
     seoDescription:
-      "Лучшие приморские города для переезда: жизнь у моря с реальными ценами на аренду и быт. Подборка направлений у воды на 2026 год.",
+      "Переезд к морю, а не отпуск: приморские города для постоянной жизни с реальными ценами на аренду и быт. Подборка направлений у воды на 2026 год.",
     fallbackSlugs: [
       "antalya", "phuket", "bali", "dubrovnik", "split", "budva",
       "batumi", "barcelona", "alicante", "malaga", "da-nang", "goa",
@@ -371,9 +400,11 @@ export const LISTS: ListDef[] = [
     shortTitle: "Бюджет до 80 000 ₽",
     intro:
       "Средний ценовой сегмент: города с бюджетом от 50 000 до 80 000 ₽ в месяц на одного человека. Это уже не режим строгой экономии — здесь есть европейские столицы, курорты и крупные азиатские города. Все, что дешевле 50 000 ₽, вынесено в отдельную подборку — так удобнее выбирать по своему потолку.",
-    seoTitle: "Куда переехать с бюджетом 80 000 рублей — города для жизни | Relocost",
+    // 2026-11-16 (аудит /list): переезд "со средним бюджетом" ближе к тому,
+    // как реально формулируют запрос, чем точная сумма 80 000.
+    seoTitle: "Переезд со средним бюджетом: города от 50 000 до 80 000 ₽ 2026 | Relocost",
     seoDescription:
-      "Города с бюджетом 50–80 тысяч рублей в месяц: аренда, продукты, транспорт и ЖКХ. Куда переехать, если на жизнь есть до 80 000 ₽ в месяц.",
+      "Переезд со средним бюджетом 50–80 тысяч рублей в месяц: аренда, продукты, транспорт и ЖКХ. Куда переехать, если на жизнь есть до 80 000 ₽ в месяц.",
     fallbackSlugs: [
       "tbilisi", "bali", "kuala-lumpur", "belgrade", "sofia", "istanbul",
       "almaty", "tivat", "budva", "riga", "vilnius", "alicante",
@@ -561,14 +592,8 @@ export const LISTS: ListDef[] = [
       },
     ],
     select: (cities) => {
-      const VISA_FREE: Set<string> = new Set([
-        "georgia", "armenia", "kazakhstan", "kyrgyzstan", "uzbekistan",
-        "tajikistan", "azerbaijan", "moldova", "belarus",
-        "serbia", "montenegro", "turkey", "thailand", "vietnam",
-        "indonesia", "malaysia", "uae", "morocco",
-      ]);
       return cities
-        .filter((c) => c.is_foreign && VISA_FREE.has(c.country_slug))
+        .filter((c) => c.is_foreign && VISA_FREE_COUNTRIES.has(c.country_slug))
         .sort(byBudget)
         .slice(0, 30);
     },
@@ -580,9 +605,12 @@ export const LISTS: ListDef[] = [
     shortTitle: "Теплые страны",
     intro:
       "Полный список городов со среднегодовой температурой от +18°C — Азия, Средиземноморье, Ближний Восток, Латинская Америка. Отсортированы от самых жарких к умеренно теплым, чтобы было видно всю шкалу: от +29°C круглый год до мягкой средиземноморской зимы. Здесь — про постоянную жизнь; если нужно уехать только на зиму и без визы заранее, смотрите подборку про зимовку.",
-    seoTitle: "Теплые страны для переезда из России — жить в тепле | Relocost",
+    // 2026-11-16 (аудит /list): уточнена дифференциация от dlya-zimovki —
+    // там "только зима без визы", здесь "весь список", включая страны
+    // с визой заранее — иначе две подборки читаются как дубли.
+    seoTitle: "Все теплые страны для переезда (не только на зиму) — список 2026 | Relocost",
     seoDescription:
-      "Теплые страны и города для переезда из России: среднегодовая температура от +18°C, реальные цены на жизнь и аренду. Полный список 2026 года.",
+      "Полный список теплых стран для переезда из России, включая направления с визой заранее: среднегодовая температура от +18°C, реальные цены 2026.",
     fallbackSlugs: [
       "phuket", "bali", "bangkok", "dubai", "antalya", "alanya",
       "goa", "nha-trang", "pattaya", "tbilisi", "batumi",
@@ -631,9 +659,13 @@ export const LISTS: ListDef[] = [
     shortTitle: "Переезд в Европу",
     intro:
       "Европейские направления, куда россияне могут переехать: Балканы без ЕС — проще, страны ЕС — требуют визы, но возможности шире. Реальные бюджеты и пути легализации для каждого города.",
-    seoTitle: "Переезд в Европу для россиян 2026 — доступные города | Relocost",
+    // 2026-11-16 (аудит /list): "переезд в Европу" — слишком широкий и
+    // конкурентный запрос без дифференциации. Сужено на балканский
+    // без-визовый вход как более реалистичный и менее конкурентный угол
+    // именно для аудитории "россиянин без шенгена заранее".
+    seoTitle: "Куда в Европу переехать без шенгенской визы заранее — Балканы 2026 | Relocost",
     seoDescription:
-      "Европейские города для переезда из России: цены, визы, ВНЖ. Балканы, Прибалтика, Кипр, Португалия, Испания — реальные бюджеты 2026.",
+      "Европейские города, доступные без шенгенской визы заранее: Балканы без ЕС — проще всего, плюс страны ЕС с визой и ВНЖ. Реальные бюджеты 2026.",
     fallbackSlugs: [
       "belgrade", "podgorica", "tivat", "budva", "kotor", "tirana",
       "skopje", "limassol", "prague", "riga", "vilnius", "warsaw",
@@ -662,64 +694,10 @@ export const LISTS: ListDef[] = [
       },
     ],
     select: (cities) => {
-      const EUROPE: Set<string> = new Set([
-        "serbia", "montenegro", "albania", "north-macedonia",
-        "cyprus", "portugal", "spain", "greece", "italy",
-        "croatia", "czech-republic", "poland", "latvia", "lithuania",
-        "hungary", "romania", "bulgaria", "moldova",
-      ]);
       return cities
-        .filter((c) => c.is_foreign && EUROPE.has(c.country_slug))
+        .filter((c) => c.is_foreign && EUROPE_COUNTRIES.has(c.country_slug))
         .sort(byBudget)
         .slice(0, 30);
-    },
-  },
-  {
-    slug: "razvedka-pered-pereezdom",
-    eyebrow: "Подборка",
-    title: "Города, куда стоит съездить на разведку перед переездом",
-    shortTitle: "Разведка перед переездом",
-    intro:
-      "Направления, куда логично слетать на 3–7 дней перед полным переездом — проверить район, интернет, банк и «свое ли» это место. Отбор — по популярности среди переехавших и несложной логистике из России. Отсортированы по примерному бюджету короткой поездки.",
-    seoTitle: "Куда съездить на разведку перед переездом в 2026 — города | Relocost",
-    seoDescription:
-      "Подборка городов для ознакомительной поездки перед переездом: логистика из России, что проверить на месте, примерный бюджет разведки на 3–7 дней.",
-    fallbackSlugs: [
-      "tbilisi", "batumi", "kutaisi", "yerevan", "almaty", "bishkek",
-      "tashkent", "baku", "antalya", "istanbul", "belgrade", "podgorica",
-      "budva", "tivat", "limassol", "larnaca", "dubai", "bali",
-      "phuket", "bangkok", "chiang-mai", "dushanbe",
-    ],
-    tips: [
-      {
-        icon: "🗓️",
-        title: "Сколько дней",
-        text: "Минимум 3 дня для соседних направлений (Кавказ, Средняя Азия), 5–7 дней — если лететь далеко (Азия, Залив).",
-      },
-      {
-        icon: "🏘️",
-        title: "Живите не в отеле",
-        text: "Снимите квартиру на Airbnb или Booking в спальном районе, а не в туристическом центре — иначе увидите не тот город, где будете жить.",
-      },
-      {
-        icon: "🏦",
-        title: "Возьмите документы",
-        text: "На разведке уже можно открыть счет в местном банке — берите загранпаспорт и, если есть, ИНН и подтверждение дохода.",
-      },
-      {
-        icon: "📋",
-        title: "Прогоните чек-лист",
-        text: "Интернет, аптека рядом, дорога до условной «работы», рынок и супермаркет — то, что не видно на фото из объявлений об аренде.",
-      },
-    ],
-    select: (cities) => {
-      const RECON: Set<string> = new Set([
-        "tbilisi", "batumi", "kutaisi", "yerevan", "almaty", "bishkek",
-        "tashkent", "baku", "antalya", "istanbul", "belgrade", "podgorica",
-        "budva", "tivat", "limassol", "larnaca", "dubai", "bali",
-        "phuket", "bangkok", "chiang-mai", "dushanbe",
-      ]);
-      return cities.filter((c) => RECON.has(c.slug)).sort(byBudget);
     },
   },
   {
@@ -793,6 +771,43 @@ export function getListDef(slug: string): ListDef | null {
 
 export function getAllListSlugs(): string[] {
   return LISTS.map((l) => l.slug);
+}
+
+export type ListCrossLink = { href: string; label: string };
+
+// Условная ссылка на самую релевантную подборку /list/* для конкретного
+// города — для блока CrossLinks на city/[slug] (аудит перелинковки /list,
+// 2026-11-16: ни с одной денежной страницы не было ни одной контекстной
+// ссылки на подборки, только boilerplate в футере и десктоп-шапке).
+// Бюджет проверяется первым — точнее совпадает с интентом «похожие по
+// цене», чем география.
+export function pickCityListCrossLink(city: {
+  slug: string;
+  monthly_from?: number | null;
+}): ListCrossLink | null {
+  const budget = city.monthly_from ?? 0;
+  if (budget > 0 && budget <= 50000) {
+    return { href: "/list/do-50000-rubley", label: "Другие города с похожим бюджетом" };
+  }
+  if (budget > 50000 && budget <= 80000) {
+    return { href: "/list/do-80000-rubley", label: "Другие города с похожим бюджетом" };
+  }
+  if (COASTAL.has(city.slug)) {
+    return { href: "/list/u-morya", label: "Другие города у моря" };
+  }
+  return null;
+}
+
+// Та же логика для country/[slug] — по принадлежности страны к безвизовому
+// или европейскому набору (те же множества, что используют сами подборки).
+export function pickCountryListCrossLink(countrySlug: string): ListCrossLink | null {
+  if (VISA_FREE_COUNTRIES.has(countrySlug)) {
+    return { href: "/list/bezvizovye", label: "Другие безвизовые страны" };
+  }
+  if (EUROPE_COUNTRIES.has(countrySlug)) {
+    return { href: "/list/evropa", label: "Другие города Европы" };
+  }
+  return null;
 }
 
 // Справочник захардкоженных данных городов для fallback.

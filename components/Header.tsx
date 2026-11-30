@@ -3,9 +3,10 @@ import { Link } from "@/i18n/navigation";
 import { FavoritesNavLink } from "@/components/FavoritesNavLink";
 import { MobileNav } from "@/components/MobileNav";
 import { Logo } from "@/components/Logo";
+import { HeaderShell } from "@/components/HeaderShell";
 
 const NAV_ITEM_CLASS =
-  "px-3 py-2 rounded-pill text-brandy/85 hover:text-cream hover:bg-cream/5 transition";
+  "px-3 py-2 rounded-pill text-brandy/85 hover:text-cream hover:bg-cream/5 transition whitespace-nowrap";
 
 export async function Header() {
   const t = await getTranslations("nav");
@@ -45,7 +46,7 @@ export async function Header() {
   ] as const;
 
   return (
-    <header className="sticky top-0 z-40 border-b hairline bg-pine-tree/75 backdrop-blur-xl">
+    <HeaderShell>
       {/* На мобильном компактнее (py-3, gap-3): на узких экранах
           (iPhone SE 320px и подобных) хедер выглядел непропорционально
           просторным — Виктория прислала скриншот 2026-08-25. */}
@@ -63,10 +64,15 @@ export async function Header() {
             горизонтальный скролл на ВСЕХ страницах сайта (хедер общий, не
             только city-страницы) — document.scrollWidth=965 при
             innerWidth=768 было стабильно на каждой проверенной странице.
-            lg: (1024px) — первая точка, где контенту гарантированно хватает
-            места; burger-меню (ниже) сдвинуто на тот же breakpoint, чтобы не
-            было разрыва без вообще никакой навигации. */}
-        <nav className="hidden lg:flex items-center gap-1 text-sm">
+            2026-11-18 (аудит вёрстки, п.13): lg: (1024px) оказался НЕ первой
+            точкой, где хватает места — пункт "Куда переехать" (самый
+            длинный label) переносился на 2 строки на 1024–1279px (iPad в
+            альбомной ориентации, ноутбуки 13"). Брейкпоинт поднят до xl:
+            (1280px) — первая ширина, где весь ряд (7 пунктов + «Избранное» +
+            CTA) гарантированно проверенно помещается в одну строку;
+            burger-меню (ниже и в MobileNav.tsx) сдвинуто на тот же
+            брейкпоинт, чтобы не было разрыва без вообще никакой навигации. */}
+        <nav className="hidden xl:flex items-center gap-1 text-sm">
           {nav.map((item) => (
             <Link key={item.href} href={item.href} className={NAV_ITEM_CLASS}>
               {item.label}
@@ -85,7 +91,7 @@ export async function Header() {
             2026-09-27: переключатель языка убран из UI по всему хедеру
             (десктоп + мобайл) — сайт пока отказался от en/uz-перевода,
             механизм i18n/middleware не трогаем, просто скрыли переключатель. */}
-        <div className="flex lg:hidden items-center gap-2">
+        <div className="flex xl:hidden items-center gap-2">
           <MobileNav
             nav={mobileNav}
             favoritesLabel={t("favorites")}
@@ -93,6 +99,6 @@ export async function Header() {
           />
         </div>
       </div>
-    </header>
+    </HeaderShell>
   );
 }

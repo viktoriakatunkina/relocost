@@ -83,10 +83,12 @@ export function SearchBar({ items }: { items: SearchItem[] }) {
 
   return (
     <div ref={containerRef} className="relative w-full">
-      {/* Пилюля смещена влево на -ml-6, чтобы её левый внутренний паддинг (pl-6)
-          «съел» сдвиг, и левый край ТЕКСТА инпута лёг ровно на вертикаль
-          заголовка/подзаголовка. Иконка-лупа убрана слева, чтобы не отодвигать текст. */}
-      <div className="relative -ml-6">
+      {/* 2026-11-18 (аудит вёрстки, п.6): было `-ml-6` — сдвигало саму пилюлю
+          (её border) на 24px влево от сетки, а не только текст внутри. На
+          мобиле это упирало инпут в край экрана и на десктопе рассинхронило
+          левый край с заголовком/чипами. Левый край пилюли теперь = левый
+          край H1, без сдвига. Иконка-лупа убрана слева, чтобы не отодвигать текст. */}
+      <div className="relative">
         <input
           type="text"
           value={query}
@@ -116,7 +118,7 @@ export function SearchBar({ items }: { items: SearchItem[] }) {
       </div>
 
       {open && suggestions.length > 0 && (
-        <ul className="absolute top-full left-0 right-0 -ml-6 mt-3 bg-surface-elevated border hairline rounded-3xl overflow-y-auto overscroll-contain shadow-card z-50 max-h-72">
+        <ul className="absolute top-full left-0 right-0 mt-3 bg-surface-elevated border hairline rounded-3xl overflow-y-auto overscroll-contain shadow-card z-50 max-h-72">
           {suggestions.map((s, i) => (
             <li key={`${s.type}-${s.href}`}>
               <button

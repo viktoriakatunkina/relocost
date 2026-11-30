@@ -89,9 +89,15 @@ const CASES: Record<string, CountryCase> = {
   kazakhstan: { prepositional: "Казахстане", accusative: "Казахстан", genitive: "Казахстана" },
   kenya: { prepositional: "Кении", accusative: "Кению", genitive: "Кении" },
   kyrgyzstan: { prepositional: "Кыргызстане", accusative: "Кыргызстан", genitive: "Кыргызстана" },
+  // 2026-11-27: Лаос и Мальдивы — 2 новые страны волны Вьентьян/Мале/
+  // Сиануквиль/Кампот/Чианграй/Джохор-Бару/Дуррес/Вунгтау (эта волна не
+  // добавила падежи для Албании/Камбоджи/Таиланда/Малайзии/Вьетнама —
+  // они уже были в справочнике раньше).
+  laos: { prepositional: "Лаосе", accusative: "Лаос", genitive: "Лаоса" },
   latvia: { prepositional: "Латвии", accusative: "Латвию", genitive: "Латвии" },
   lithuania: { prepositional: "Литве", accusative: "Литву", genitive: "Литвы" },
   malaysia: { prepositional: "Малайзии", accusative: "Малайзию", genitive: "Малайзии" },
+  maldives: { prepositional: "Мальдивах", accusative: "Мальдивы", genitive: "Мальдив", prep: "на" },
   malta: { prepositional: "Мальте", accusative: "Мальту", genitive: "Мальты", prep: "на" },
   mexico: { prepositional: "Мексике", accusative: "Мексику", genitive: "Мексики" },
   moldova: { prepositional: "Молдове", accusative: "Молдову", genitive: "Молдовы" },
@@ -204,4 +210,27 @@ export function countryAccusative(slug: string, nameRu: string): string {
 /** Есть ли слаг в словаре — для тестов покрытия каталога. */
 export function hasCountryCases(slug: string): boolean {
   return slug in CASES;
+}
+
+/**
+ * Падежные формы страны без предлога (предложный/винительный/родительный) —
+ * для фаззи-сопоставления заголовков блога с темой-страной, см.
+ * lib/blog-city-match.ts::matchCountryInTitle(). Раньше матчер искал только
+ * ИМЕНИТЕЛЬНЫЙ падеж (`country_ru` из cities) — заголовки вида «ВНЖ Сербии»,
+ * «Переезд в Японию», «Виза в Канаду для россиян» не матчились вовсе, статьи
+ * падали в общий фолбэк вместо точной страны (аудит 2026-11-16).
+ *
+ * «Россия» намеренно исключена: её родительный/винительный («из России»,
+ * «вернуться в Россию») — это почти всегда контекст «откуда уезжают», а не
+ * тема статьи (целевая страна). Если бы «Россия» участвовала в этом
+ * сопоставлении, то КАЖДЫЙ заголовок вида «Переезд в X из России» находил бы
+ * ДВЕ страны (целевую X и Россию) и матчер откатывался бы на null из-за
+ * неоднозначности — именно так ломался «pereezd-v-yaponiyu-2026» при первой
+ * попытке фикса.
+ */
+export function countryCaseForms(slug: string): string[] {
+  if (slug === "russia") return [];
+  const c = CASES[slug];
+  if (!c) return [];
+  return Array.from(new Set([c.prepositional, c.accusative, c.genitive]));
 }

@@ -27,7 +27,7 @@ export function CityDistricts({
           одной колонкой на весь экран, приходилось долго скроллить вниз
           (2026-09-10). Десктоп — прежняя вертикальная сетка в 2 колонки. */}
       <div className="max-w-6xl mx-auto px-6 md:grid md:grid-cols-2 md:gap-5">
-        <div className="grid grid-rows-2 grid-flow-col auto-cols-[78%] sm:auto-cols-[46%] gap-4 overflow-x-auto snap-x snap-mandatory pb-2 -mx-6 px-6 md:contents md:gap-0 md:mx-0 md:px-0 md:overflow-visible scrollbar-none">
+        <div className="grid grid-rows-2 grid-flow-col auto-cols-[78%] sm:auto-cols-[46%] gap-4 overflow-x-auto snap-x snap-mandatory pb-2 -mx-6 px-6 scroll-px-6 md:contents md:gap-0 md:mx-0 md:px-0 md:overflow-visible scrollbar-none">
         {districts.map((d) => (
           <div
             key={d.name}

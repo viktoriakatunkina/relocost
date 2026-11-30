@@ -17,10 +17,21 @@ export type VisaStatus = "visa_free" | "visa_required";
 export const VISA_BY_COUNTRY: Record<string, VisaStatus> = {
   // --- Без визы / виза по прилёту / штамп на границе ---
   armenia: "visa_free", // безвиз
-  azerbaijan: "visa_free", // e-visa оформляется, но фактически по прилёту/онлайн быстро; СНГ-режим — без визы для турпоездок
+  azerbaijan: "visa_free", // безвиз, но срок сокращён с 180 до 90 дней в год с 01.01.2025; e-visa/СНГ-режим для турпоездок
   belarus: "visa_free", // союзное государство
   georgia: "visa_free", // безвиз до 1 года
-  kazakhstan: "visa_free", // безвиз
+  // 2026-11-16 (аудит после бага с Черногорией): проверено — с ноября 2026
+  // Казахстан вводит обязательное электронное разрешение QazETA (аналог
+  // ETA-IL/K-ETA в этом файле) для граждан стран без визы, включая Россию:
+  // с 01.11.2026 для авиарейсов, поэтапно с 15.11 и 30.11.2026 для
+  // автомобильных погранпереходов. Разрешение не меняет визовый статус
+  // (по-прежнему не нужна виза заранее) — не укладывается в бинарный
+  // статус, это не виза, а обязательный документ, похожий на другие ETA в
+  // этом каталоге. Лимит пребывания для россиян — 90 дней за 180-дневный
+  // период. Источник: meduza.io, kyivpost.com (официального текста на
+  // adilet.zan.kz о самой ETA на дату проверки не найдено — см.
+  // VISA_SOURCES.kazakhstan, ссылка там про безвиз, не про QazETA).
+  kazakhstan: "visa_free", // безвиз (но с 11.2026 обязательна электронная QazETA)
   kyrgyzstan: "visa_free", // безвиз
   moldova: "visa_free", // безвиз
   russia: "visa_free", // внутренние переезды — виза не нужна
@@ -28,14 +39,13 @@ export const VISA_BY_COUNTRY: Record<string, VisaStatus> = {
   tajikistan: "visa_free", // безвиз
   uzbekistan: "visa_free", // безвиз
   turkey: "visa_free", // безвиз до 60 дней
-  thailand: "visa_free", // безвиз до 60 дней
+  thailand: "visa_free", // безвиз до 30 дней (сокращено с 60 дней с 15.09.2026)
   uae: "visa_free", // безвиз до 90 дней
   indonesia: "visa_free", // виза по прилёту (VOA), Бали
-  // 2026-09-29: правительство Черногории официально утвердило (23.07.2026)
-  // переход на визовый режим для граждан РФ С 1 НОЯБРЯ 2026 — статус
-  // остаётся visa_free только до этой даты, дальше это поле требует ручной
-  // правки на visa_required (источник — gov.me, см. VISA_SOURCES.montenegro).
-  montenegro: "visa_free", // безвиз до 30 дней — до 01.11.2026
+  // 2026-11-12: с 1 ноября 2026 Черногория перешла на визовый режим для
+  // граждан РФ (решение правительства от 23.07.2026, источник — gov.me,
+  // см. VISA_SOURCES.montenegro). Прежний безвиз (30 дней) больше не действует.
+  montenegro: "visa_required",
   qatar: "visa_free", // безвиз
   bahrain: "visa_free", // виза по прилёту / e-visa по прилёту
   oman: "visa_free", // безвиз до 14 дней
@@ -46,9 +56,25 @@ export const VISA_BY_COUNTRY: Record<string, VisaStatus> = {
   philippines: "visa_free", // безвиз до 30 дней
   morocco: "visa_free", // безвиз до 90 дней
   tunisia: "visa_free", // безвиз до 90 дней
+  // ТРЕБУЕТ ПРОВЕРКИ (2026-11-16): источники противоречат друг другу —
+  // часть указывает, что виза по прилёту для граждан России в аэропортах
+  // до сих пор доступна (как и было на момент прошлой проверки), другая
+  // часть пишет, что безвизового туристического режима с Камбоджей нет и
+  // нужна e-visa заранее (3-5 рабочих дней обработки) через evisa.gov.kh —
+  // по собственному определению этого файла предварительно оформленная
+  // e-visa должна считаться visa_required, а не visa_free. Официального
+  // источника с однозначным ответом не нашлось. Значение НЕ менял —
+  // оставил как было, решение по статусу и формулировке — на Виктории.
   cambodia: "visa_free", // виза по прилёту / e-visa
   nepal: "visa_free", // виза по прилёту
-  jordan: "visa_free", // виза по прилёту
+  // 2026-11-16 (аудит после бага с Черногорией): исправлен устаревший
+  // комментарий — ранее для туристов была виза по прилёту, но с 13.12.2025
+  // вступило в силу межправительственное соглашение о полном безвизовом
+  // режиме (подписано 20.08.2025 в Москве), визовый статус (visa_free) не
+  // менялся, только механизм. До 30 дней за одну поездку, суммарно не
+  // более 90 дней за календарный год; для работы/учёбы/бизнеса виза
+  // нужна. Источники: expert.ru, snob.ru, iz.ru (2025-12-13).
+  jordan: "visa_free", // безвиз до 30 дней за визит / 90 дней в год (с 13.12.2025, ранее — виза по прилёту)
   argentina: "visa_free", // безвиз до 90 дней
   brazil: "visa_free", // безвиз до 90 дней
   mexico: "visa_free", // безвиз до 180 дней
@@ -114,6 +140,15 @@ export const VISA_BY_COUNTRY: Record<string, VisaStatus> = {
   // 05.02.2025.
   "costa-rica": "visa_free", // безвиз до 90 дней от даты въезда (соглашение от 25.05.2019)
   "saudi-arabia": "visa_free", // безвиз до 90 дней за календарный год (соглашение вступило в силу 11.05.2026)
+  // ТРЕБУЕТ ПРОВЕРКИ (2026-11-16): источники противоречивы и kdmid.ru
+  // (текущий sourceUrl) при повторной проверке не дал раздела про
+  // визовые требования. Коммерческие визовые сервисы (evisas.io, visago)
+  // описывают это как обязательную eVisa, оформляемую ЗАРАНЕЕ (3-7 рабочих
+  // дней обработки) — по определению этого файла такая e-visa должна
+  // считаться visa_required, а не "виза по прилёту"/visa_free. Другие
+  // источники говорят о визе по прилёту как об одном из вариантов. Единого
+  // официального подтверждения не нашлось. Значение НЕ менял — оставил как
+  // было, решение по статусу и формулировке — на Виктории.
   rwanda: "visa_free", // виза по прилёту, 30 дней / 50 долл. США
   fiji: "visa_free", // штамп на границе бесплатно, до 90 дней
 
@@ -180,12 +215,15 @@ export const VISA_BY_COUNTRY: Record<string, VisaStatus> = {
   // странице города/визы: (1) прямого авиасообщения с Россией нет с
   // 27.02.2022 (закрытие воздушного пространства Норвегией для российских
   // судов) — лететь нужно через третьи страны (ОАЭ, Сербия, страны СНГ,
-  // Турция); (2) с 29.05.2026 Норвегия ужесточила правила въезда для
-  // россиян через внешнюю границу Шенгенской зоны с туристическими и иными
-  // целями «не первостепенной важности» — действуют исключения (виза,
-  // выданная самой Норвегией после 30.05.2022; поездка к близким
-  // родственникам; работа/учёба в Норвегии и т.п.).
-  norway: "visa_required", // Шенген + доп. ограничения для туристических целей с 29.05.2026
+  // Турция); (2) с 29.05.2024 (ИСПРАВЛЕНО 2026-11-16: было ошибочно
+  // написано 29.05.2026 — опечатка/перепутанный год, подтверждено
+  // regjeringen.no и udi.no, см. VISA_SOURCES.norway) Норвегия ужесточила
+  // правила въезда для россиян через внешнюю границу Шенгенской зоны с
+  // туристическими и иными целями «не первостепенной важности» —
+  // действуют исключения (виза, выданная самой Норвегией после
+  // 30.05.2022; поездка к близким родственникам; работа/учёба в Норвегии
+  // и т.п.). Новых изменений режима в 2026 году сверх этого не найдено.
+  norway: "visa_required", // Шенген + доп. ограничения для туристических целей с 29.05.2024
 };
 
 // Спорные страны переведены в «Без визы» по решению Виктории (2026-06-17);
@@ -256,7 +294,7 @@ export const VISA_SOURCES: Partial<Record<string, VisaSource>> = {
   israel: { sourceUrl: "https://embassies.gov.il/russia/en/announcements/important-information-travelers-israel-eta-il-requirement", verifiedAt: "2026-09-29" },
   italy: { sourceUrl: "https://consmosca.esteri.it/ru/servizi-consolari-e-visti/servizi-per-il-cittadino-straniero/visti/", verifiedAt: "2026-09-29" },
   japan: { sourceUrl: "https://www.ru.emb-japan.go.jp/itpr_ru/visainfo.html", verifiedAt: "2026-09-29" },
-  jordan: { sourceUrl: "http://government.ru/en/docs/27246/", verifiedAt: "2026-09-29" },
+  jordan: { sourceUrl: "http://government.ru/en/docs/27246/", verifiedAt: "2026-11-16" },
   kazakhstan: { sourceUrl: "https://www.adilet.zan.kz/rus/docs/P050000494_", verifiedAt: "2026-09-29" },
   kenya: { sourceUrl: "https://www.etakenya.go.ke", verifiedAt: "2026-09-29" },
   kyrgyzstan: { sourceUrl: "https://e-consul.gov.kg/visa-types/", verifiedAt: "2026-09-29" },
@@ -270,14 +308,14 @@ export const VISA_SOURCES: Partial<Record<string, VisaSource>> = {
   mongolia: { sourceUrl: "https://www.kdmid.ru/docs/mongolia/information-about-the-country/", verifiedAt: "2026-10-14" },
   namibia: { sourceUrl: "https://www.kdmid.ru/docs/namibia/information-about-the-country/", verifiedAt: "2026-10-20" },
   nicaragua: { sourceUrl: "https://www.kdmid.ru/docs/nicaragua/information-about-the-country/", verifiedAt: "2026-10-20" },
-  montenegro: { sourceUrl: "https://www.gov.me/amp/clanak/crna-gora-u-potpunosti-uskladila-viznu-politiku-sa-evropskom-unijom-gradanima-brojnih-zemalja-dostupnije-podnosenje-zahtjeva-za-crnogorsku-vizu", verifiedAt: "2026-09-29" },
+  montenegro: { sourceUrl: "https://www.gov.me/amp/clanak/crna-gora-u-potpunosti-uskladila-viznu-politiku-sa-evropskom-unijom-gradanima-brojnih-zemalja-dostupnije-podnosenje-zahtjeva-za-crnogorsku-vizu", verifiedAt: "2026-11-12" },
   morocco: { sourceUrl: "https://www.consulat.ma/index.php/en/list-countries-whose-citizens-are-exempted-entry-visa-morocco", verifiedAt: "2026-09-29" },
   nepal: { sourceUrl: "https://ntb.gov.np/plan-your-trip/before-you-come/tourist-visa", verifiedAt: "2026-09-29" },
   netherlands: { sourceUrl: "https://www.nederlandwereldwijd.nl/visum-nederland/schengenvisum/aanvragen-rusland", verifiedAt: "2026-09-29" },
   "new-zealand": { sourceUrl: "https://www.kdmid.ru/docs/new-zealand/information-about-the-country/", verifiedAt: "2026-10-19" },
   "north-macedonia": { sourceUrl: "https://www.kdmid.ru/docs/macedonia/information-about-the-country/", verifiedAt: "2026-09-29" },
   "northern-cyprus": { sourceUrl: "https://mfa.gov.ct.tr/consular-info/visa-regulations/", verifiedAt: "2026-09-29" },
-  norway: { sourceUrl: "https://www.kdmid.ru/docs/norway/information-about-the-country/", verifiedAt: "2026-11-10" },
+  norway: { sourceUrl: "https://www.udi.no/en/latest/restricting-the-possibilities-of-entry-for-russian-citizens/", verifiedAt: "2026-11-16" },
   oman: { sourceUrl: "https://www.kdmid.ru/docs/oman/information-about-the-country/", verifiedAt: "2026-09-29" },
   panama: { sourceUrl: "https://www.kdmid.ru/docs/panama/information-about-the-country/", verifiedAt: "2026-10-19" },
   paraguay: { sourceUrl: "https://www.kdmid.ru/docs/paraguay/information-about-the-country/", verifiedAt: "2026-10-15" },

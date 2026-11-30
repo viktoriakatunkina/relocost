@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { PackageComparisonTable } from "./PackageComparisonTable";
+import { RestoreAccess } from "./RestoreAccess";
 import type { CityPackageType } from "@/lib/packages";
 
 // Модалка «Сравнить пакеты» — отдельная точка входа из StickyBar (и потенциально
@@ -14,10 +15,17 @@ export function PackageComparisonModal({
   open,
   onClose,
   onBuy,
+  slug,
 }: {
   open: boolean;
   onClose: () => void;
   onBuy: (pkg: CityPackageType) => void;
+  /** 2026-11-18 (аудит вёрстки, п.8): на < 640px нижняя плашка теперь в
+   *  одну строку без ссылки «Уже оплатили?» (не хватало высоты под
+   *  лимит ≤72px) — тот же вход на восстановление доступа переехал сюда,
+   *  в подвал модалки сравнения пакетов. Не передан — просто не рендерим
+   *  ссылку (модалка используется и без слага не будет). */
+  slug?: string;
 }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -64,6 +72,12 @@ export function PackageComparisonModal({
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 md:px-8 pb-6">
           <PackageComparisonTable onBuy={(pkg) => { onBuy(pkg); onClose(); }} />
         </div>
+
+        {slug && (
+          <div className="shrink-0 border-t hairline px-5 md:px-8 py-3 text-center">
+            <RestoreAccess slug={slug} />
+          </div>
+        )}
       </div>
     </div>,
     document.body,

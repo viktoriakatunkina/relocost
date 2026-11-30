@@ -139,7 +139,7 @@ export default async function CityPricesPage(
         isForeign={!!c.is_foreign}
         purchaseCount={purchaseCount}
         countrySlug={c.country_slug}
-        countryName={c.country_ru}
+        countryName={country}
       />
     </main>
   );

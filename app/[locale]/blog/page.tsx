@@ -79,6 +79,27 @@ export default async function BlogPage(
         </div>
       </section>
 
+      {/* Баннер на хаб подборок /list (аудит перелинковки /list, 2026-11-16):
+          раньше /blog и /list не ссылались друг на друга вообще. */}
+      <section className="max-w-6xl mx-auto px-6 mb-10">
+        <Link
+          href="/list"
+          className="group block rounded-2xl border hairline bg-surface p-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 transition hover:border-copper/40 hover:-translate-y-0.5"
+        >
+          <div className="flex-1 min-w-0">
+            <p className="text-cream font-medium text-sm leading-snug">
+              Еще не выбрали город? 13 готовых подборок — по бюджету, климату, визам и семье.
+            </p>
+            <p className="text-brandy/55 text-xs mt-0.5">
+              Самые дешевые · у моря · безвизовые · с детьми · на зимовку — и еще 8
+            </p>
+          </div>
+          <span className="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-pill border border-copper/50 text-copper font-semibold text-sm group-hover:bg-copper/10 transition whitespace-nowrap">
+            Все подборки →
+          </span>
+        </Link>
+      </section>
+
       <section className="max-w-6xl mx-auto px-6">
         <BlogFilters posts={posts} />
       </section>

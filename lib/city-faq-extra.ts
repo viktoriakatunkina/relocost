@@ -1,0 +1,87 @@
+// Доп. вопросы для FAQPage на странице города — GEO/AEO-аудит 2026-11-16:
+// рендерился всего 2 вопроса (faqQ4/Q5 из CityDynamicFAQ), ручные 6 вопросов
+// из CITY_CONTENT.faq (lib/cities-content.ts) никогда не рендерились
+// (CityFAQ.tsx был мёртвым кодом — не импортировался ни на одной странице).
+// Эти 3 шаблона — узкие, разговорные long-tail вопросы (виза/валюта/язык),
+// собранные ТОЛЬКО из уже существующих проверенных данных (lib/visa.ts,
+// City.currency, City.language, difficulty_breakdown.language) — без
+// придумывания новых фактов. Намеренно НЕ трогаем точный бюджет/аренду
+// (faqQ1-Q3 в messages/*.json) — они убраны из вывода 2026-09-09 сознательно,
+// чтобы не убивать мотивацию покупать платный пакет «Бюджет» (99₽), это
+// отдельное решение Виктории, не меняем его здесь молча.
+import type { City } from "./types";
+import type { CityContent } from "./cities-content";
+import { currencyLabel } from "./currency";
+import { getVisa } from "./visa";
+import { countryIn } from "./country-prepositional";
+
+type FaqItem = { q: string; a: string };
+
+// Лowercase — везде используется в середине предложения («...учить
+// армянский...», «...знать испанский...»), а в БД название языка хранится
+// с большой буквы («Армянский, русский»).
+function primaryLanguage(language: string | null): string {
+  if (!language) return "местный язык";
+  const first = language.split(",")[0].trim();
+  return first ? first[0].toLowerCase() + first.slice(1) : first;
+}
+
+export function buildCityFaqExtra(
+  city: Pick<
+    City,
+    "is_foreign" | "country_slug" | "country_ru" | "currency" | "language"
+  >,
+  content: Pick<CityContent, "difficulty_breakdown">,
+  cases: { cityIn: string },
+): FaqItem[] {
+  const items: FaqItem[] = [];
+  const { cityIn } = cases;
+
+  // --- Виза (только для зарубежных городов — для России вопрос не имеет
+  // смысла, виза россиянам в свою страну не нужна по определению). ---
+  if (city.is_foreign) {
+    const visa = getVisa({ country_slug: city.country_slug });
+    const countryPhrase = countryIn(city.country_slug, city.country_ru);
+    items.push({
+      q: `Нужна ли россиянам виза для жизни ${cityIn}?`,
+      a:
+        visa.status === "visa_free"
+          ? `Нет, виза заранее не нужна: ${countryPhrase} действует безвизовый режим или виза по прилёту для россиян — достаточно загранпаспорта. Для долгосрочного проживания может понадобиться вид на жительство, условия смотрите в разделе «Виза» на этой странице.`
+          : `Да, нужна: безвизового режима для россиян нет, визу оформляют заранее. Уточняйте тип визы, сроки и список документов в консульстве перед поездкой — детали см. в разделе «Виза» на этой странице.`,
+    });
+  }
+
+  // --- Валюта (только для зарубежных городов — для России это рубль,
+  // вопрос неинформативен). ---
+  if (city.is_foreign && city.currency) {
+    items.push({
+      q: `Какая валюта используется ${cityIn}?`,
+      a: `${cityIn[0].toUpperCase()}${cityIn.slice(1)} в ходу ${currencyLabel(
+        city.currency,
+      )}. Цены на этой странице уже пересчитаны в рубли по курсу ЦБ — конвертировать вручную не нужно.`,
+    });
+  }
+
+  // --- Языковой барьер (для всех городов, включая российские). ---
+  const langScore = content.difficulty_breakdown?.language ?? null;
+  if (langScore != null) {
+    const lang = primaryLanguage(city.language);
+    const isRussianSpeaking = !city.is_foreign || lang.toLowerCase() === "русский";
+    let answer: string;
+    if (isRussianSpeaking) {
+      answer = `Нет, языкового барьера нет: ${cityIn} говорят по-русски, специально учить ничего не нужно.`;
+    } else if (langScore <= 2) {
+      answer = `Нет, язык — не барьер: по шкале сложности Relocost это ${langScore}/5. Специально учить ${lang} для переезда не обязательно — в быту обычно хватает русского и/или английского.`;
+    } else if (langScore === 3) {
+      answer = `Отчасти: по шкале сложности Relocost язык ${cityIn} оценён на ${langScore}/5. Базовый ${lang} или английский облегчат бытовые вопросы, но полностью без них не обойтись.`;
+    } else {
+      answer = `Да, языковой барьер ощутимый: по шкале сложности Relocost — ${langScore}/5. Стоит выучить хотя бы разговорный ${lang} заранее или рассчитывать на переводчик и приложения.`;
+    }
+    items.push({
+      q: `Нужно ли знать ${lang} для жизни ${cityIn}?`,
+      a: answer,
+    });
+  }
+
+  return items;
+}

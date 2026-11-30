@@ -26,9 +26,11 @@ export async function Footer() {
     { href: "/privacy", label: t("privacy") },
     { href: "/contacts", label: t("contacts") },
   ];
-  // Все 14 подборок /list. До 07.09.2026 здесь было только 5 — на остальные
-  // девять не вело ни одной внутренней ссылки, и поисковик доходил до них
-  // фактически только через sitemap.
+  // Все 13 подборок /list (было 14 до 2026-11-16 — razvedka-pered-pereezdom
+  // слита в статью блога, см. lib/lists.ts и proxy.ts listRedirectsMap).
+  // До 07.09.2026 здесь было только 5 — на остальные девять не вело ни
+  // одной внутренней ссылки, и поисковик доходил до них фактически только
+  // через sitemap.
   const listLinks = [
     { href: "/list/samye-deshevye", label: t("listCheapest") },
     { href: "/list/do-50000-rubley", label: t("listBudget") },
@@ -43,7 +45,6 @@ export async function Footer() {
     { href: "/list/evropa", label: t("listEurope") },
     { href: "/list/s-detmi", label: t("listKids") },
     { href: "/list/dlya-pensionerov", label: t("listSeniors") },
-    { href: "/list/razvedka-pered-pereezdom", label: t("listRecon") },
   ];
 
   const columns = [
@@ -76,10 +77,15 @@ export async function Footer() {
           {columns.map((col) => (
             <div key={col.title}>
               <div className="text-cream/80 text-xs uppercase tracking-[0.18em] mb-4">{col.title}</div>
-              <ul className="space-y-2.5">
+              <ul className="space-y-1">
                 {col.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="text-brandy/80 hover:text-copper text-sm transition">
+                    {/* block + py-2: было просто inline-текстом ~17px
+                        высотой — ниже минимума 24×24px для нажимаемых
+                        элементов (аудит вёрстки, п.21). space-y на <ul>
+                        уменьшен с 2.5 до 1 — визуальный интервал теперь
+                        даёт сам py-2 внутри ссылки, а не доп. gap сверху. */}
+                    <Link href={l.href} className="block py-2 text-brandy/80 hover:text-copper text-sm transition">
                       {l.label}
                     </Link>
                   </li>
@@ -96,10 +102,13 @@ export async function Footer() {
             {columns.map((col) => (
               <div key={col.title}>
                 <div className="text-cream/80 text-[10px] uppercase tracking-[0.18em] mb-2">{col.title}</div>
-                <ul className="space-y-1.5">
+                <ul>
                   {col.links.map((l) => (
                     <li key={l.href}>
-                      <Link href={l.href} className="text-brandy/80 hover:text-copper text-xs transition">
+                      {/* block + py-1.5: минимум 24px кликабельной высоты
+                          на мобиле вместо ~17px у обычного строчного текста
+                          (аудит вёрстки, п.21). */}
+                      <Link href={l.href} className="block py-1.5 text-brandy/80 hover:text-copper text-xs transition">
                         {l.label}
                       </Link>
                     </li>

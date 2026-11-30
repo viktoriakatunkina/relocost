@@ -69,6 +69,7 @@ import { CityArticles } from "@/components/city/CityArticles";
 import { CompareSuggestions } from "@/components/city/CompareSuggestions";
 import { BadgeEmbed } from "@/components/city/BadgeEmbed";
 import { CrossLinks } from "@/components/CrossLinks";
+import { pickCityListCrossLink } from "@/lib/lists";
 import { AnchorPrices } from "@/components/city/AnchorPrices";
 import { getAnchorPrices } from "@/lib/anchor-prices";
 import { cityPhotoSrc } from "@/lib/photo";
@@ -88,6 +89,9 @@ import { CitySchema } from "@/components/city/CitySchema";
 import { ProductSchema } from "@/components/city/ProductSchema";
 import { Footer } from "@/components/Footer";
 import { EmailSignupInline } from "@/components/blog/EmailSignup";
+import { buildCityFaqExtra } from "@/lib/city-faq-extra";
+import { NumbeoDiff } from "@/components/city/NumbeoDiff";
+import { countryIn } from "@/lib/country-prepositional";
 
 export const revalidate = 86400;
 // Неизвестные slug рендерятся по первому запросу и кешируются ISR.
@@ -304,6 +308,10 @@ export default async function CityPage(
   );
   const cityForScore = { ...c, min_rent, monthly_from };
 
+  // Условная ссылка на релевантную подборку /list/* (аудит перелинковки,
+  // 2026-11-16) — по бюджету или побережью, см. lib/lists.ts.
+  const listCrossLink = pickCityListCrossLink({ slug: c.slug, monthly_from });
+
   // Индекс качества жизни (новый блок LivingScoreCard).
   const cityQuality = getCityQuality(c.slug);
   const allPricesList = Object.values(prices).flat();
@@ -375,6 +383,56 @@ export default async function CityPage(
       gradeF: tScore("grades.gradeF"),
     },
   };
+
+  // FAQPage для города — ОДНА разметка на странице (см. комментарий в
+  // components/FaqSchema.tsx: Google учитывает только первый блок FAQPage,
+  // второй теряется для выдачи), собранная из трёх источников:
+  // 1) ручные 6 вопросов CITY_CONTENT.faq (lib/cities-content.ts) — до
+  //    2026-11-16 никогда не рендерились на странице (CityFAQ.tsx был
+  //    мёртвым кодом, не импортировался), хотя содержат конкретные
+  //    проверенные цифры по каждому городу — GEO/AEO-аудит нашёл это как
+  //    причину «бедного» FAQPage (всего 2 вопроса вместо 6-7);
+  // 2) 2 динамических вопроса buildCityFaqItems (что входит в стоимость /
+  //    как переехать);
+  // 3) 3 новых шаблонных вопроса (виза/валюта/язык) из lib/city-faq-extra.ts,
+  //    только ru. Дедуп по тексту вопроса и отсечение пустых — на случай
+  //    совпадения формулировок между источниками.
+  const cityFaqItemsRaw = [
+    ...(content?.faq ?? []).map((f) => ({ q: f.question, a: f.answer })),
+    ...buildCityFaqItems(
+      name,
+      c.is_foreign,
+      prices,
+      monthly_from,
+      {
+        faqQ1: tCity("faqQ1"),
+        faqA1: tCity("faqA1"),
+        faqQ2: tCity("faqQ2"),
+        faqA2: tCity("faqA2"),
+        faqQ3: tCity("faqQ3"),
+        faqA3Cheap: tCity("faqA3Cheap"),
+        faqA3Avg: tCity("faqA3Avg"),
+        faqA3Exp: tCity("faqA3Exp"),
+        faqQ4: tCity("faqQ4"),
+        faqA4: tCity("faqA4"),
+        faqQ5: tCity("faqQ5"),
+        faqA5Foreign: tCity("faqA5Foreign"),
+        faqA5Russia: tCity("faqA5Russia"),
+      },
+      faqCases,
+    ),
+    ...(content && params.locale === "ru"
+      ? buildCityFaqExtra(c, content, faqCases)
+      : []),
+  ];
+  const seenFaqQuestions = new Set<string>();
+  const cityFaqItems = cityFaqItemsRaw.filter((it) => {
+    const q = it.q.trim();
+    const a = it.a.trim();
+    if (!q || !a || seenFaqQuestions.has(q)) return false;
+    seenFaqQuestions.add(q);
+    return true;
+  });
 
   return (
     <main id="main-content" tabIndex={-1} className="pb-36 md:pb-24">
@@ -517,6 +575,22 @@ export default async function CityPage(
         </>
       )}
 
+      {params.locale === "ru" && (
+        <Reveal>
+          <NumbeoDiff
+            cityIn={faqCases.cityIn}
+            cityTo={faqCases.cityTo}
+            visaLine={
+              c.is_foreign
+                ? getVisa(c).status === "visa_free"
+                  ? `${faqCases.cityIn[0].toUpperCase()}${faqCases.cityIn.slice(1)} виза заранее не нужна: ${countryIn(c.country_slug, c.country_ru)} действует безвизовый режим или виза по прилёту для граждан России — Numbeo таких деталей не показывает вовсе.`
+                  : `Для переезда ${faqCases.cityTo} россиянам нужна виза заранее — мы прямо об этом пишем на странице и в разделе «Виза», в отличие от Numbeo, где визовых условий нет.`
+                : null
+            }
+          />
+        </Reveal>
+      )}
+
       {content && (
         <Reveal>
           <DifficultyBars breakdown={content.difficulty_breakdown} />
@@ -621,31 +695,7 @@ export default async function CityPage(
 
       <Reveal>
         <CityDynamicFAQ
-          items={buildCityFaqItems(
-            name,
-            c.is_foreign,
-            prices,
-            monthly_from,
-            {
-              faqQ1: tCity("faqQ1"),
-              faqA1: tCity("faqA1"),
-              faqQ2: tCity("faqQ2"),
-              faqA2: tCity("faqA2"),
-              faqQ3: tCity("faqQ3"),
-              faqA3Cheap: tCity("faqA3Cheap"),
-              faqA3Avg: tCity("faqA3Avg"),
-              faqA3Exp: tCity("faqA3Exp"),
-              faqQ4: tCity("faqQ4"),
-              faqA4: tCity("faqA4"),
-              faqQ5: tCity("faqQ5"),
-              faqA5Foreign: tCity("faqA5Foreign"),
-              faqA5Russia: tCity("faqA5Russia"),
-            },
-            // Падежи для FAQ (см. buildCityFaqItems) — только на ru: en/uz
-            // не склоняются, там {cityIn}/{cityTo} и не используются в
-            // messages/{en,uz}.json (остался {city}).
-            faqCases,
-          )}
+          items={cityFaqItems}
           eyebrow={tCity("faqEyebrow")}
           title={tCity("faqTitle")
             .replace("{cityIn}", faqCases.cityIn)
@@ -675,6 +725,7 @@ export default async function CityPage(
               ]
             : []),
           { href: "/rating", label: "Рейтинг городов по стоимости" },
+          ...(listCrossLink ? [listCrossLink] : []),
           { href: "/countries", label: "Все страны" },
           { href: "/search", label: "Подобрать город" },
         ]}
@@ -724,7 +775,7 @@ export default async function CityPage(
         isForeign={c.is_foreign}
         purchaseCount={purchaseCount}
         countrySlug={c.country_slug}
-        countryName={c.country_ru}
+        countryName={country}
       />
       <VerifyOnReturn slug={c.slug} />
     </main>
