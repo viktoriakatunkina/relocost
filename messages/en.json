@@ -456,7 +456,9 @@
   "lockedSection": {
     "getCalcCta": "Get my estimate — {price} ₽",
     "upsellExtra": "+{extra} ₽ to also get all the prices",
-    "placesOnly": "places only — {price} ₽"
+    "placesOnly": "places only — {price} ₽",
+    "openRoutesCta": "Unlock routes — {price} ₽",
+    "tripUpsell": "or everything included — {price} ₽"
   },
   "stickyBar": {
     "allUnlocked": "All packages for this city are unlocked",
@@ -469,7 +471,9 @@
     "openLabel": "Unlock",
     "otherPackages": "other packages",
     "comparePackages": "Compare packages",
-    "cheaperByPrefix": "{amount} ₽ cheaper ·"
+    "cheaperByPrefix": "{amount} ₽ cheaper ·",
+    "heroBundle": "Full budget",
+    "tripHero": "Unlock routes"
   },
   "purchaseCount": {
     "oneTime": "One-time payment",

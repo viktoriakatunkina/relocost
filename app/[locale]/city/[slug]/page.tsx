@@ -609,6 +609,7 @@ export default async function CityPage(
             slug={c.slug}
             places={content.best_places}
             purchaseCount={purchaseCount}
+            cityName={name}
           />
         </Reveal>
       )}
@@ -776,6 +777,7 @@ export default async function CityPage(
         purchaseCount={purchaseCount}
         countrySlug={c.country_slug}
         countryName={country}
+        cityName={name}
       />
       <VerifyOnReturn slug={c.slug} />
     </main>

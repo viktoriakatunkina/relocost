@@ -15,6 +15,8 @@ export function LockedSection({
   onOpen,
   children,
   hideUnderlay = false,
+  cityName,
+  context,
 }: {
   slug: string;
   pkg: CityPackageType;
@@ -39,6 +41,12 @@ export function LockedSection({
    *  умолчанию — иначе теряется сам приём "видно, но размыто" почти везде
    *  на сайте. */
   hideUnderlay?: boolean;
+  /** Название города — для заголовка окна оплаты («Лучшие места: Тбилиси»). */
+  cityName?: string;
+  /** "trip": замок маршрутов. Главная кнопка открывает именно «Места» за их
+   *  цену (та же, что в тексте замка), а не «Все включено» — аудит 2026-11-30:
+   *  текст обещал «79 ₽», кнопка просила 129 ₽ (расхождение цены). */
+  context?: "trip";
 }) {
   const t = useTranslations("lockedSection");
   const [openPkg, setOpenPkg] = useState<CityPackageType | null>(null);
@@ -52,7 +60,8 @@ export function LockedSection({
   // — он всё равно открывает те же места, только + разбивка расходов.
   // Разовая покупка одних мест остаётся доступна отдельной ссылкой пониже,
   // просто не как основной CTA.
-  const upsellBundle = pkg !== "bundle" && pkg === "places";
+  const isTrip = context === "trip";
+  const upsellBundle = !isTrip && pkg !== "bundle" && pkg === "places";
   const primaryPkg: CityPackageType = upsellBundle ? "bundle" : pkg;
   const primaryMeta = CITY_PACKAGES[primaryPkg];
   const extra = bundle.price - meta.price;
@@ -105,8 +114,24 @@ export function LockedSection({
               }}
               className="inline-block px-6 py-3 rounded-pill bg-copper text-pine-tree font-semibold transition hover:bg-brandy"
             >
-              {t("getCalcCta", { price: primaryMeta.price })}
+              {isTrip
+                ? t("openRoutesCta", { price: primaryMeta.price })
+                : t("getCalcCta", { price: primaryMeta.price })}
             </button>
+            {isTrip && (
+              <p className="mt-2 text-brandy/50 text-xs leading-snug">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onOpen?.();
+                    setOpenPkg("bundle");
+                  }}
+                  className="underline underline-offset-2 hover:text-brandy transition"
+                >
+                  {t("tripUpsell", { price: bundle.price })}
+                </button>
+              </p>
+            )}
             {upsellBundle && extra > 0 && (
               <p className="mt-2 text-brandy/50 text-xs leading-snug">
                 {t("upsellExtra", { extra })} ·{" "}
@@ -131,6 +156,8 @@ export function LockedSection({
         slug={slug}
         pkg={openPkg}
         onClose={() => setOpenPkg(null)}
+        cityName={cityName}
+        source={isTrip ? "locked_trip" : "locked_section"}
       />
     </>
   );

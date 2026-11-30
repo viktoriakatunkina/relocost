@@ -127,6 +127,7 @@ export function TripBoard({
                 route={route}
                 locked={locked}
                 lockHint={lockHint}
+                cityName={cityName}
               />
             </div>
           );

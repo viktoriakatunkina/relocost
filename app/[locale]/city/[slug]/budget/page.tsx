@@ -236,6 +236,7 @@ export default async function CityBudgetPage(
         purchaseCount={purchaseCount}
         countrySlug={c.country_slug}
         countryName={country}
+        cityName={name}
       />
     </main>
   );

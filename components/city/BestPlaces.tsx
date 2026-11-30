@@ -67,10 +67,12 @@ export function BestPlaces({
   slug,
   places,
   purchaseCount,
+  cityName,
 }: {
   slug: string;
   places: CityContent["best_places"];
   purchaseCount?: number;
+  cityName?: string;
 }) {
   const unlocked = useUnlocked(slug);
   const opened = isUnlocked(unlocked, "places");
@@ -105,6 +107,7 @@ export function BestPlaces({
             <LockedSection
               slug={slug}
               pkg="places"
+              cityName={cityName}
               hint={`Еще ${locked.length} проверенных мест: рестораны, рынки, коворкинги, скрытые районы.`}
               purchaseCount={purchaseCount}
             >

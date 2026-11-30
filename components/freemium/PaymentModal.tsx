@@ -11,16 +11,46 @@ import {
   setPendingPayment,
   markCheckoutStarted,
   savePurchaseEmail,
+  readPurchaseEmail,
   type PackageType,
 } from "@/lib/unlocked";
 import { reachGoal } from "@/lib/metrika";
 import { PackageIcon } from "@/components/icons/PackageIcons";
+
+// Параметры для целей Метрики воронки оплаты (2026-11-30, аудит «утечки после
+// клика»): раньше package_click и checkout_* шли без параметров — не было
+// видно ни пакета, ни страницы, ни откуда открыли окно. Без PII (email сюда
+// не кладём).
+function goalParams(
+  pkg: PackageType | null,
+  source?: string,
+  extra?: Record<string, unknown>,
+): Record<string, unknown> {
+  return {
+    pkg,
+    price: pkg ? PACKAGES[pkg]?.price : undefined,
+    path: typeof window !== "undefined" ? window.location.pathname : "",
+    source: source ?? "other",
+    ...extra,
+  };
+}
+
+// Название окна по результату, а не по внутреннему имени пакета: «Все включено»
+// ничего не говорило человеку о том, что он получит (аудит 2026-11-30).
+function modalTitle(pkg: PackageType, label: string, cityName?: string): string {
+  if (!cityName) return label;
+  if (pkg === "bundle") return `Полный бюджет и места: ${cityName}`;
+  if (pkg === "budget") return `Все цены и бюджет: ${cityName}`;
+  if (pkg === "places") return `Лучшие места: ${cityName}`;
+  return label;
+}
 
 export function PaymentModal({
   slug,
   pkg,
   onClose,
   cityName,
+  source,
 }: {
   slug: string;
   pkg: PackageType | null;
@@ -30,23 +60,53 @@ export function PaymentModal({
    *  рукой (см. LockedSection/StickyBar/PricesTable), и без него саммари
    *  просто не показывает вторую строку, а не ломается. */
   cityName?: string;
+  /** Откуда открыто окно (sticky_bar / locked_section / compare / …) — только
+   *  для параметров целей Метрики. */
+  source?: string;
 }) {
   const locale = useLocale();
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [emailTouched, setEmailTouched] = useState(false);
 
   useEffect(() => setMounted(true), []);
+
+  // Закрытие окна с сигналом в Метрику: «открыл и закрыл, не дойдя до email» и
+  // «дошёл до email и закрыл» — разные причины потери, раньше обе были
+  // невидимы (в аналитике оставался только package_click).
+  function closeTracked() {
+    reachGoal(
+      "checkout_modal_close",
+      goalParams(pkg, source, { email_touched: emailTouched, email_filled: !!email }),
+    );
+    onClose();
+  }
 
   useEffect(() => {
     if (!pkg) return;
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        reachGoal(
+          "checkout_modal_close",
+          goalParams(pkg, source, { email_touched: emailTouched, email_filled: !!email, via: "esc" }),
+        );
+        onClose();
+      }
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [pkg, onClose]);
+  }, [pkg, onClose, source, emailTouched, email]);
+
+  // Подставляем email прошлой покупки/попытки (savePurchaseEmail кладёт его в
+  // localStorage при уходе на оплату) — меньше трения у повторных покупателей.
+  useEffect(() => {
+    if (!pkg) return;
+    const saved = readPurchaseEmail();
+    if (saved) setEmail((cur) => cur || saved);
+    setEmailTouched(false);
+  }, [pkg]);
 
   // Цель Метрики "Клик по кнопке покупки пакета" — модалка открывается
   // ТОЛЬКО как прямой результат клика по одной из кнопок "Купить"/"Открыть
@@ -54,7 +114,8 @@ export function PaymentModal({
   // PricesTable и т.д.) — единая точка, чтобы не дублировать вызов в
   // каждом месте вызова модалки.
   useEffect(() => {
-    if (pkg) reachGoal("package_click");
+    if (pkg) reachGoal("package_click", goalParams(pkg, source));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pkg]);
 
   if (!pkg) return null;
@@ -97,7 +158,9 @@ export function PaymentModal({
     // пустое значение) — пользователь оставлял поле пустым, жал "Оплатить"
     // и упирался в серверную ошибку про то же поле. 2026-09-01: приведено
     // к тому же паттерну, что уже работает в CountryPaymentModal.tsx.
+    reachGoal("checkout_submit_click", goalParams(pkg, source));
     if (!email || !email.includes("@")) {
+      reachGoal("checkout_invalid_email", goalParams(pkg, source, { reason: "empty_or_no_at" }));
       setError("Укажите email — по нему восстановите доступ на другом устройстве.");
       return;
     }
@@ -117,7 +180,7 @@ export function PaymentModal({
         // не было ни одного сигнала об отказе — серверная ошибка создания
         // платежа была не видна в Метрике вообще. Код причины — короткий
         // HTTP-статус, не PII.
-        reachGoal("checkout_error", { reason: `http_${res.status}` });
+        reachGoal("checkout_error", goalParams(pkg, source, { reason: `http_${res.status}` }));
         setError(data?.error || "Не удалось создать платеж. Попробуйте еще раз.");
         setSubmitting(false);
         return;
@@ -150,16 +213,16 @@ export function PaymentModal({
         // Цель "checkout_submitted" — фиксирует сам факт ухода на оплату
         // ЮKassa, до того как произойдёт редирект (fire-and-forget, не
         // блокирует переход).
-        reachGoal("checkout_submitted");
+        reachGoal("checkout_submitted", goalParams(pkg, source));
         window.location.href = data.confirmation_url;
         return;
       }
 
-      reachGoal("checkout_error", { reason: "no_confirmation_url" });
+      reachGoal("checkout_error", goalParams(pkg, source, { reason: "no_confirmation_url" }));
       setError("ЮKassa не вернула ссылку на оплату. Попробуйте еще раз.");
       setSubmitting(false);
     } catch {
-      reachGoal("checkout_error", { reason: "network" });
+      reachGoal("checkout_error", goalParams(pkg, source, { reason: "network" }));
       setError("Сеть недоступна. Проверьте подключение и попробуйте еще раз.");
       setSubmitting(false);
     }
@@ -216,7 +279,7 @@ export function PaymentModal({
   return createPortal(
     <div
       className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-4 bg-pine-tree/80 backdrop-blur-sm"
-      onClick={onClose}
+      onClick={closeTracked}
     >
       <div
         className="w-full sm:max-w-md max-h-[100dvh] sm:max-h-[85vh] overflow-y-auto overflow-x-hidden overscroll-contain rounded-t-3xl sm:rounded-2xl bg-surface-elevated border-cream/15 shadow-2xl"
@@ -229,12 +292,12 @@ export function PaymentModal({
               <span>Пакет</span>
             </div>
             <h3 className="font-serif text-xl md:text-2xl text-cream leading-tight">
-              {meta.label}
+              {modalTitle(pkg, meta.label, cityName)}
             </h3>
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={closeTracked}
             className="text-brandy/60 hover:text-cream text-3xl leading-none -mt-1 p-1"
             aria-label="Закрыть"
           >
@@ -296,7 +359,7 @@ export function PaymentModal({
             <span className="block text-brandy/70 text-sm mb-2">
               Email <span className="text-copper">*</span>
               <span className="text-brandy/50 ml-1 text-xs">
-                — по нему восстановите доступ на другом устройстве
+                — на него придет ссылка на доступ к покупке
               </span>
             </span>
             <input
@@ -305,6 +368,15 @@ export function PaymentModal({
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              onFocus={() => {
+                if (!emailTouched) {
+                  setEmailTouched(true);
+                  reachGoal("checkout_email_focus", goalParams(pkg, source));
+                }
+              }}
+              onInvalid={() =>
+                reachGoal("checkout_invalid_email", goalParams(pkg, source, { reason: "native" }))
+              }
               placeholder="you@example.com"
               required
               className="w-full px-4 py-3 rounded-pill bg-pine-tree/60 border border-cream/10 text-cream placeholder-brandy/75 focus:border-copper focus:outline-none"

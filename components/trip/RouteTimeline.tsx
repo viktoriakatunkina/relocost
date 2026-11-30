@@ -187,12 +187,14 @@ export function RouteTimeline({
   route,
   locked = false,
   lockHint,
+  cityName,
 }: {
   citySlug: string;
   route: CityRoute;
   /** Открыта только первая точка, остальное — под LockedSection (пакет "places"). */
   locked?: boolean;
   lockHint?: string;
+  cityName?: string;
 }) {
   const checked = useTripProgress(citySlug);
   const total = route.stops.length;
@@ -244,6 +246,8 @@ export function RouteTimeline({
         slug={citySlug}
         pkg="places"
         hint={lockHint}
+        cityName={cityName}
+        context="trip"
         onOpen={() => reachGoal("trip_paywall_open")}
       >
         <div>

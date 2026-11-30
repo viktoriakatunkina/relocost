@@ -140,6 +140,7 @@ export default async function CityPricesPage(
         purchaseCount={purchaseCount}
         countrySlug={c.country_slug}
         countryName={country}
+        cityName={name}
       />
     </main>
   );

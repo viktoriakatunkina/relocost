@@ -106,7 +106,7 @@ export default async function CityTripPage(
       <section className="max-w-4xl mx-auto px-6 pt-12 pb-2">
         <span className="eyebrow">Маршруты на день</span>
         <h1 className="font-serif text-4xl md:text-6xl text-cream leading-[1.05] mt-6 mb-4">
-          Маршруты по {CITY_DATIVE[city.slug] ?? name} на день
+          {CITY_DATIVE[city.slug] ? `Маршруты по ${CITY_DATIVE[city.slug]} на день` : `Маршруты на день: ${name}`}
         </h1>
         <p className="text-brandy/80 text-lg max-w-2xl text-pretty">
           {typo(
@@ -159,6 +159,8 @@ export default async function CityTripPage(
         purchaseCount={purchaseCount}
         countrySlug={city.country_slug}
         countryName={city.country_ru}
+        cityName={name}
+        context="trip"
       />
     </main>
   );

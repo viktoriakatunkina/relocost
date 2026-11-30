@@ -62,7 +62,12 @@ export function CountryPaymentModal({
   // Цель Метрики "Клик по кнопке покупки пакета" — единая точка на все
   // кнопки покупки пакетов страны (см. тот же паттерн в PaymentModal.tsx).
   useEffect(() => {
-    if (pkg) reachGoal("package_click");
+    if (pkg)
+      reachGoal("package_click", {
+        pkg,
+        path: typeof window !== "undefined" ? window.location.pathname : "",
+        source: "country",
+      });
   }, [pkg]);
 
   if (!pkg) return null;

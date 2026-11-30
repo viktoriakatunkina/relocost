@@ -110,6 +110,7 @@ export function EarnEquivalent({
             <LockedSection
               slug={slug}
               pkg="budget"
+              cityName={cityName}
               hint="Точная сумма пересчитывается под Ваш бюджет — вместе с полной разбивкой по категориям."
               hideUnderlay
             >

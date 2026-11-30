@@ -13,6 +13,7 @@ import { PaymentModal } from "./PaymentModal";
 import { PackageComparisonModal } from "./PackageComparisonModal";
 import { RestoreAccess } from "./RestoreAccess";
 import { PackageIcon } from "@/components/icons/PackageIcons";
+import { reachGoal } from "@/lib/metrika";
 
 export function StickyBar({
   slug,
@@ -20,6 +21,8 @@ export function StickyBar({
   purchaseCount,
   countrySlug,
   countryName,
+  cityName,
+  context,
 }: {
   slug: string;
   isForeign: boolean;
@@ -37,6 +40,13 @@ export function StickyBar({
    *  ломается. */
   countrySlug?: string;
   countryName?: string;
+  /** Название города — попадает в окно оплаты («Полный бюджет и места: Тбилиси»). */
+  cityName?: string;
+  /** "trip" — страница маршрутов: главный оффер плашки — «Места» (79 ₽,
+   *  открывает остальные маршруты), а не «Все включено» (аудит 2026-11-30:
+   *  на /trip были 19 % кликов и 0 оплат — плашка продавала то, чего
+   *  человек на странице не просил). */
+  context?: "trip";
 }) {
   const t = useTranslations("stickyBar");
   const unlocked = useUnlocked(slug);
@@ -49,6 +59,41 @@ export function StickyBar({
   // полноценную таблицу сравнения (PackageComparisonModal) с чек-марками по
   // фичам каждого пакета.
   const [compareOpen, setCompareOpen] = useState(false);
+  // Откуда открыто окно оплаты — параметр цели package_click (sticky_bar/compare).
+  const [openSource, setOpenSource] = useState("sticky_bar");
+  const openPackage = (pkg: CityPackageType, source = "sticky_bar") => {
+    setOpenSource(source);
+    setOpenPkg(pkg);
+  };
+  const openCompare = () => {
+    reachGoal("compare_open", {
+      path: typeof window !== "undefined" ? window.location.pathname : "",
+    });
+    setCompareOpen(true);
+  };
+
+  // 2026-11-30 (аудит воронки): на мобильном плашка висела с первого экрана,
+  // до того как человек что-либо прочитал; первая кнопка покупки внутри
+  // страницы города стоит ~на 9-м экране. Показываем плашку на мобильном
+  // только после прокрутки на ~25 % страницы (но не дальше двух экранов) —
+  // человек уже увидел, что именно продаётся. На десктопе плашка видна сразу
+  // (md:translate-y-0 / md:opacity-100 на контейнере).
+  const [scrolledEnough, setScrolledEnough] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const check = () => {
+      const vh = window.innerHeight;
+      const scrollable = document.documentElement.scrollHeight - vh;
+      const threshold = Math.min(0.25 * scrollable, 2 * vh);
+      if (window.scrollY >= threshold) {
+        setScrolledEnough(true);
+        window.removeEventListener("scroll", check);
+      }
+    };
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, []);
 
   // 2026-09-29 (продуктовый аудит): бар — position:fixed, из потока
   // документа не занимает места, поэтому на мобильном последний экран
@@ -186,9 +231,22 @@ export function StickyBar({
   // "Сравнить пакеты". Если один из двух уже куплен — оффер один и тот же,
   // бандл теряет смысл (переплата за уже открытое), просто показываем то,
   // что ещё заперто.
-  const hasBundleOffer = remaining.length === 2;
-  const heroPkg: CityPackageType = hasBundleOffer ? "bundle" : remaining[0];
-  const downsellPkg: CityPackageType | null = hasBundleOffer ? "budget" : null;
+  // На /trip (context="trip") и пока «Места» не куплены: герой — «Места»,
+  // рядом «Все включено» как расширение (а не наоборот).
+  const tripMode = context === "trip" && remaining.includes("places");
+  const hasBundleOffer = !tripMode && remaining.length === 2;
+  const heroPkg: CityPackageType = tripMode
+    ? "places"
+    : hasBundleOffer
+      ? "bundle"
+      : remaining[0];
+  const downsellPkg: CityPackageType | null = tripMode
+    ? remaining.includes("bundle")
+      ? "bundle"
+      : null
+    : hasBundleOffer
+      ? "budget"
+      : null;
 
   // 2026-10-28 (UI/UX-редизайн плашки, по правке Виктории с прод-скриншота
   // /city/tbilisi): "bundle" short-имя из lib/packages.ts уже каноническое —
@@ -199,15 +257,24 @@ export function StickyBar({
   // экране физически не вмещал текст в одну строку — сама по себе причина
   // лишней высоты бара, независимо от количества строк текста вокруг).
   // Используем short напрямую, не держим вторую копию имени пакета.
-  const heroLabel =
-    heroPkg === "bundle" ? CITY_PACKAGES.bundle.short : CITY_PACKAGES[heroPkg].short;
+  // 2026-11-30: подпись героя — по результату, а не по внутреннему имени
+  // пакета. «Все включено» → «Полный бюджет» (что получит человек); на /trip —
+  // «Открыть маршруты». Каноническое имя пакета «Все включено» остаётся в
+  // сравнении пакетов и в чеках; здесь только текст кнопки плашки.
+  const heroLabel = tripMode
+    ? t("tripHero")
+    : heroPkg === "bundle"
+      ? t("heroBundle")
+      : CITY_PACKAGES[heroPkg].short;
 
   return (
     <>
       <div
         ref={barRef}
         className={`fixed bottom-0 inset-x-0 z-40 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:px-6 md:pb-[calc(1.5rem+env(safe-area-inset-bottom))] transition-[transform,opacity] duration-200 ease-out md:translate-y-0 md:opacity-100 ${
-          hiddenByOverlap ? "translate-y-[140%] opacity-0 pointer-events-none" : "translate-y-0 opacity-100"
+          hiddenByOverlap || !scrolledEnough
+            ? "max-md:translate-y-[140%] max-md:opacity-0 max-md:pointer-events-none"
+            : "translate-y-0 opacity-100"
         }`}
       >
         <div className="max-w-5xl mx-auto rounded-2xl bg-surface-elevated/95 backdrop-blur-md border border-copper/25 shadow-2xl p-2.5 md:p-3">
@@ -242,7 +309,7 @@ export function StickyBar({
           <div className="flex sm:hidden items-center gap-2 w-full">
             <button
               type="button"
-              onClick={() => setOpenPkg(heroPkg)}
+              onClick={() => openPackage(heroPkg)}
               className="min-w-0 flex-1 rounded-xl bg-copper text-pine-tree font-semibold text-[13px] py-2.5 px-3 truncate hover:bg-brandy transition active:scale-95"
             >
               {heroPkg === "bundle" && <PackageIcon pkg="bundle" size={14} className="mr-0.5 inline -mt-0.5" />}
@@ -250,7 +317,7 @@ export function StickyBar({
             </button>
             <button
               type="button"
-              onClick={() => setCompareOpen(true)}
+              onClick={openCompare}
               className="shrink-0 text-copper text-[12px] font-medium underline underline-offset-2 hover:text-brandy transition whitespace-nowrap px-1"
             >
               {t("otherPackages")}
@@ -266,7 +333,7 @@ export function StickyBar({
           <div className="hidden sm:flex md:hidden items-center gap-2 w-full">
             <button
               type="button"
-              onClick={() => setOpenPkg(heroPkg)}
+              onClick={() => openPackage(heroPkg)}
               className="min-w-0 flex-1 rounded-xl bg-copper text-pine-tree font-semibold text-[13px] py-2.5 px-3 text-center hover:bg-brandy transition active:scale-95"
             >
               {heroPkg === "bundle" && <PackageIcon pkg="bundle" size={14} className="mr-0.5 inline -mt-0.5" />}
@@ -275,7 +342,7 @@ export function StickyBar({
             {downsellPkg && (
               <button
                 type="button"
-                onClick={() => setOpenPkg(downsellPkg)}
+                onClick={() => openPackage(downsellPkg)}
                 className="min-w-0 flex-1 rounded-xl border border-copper/50 text-copper font-medium text-[13px] py-2.5 px-3 text-center hover:bg-copper/10 transition active:scale-95"
               >
                 {CITY_PACKAGES[downsellPkg].short} — {CITY_PACKAGES[downsellPkg].price} ₽
@@ -295,7 +362,7 @@ export function StickyBar({
               </span>
               <button
                 type="button"
-                onClick={() => setOpenPkg(heroPkg)}
+                onClick={() => openPackage(heroPkg)}
                 className="shrink-0 inline-flex items-center gap-1.5 px-4 md:px-5 py-2 min-h-[40px] rounded-pill bg-copper text-pine-tree text-sm font-semibold border border-copper transition hover:bg-brandy whitespace-nowrap"
               >
                 {heroPkg === "bundle" && <PackageIcon pkg="bundle" size={14} />}
@@ -308,7 +375,7 @@ export function StickyBar({
               {downsellPkg && (
                 <button
                   type="button"
-                  onClick={() => setOpenPkg(downsellPkg)}
+                  onClick={() => openPackage(downsellPkg)}
                   className="shrink-0 inline-flex items-center gap-1.5 px-3.5 md:px-4 py-2 min-h-[40px] rounded-pill bg-surface-elevated hover:bg-surface-elevated text-cream text-sm border hairline transition whitespace-nowrap"
                 >
                   <span>{CITY_PACKAGES[downsellPkg].short}</span>
@@ -317,7 +384,7 @@ export function StickyBar({
               )}
               <button
                 type="button"
-                onClick={() => setCompareOpen(true)}
+                onClick={openCompare}
                 className="text-brandy/70 text-xs underline underline-offset-2 hover:text-brandy transition whitespace-nowrap"
               >
                 {t("comparePackages")}
@@ -334,7 +401,7 @@ export function StickyBar({
           <div className="hidden sm:flex md:hidden items-center justify-between gap-2 pt-1.5 px-0.5">
             <button
               type="button"
-              onClick={() => setCompareOpen(true)}
+              onClick={openCompare}
               className="text-brandy/70 text-[11px] underline underline-offset-2 hover:text-brandy transition whitespace-nowrap"
             >
               {hasBundleOffer && bundleSavings > 0 ? `${t("cheaperByPrefix", { amount: bundleSavings })} ` : ""}
@@ -345,11 +412,17 @@ export function StickyBar({
         </div>
       </div>
 
-      <PaymentModal slug={slug} pkg={openPkg} onClose={() => setOpenPkg(null)} />
+      <PaymentModal
+        slug={slug}
+        pkg={openPkg}
+        onClose={() => setOpenPkg(null)}
+        cityName={cityName}
+        source={openSource}
+      />
       <PackageComparisonModal
         open={compareOpen}
         onClose={() => setCompareOpen(false)}
-        onBuy={(pkg) => setOpenPkg(pkg)}
+        onBuy={(pkg) => openPackage(pkg, "compare")}
         slug={slug}
       />
     </>
