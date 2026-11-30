@@ -79,6 +79,14 @@ if [[ "${1:-}" == "--rollback" ]]; then
   fi
 fi
 
+# 2026-11-16: .next/cache/fetch-cache переживал билды (не чистился), и Next
+# подшивал в SSG-страницы данные из fetch-cache по их СОБСТВЕННОМУ revalidate-
+# окну, а не свежие — правка в Supabase (например склонение городов) могла
+# не попасть в прод даже после полного деплоя, пока это окно не истекло само.
+# Чистим только fetch-cache (не весь .next/cache — webpack/Turbopack-кэш
+# сборки трогать не нужно, он про код, а не про данные) перед каждой сборкой.
+rm -rf .next/cache/fetch-cache
+
 echo "==> 1/4 Сборка (heap 4 ГБ, порционный режим LOWMEM_BUILD, NEXT_PUBLIC_SITE_URL=$SITE)"
 # LOWMEM_BUILD=1 → next.config включает experimental.cpus:1 + workerThreads:false:
 # страницы генерятся по одной, без параллельных воркеров → минимум памяти.

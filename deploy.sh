@@ -76,6 +76,10 @@ if [[ "${1:-}" == "--rollback" ]]; then
   fi
 fi
 
+# 2026-11-16: см. тот же фикс и комментарий в deploy-lowmem.sh — fetch-cache
+# переживал билды и мог отдавать в SSG устаревшие данные Supabase.
+rm -rf .next/cache/fetch-cache
+
 echo "==> 1/4 Сборка (NEXT_PUBLIC_SITE_URL=$SITE)"
 # --max-old-space-size: с i18n (~1549 страниц + OG-картинки) воркеры экспорта
 # уходят в OOM и билд падает с "Cannot find module ./chunks/*.js". 8 ГБ кучи
