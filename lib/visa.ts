@@ -77,7 +77,7 @@ export const VISA_BY_COUNTRY: Record<string, VisaStatus> = {
   jordan: "visa_free", // безвиз до 30 дней за визит / 90 дней в год (с 13.12.2025, ранее — виза по прилёту)
   argentina: "visa_free", // безвиз до 90 дней
   brazil: "visa_free", // безвиз до 90 дней
-  mexico: "visa_free", // безвиз до 180 дней
+  mexico: "visa_free", // безвиз до 180 дней, но при прилете самолетом обязательно бесплатное электронное разрешение SAE (30 дней, один въезд); по суше/морю нужна виза (gob.mx/inm, сверено 2026-12-01)
   "south-korea": "visa_free", // безвиз до 60 дней (требуется K-ETA онлайн, но не консульская виза)
   // Переведены в «Без визы» по решению Виктории (2026-06-17): виза по прилёту /
   // e-visa / нюансы режима описываются текстом внутри страниц страны и города.
@@ -303,7 +303,7 @@ export const VISA_SOURCES: Partial<Record<string, VisaSource>> = {
   malaysia: { sourceUrl: "https://www.kln.gov.my/web/rus_moscow/requirement_foreigner", verifiedAt: "2026-09-29" },
   malta: { sourceUrl: "https://visa.vfsglobal.com/one-pager/malta/russia/english/", verifiedAt: "2026-09-29" },
   mauritius: { sourceUrl: "https://www.kdmid.ru/docs/mauritius/information-about-the-country/", verifiedAt: "2026-10-15" },
-  mexico: { sourceUrl: "https://www.inm.gob.mx/sae/publico/ru/solicitud.html", verifiedAt: "2026-09-29" },
+  mexico: { sourceUrl: "https://www.inm.gob.mx/sae/publico/ru/solicitud.html", verifiedAt: "2026-12-01" },
   moldova: { sourceUrl: "https://mfa.gov.md/ru/content/vizovyy-rezhim-dlya-grazhdan-drugih-gosudarstv", verifiedAt: "2026-09-29" },
   mongolia: { sourceUrl: "https://www.kdmid.ru/docs/mongolia/information-about-the-country/", verifiedAt: "2026-10-14" },
   namibia: { sourceUrl: "https://www.kdmid.ru/docs/namibia/information-about-the-country/", verifiedAt: "2026-10-20" },
