@@ -218,7 +218,7 @@ export function CountryCostOfLiving({
       )}
 
       <details className="mt-6 group">
-        <summary className="cursor-pointer text-brandy/60 text-sm hover:text-copper transition list-none">
+        <summary className="cursor-pointer text-brandy/60 text-sm hover:text-copper transition list-none [&::-webkit-details-marker]:hidden">
           {labels.methodTitle}
         </summary>
         <p className="text-brandy/60 text-sm leading-relaxed mt-3 max-w-3xl">{labels.method}</p>

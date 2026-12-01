@@ -101,7 +101,7 @@ export function CountryDynamicFAQ({
             key={i}
             className="group rounded-3xl bg-surface border hairline overflow-hidden open:border-copper/30 open:bg-surface-elevated transition"
           >
-            <summary className="cursor-pointer flex items-center justify-between gap-4 px-6 py-5 list-none">
+            <summary className="cursor-pointer flex items-center justify-between gap-4 px-6 py-5 list-none [&::-webkit-details-marker]:hidden">
               <span className="text-cream font-medium text-base md:text-lg text-pretty">
                 {typo(item.q)}
               </span>
