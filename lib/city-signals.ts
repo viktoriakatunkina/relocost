@@ -24,7 +24,7 @@ export function climateBucket(temp: number | null): ClimateBucket | null {
 // (Москва, Прага, Хошимин) сюда НЕ входят. Поля «coastal» в БД нет — ведём по slug.
 export const COASTAL = new Set<string>([
   "abu-dhabi", "aktau", "alanya", "alicante", "antalya", "baku", "bali",
-  "barcelona", "batumi", "bodrum", "budva", "cebu", "colombo", "da-nang",
+  "barcelona", "batumi", "bodrum", "budva", "cancun", "cebu", "colombo", "da-nang",
   "doha", "dubai", "dubrovnik", "fethiye", "goa", "haifa", "heraklion",
   "hurghada", "izmir", "kaliningrad", "krabi", "larnaca", "limassol", "lisbon",
   "malaga", "manama", "manila", "muscat", "nha-trang", "paphos", "pattaya",
