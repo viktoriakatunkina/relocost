@@ -83,6 +83,8 @@ export function CityHero({ city }: { city: City }) {
             </div>
             <h1 className="font-serif text-cream leading-[0.98] tracking-tight text-shadow-hero">
               <span className="block text-[2.2rem] sm:text-5xl md:text-8xl">{city.name_ru}</span>
+              {/* R-50: пробел между блоками, чтобы textContent H1 читался «Токио Стоимость…» */}
+              {" "}
               <span className="block mt-3 font-sans text-sm md:text-base text-brandy/90 uppercase tracking-[0.12em] sm:tracking-[0.2em] font-medium">
                 Стоимость жизни в 2026 году
               </span>

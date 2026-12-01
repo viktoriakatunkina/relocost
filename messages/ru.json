@@ -112,7 +112,7 @@
   "home": {
     "eyebrow": "Калькулятор переезда · 2026",
     "heroTitlePre": "Сколько стоит ",
-    "heroTitleAccent": "пере­ехать",
+    "heroTitleAccent": "переехать",
     "heroTitlePost": " в другой город или страну?",
     "heroSubtitle": "Аренда, еда, транспорт, виза — собираем честный месячный бюджет по {count, plural, one {# городу} few {# городам} many {# городам} other {# городам}}.",
     "statCities": "городов",

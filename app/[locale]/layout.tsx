@@ -95,11 +95,10 @@ export async function generateMetadata(
     // Теперь единственный источник — файлы app/favicon.ico + app/icon.svg +
     // app/apple-icon.tsx (все актуализированы на новый дизайн), Next.js сам
     // генерирует консистентные <link> без дублей.
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: { index: true, follow: true },
-    },
+    // R-50: явный robots index,follow убран. Это поведение по умолчанию, а на
+    // 404 Next.js сам добавляет <meta name="robots" content="noindex"> — вместе
+    // с этим блоком в <head> оказывалось два противоречащих robots. Страницы,
+    // которым нужен noindex, задают его в собственных metadata.
     verification: {
       yandex: "e9e4f69e85d03419",
       google: "541d60920356a58a",
