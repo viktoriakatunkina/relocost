@@ -503,7 +503,7 @@ export default async function AboutPage(
                   {visa ? (
                     <>
                       {" "}
-                      Сейчас так проверены {visa.countries} стран, даты проверки — с {visa.first}{" "}
+                      Сейчас проверено стран: {visa.countries}, даты проверки — с {visa.first}{" "}
                       по {visa.last}.
                     </>
                   ) : null}{" "}
