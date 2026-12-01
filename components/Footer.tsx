@@ -85,7 +85,7 @@ export async function Footer() {
                         элементов (аудит вёрстки, п.21). space-y на <ul>
                         уменьшен с 2.5 до 1 — визуальный интервал теперь
                         даёт сам py-2 внутри ссылки, а не доп. gap сверху. */}
-                    <Link href={l.href} className="block py-2 text-brandy/80 hover:text-copper text-sm transition">
+                    <Link href={l.href} className="flex items-center min-h-[44px] py-2 text-brandy/80 hover:text-copper text-sm transition">
                       {l.label}
                     </Link>
                   </li>
@@ -108,7 +108,7 @@ export async function Footer() {
                       {/* block + py-1.5: минимум 24px кликабельной высоты
                           на мобиле вместо ~17px у обычного строчного текста
                           (аудит вёрстки, п.21). */}
-                      <Link href={l.href} className="block py-1.5 text-brandy/80 hover:text-copper text-xs transition">
+                      <Link href={l.href} className="flex items-center min-h-[44px] py-1.5 text-brandy/80 hover:text-copper text-xs transition">
                         {l.label}
                       </Link>
                     </li>
@@ -123,7 +123,7 @@ export async function Footer() {
           <p>{t("rights", { year })}</p>
           <p style={{ overflowWrap: "anywhere" }}>
             {t("legal")}
-            <Link href="/contacts" className="hover:text-copper transition">
+            <Link href="/contacts" className="inline-flex items-center min-h-[44px] hover:text-copper transition">
               {t("requisites")}
             </Link>
           </p>

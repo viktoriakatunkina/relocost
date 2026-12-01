@@ -47,6 +47,8 @@ export type Price = {
   price_min: number;
   price_max: number;
   is_premium: boolean;
+  /** timestamptz строки (триггер set_updated_at); опционально — не у всех источников. */
+  updated_at?: string | null;
 };
 
 export type PriceCategory =

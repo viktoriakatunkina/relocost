@@ -524,6 +524,12 @@ export function cleanSeoTitle(title: string | null | undefined): string | null {
   return title.replace(/(?:\s*\|\s*Relocost\s*)+$/i, " | Relocost").trim();
 }
 
+// R-49: в JSON-LD headline бренд-суффикс не нужен (бренд уже в publisher) —
+// убираем " | Relocost" в конце. Для <title>/OG суффикс остается как был.
+export function stripBrandSuffix(title: string): string {
+  return title.replace(/(?:\s*\|\s*Relocost\s*)+$/i, "").trim();
+}
+
 export function defaultCoverUrl(slug: string): string {
   const s = slug.toLowerCase().replace(/-/g, "_");
   for (const [keywords, photoId] of COVER_KEYWORD_PHOTOS) {

@@ -7,6 +7,8 @@ import { Reveal } from "@/components/Reveal";
 import { routing, type Locale } from "@/i18n/routing";
 import { buildAlternates } from "@/lib/i18n-seo";
 import { getSiteStats } from "@/lib/site-stats";
+import { BLOG_AUTHORS, EDITORIAL_NAME } from "@/lib/blog-authors";
+import { VISA_SOURCES } from "@/lib/visa";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -71,6 +73,21 @@ const SOURCES = [
     ),
   },
 ];
+
+// R-04: блок «Редакция и методология». Даты и количество стран считаются из
+// lib/visa.ts (VISA_SOURCES), а не вписываются вручную — иначе число и дата
+// на странице разошлись бы с данными при следующей проверке.
+function visaVerificationStats(): { countries: number; first: string; last: string } | null {
+  const dates = Object.values(VISA_SOURCES)
+    .map((v) => v?.verifiedAt)
+    .filter((d): d is string => Boolean(d))
+    .sort();
+  if (dates.length === 0) return null;
+  const fmt = (iso: string) => iso.split("-").reverse().join(".");
+  return { countries: dates.length, first: fmt(dates[0]), last: fmt(dates[dates.length - 1]) };
+}
+
+const EDITORIAL_ROLES = Object.values(BLOG_AUTHORS);
 
 const PRINCIPLES = [
   {
@@ -181,6 +198,8 @@ export default async function AboutPage(
   setRequestLocale(params.locale);
   const tc = await getTranslations("common");
   const tf = await getTranslations("footer");
+
+  const visa = visaVerificationStats();
 
   const stats = await getSiteStats().catch(() => ({
     cityCount: 120,
@@ -427,6 +446,74 @@ export default async function AboutPage(
             </p>
           </div>
         </Reveal>
+      </section>
+
+
+      {/* Редакция и методология (R-04) */}
+      <section className="bg-surface/40 border-y hairline py-16 md:py-20">
+        <div className="max-w-5xl mx-auto px-6">
+          <Reveal>
+            <span className="eyebrow">Редакция</span>
+            <h2 className="font-serif text-3xl md:text-5xl text-cream mt-5 mb-4 text-balance">
+              Редакция и методология
+            </h2>
+            <p className="text-brandy/80 text-lg max-w-2xl mb-10 text-pretty">
+              Материалы блога и новостей подписаны «{EDITORIAL_NAME}». Это коллективное авторство
+              проекта, а не рассказы отдельных людей: мы не приписываем статьям вымышленных
+              авторов и личных биографий.
+            </p>
+          </Reveal>
+
+          <div className="grid md:grid-cols-3 gap-5 mb-10">
+            {EDITORIAL_ROLES.map((r, i) => (
+              <Reveal key={r.slug} delay={i * 80}>
+                <div className="rounded-2xl border hairline bg-surface p-6 h-full">
+                  <h3 className="font-serif text-xl text-cream mb-3 leading-snug">{r.role}</h3>
+                  <p className="text-brandy/80 text-sm leading-relaxed">{r.description}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-5">
+            <Reveal>
+              <div className="rounded-2xl border hairline bg-surface p-6 h-full">
+                <h3 className="font-serif text-xl text-cream mb-3 leading-snug">
+                  Как считаются бюджеты
+                </h3>
+                <p className="text-brandy/80 text-sm leading-relaxed">
+                  Цены собираются из открытых источников (Numbeo, Expatistan), объявлений об
+                  аренде и тарифов операторов и транспорта, а затем приводятся к рублям по курсу
+                  ЦБ РФ. Часть позиций мы проверяем и исправляем вручную. Экономный бюджет — это
+                  аренда однокомнатной квартиры на окраине, продукты на месяц, проездной и ЖКХ со
+                  связью. У каждого города на странице указаны источник и дата последнего
+                  изменения цен.
+                </p>
+              </div>
+            </Reveal>
+            <Reveal delay={80}>
+              <div className="rounded-2xl border hairline bg-surface p-6 h-full">
+                <h3 className="font-serif text-xl text-cream mb-3 leading-snug">
+                  Как проверяются визовые данные
+                </h3>
+                <p className="text-brandy/80 text-sm leading-relaxed">
+                  Визовый режим для граждан РФ мы сверяем с официальными источниками (сайты МИД,
+                  консульств и иммиграционных служб стран). Для каждой проверенной страны на
+                  странице указаны ссылка на источник и дата проверки.
+                  {visa ? (
+                    <>
+                      {" "}
+                      Сейчас так проверены {visa.countries} стран, даты проверки — с {visa.first}{" "}
+                      по {visa.last}.
+                    </>
+                  ) : null}{" "}
+                  Если у страны даты проверки нет, значит, источник еще не сверен. Правила
+                  меняются быстро, поэтому перед решением всегда уточняйте их в первоисточнике.
+                </p>
+              </div>
+            </Reveal>
+          </div>
+        </div>
       </section>
 
       {/* Полоса-баннер перед CTA */}

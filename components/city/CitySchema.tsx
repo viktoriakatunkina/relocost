@@ -6,7 +6,14 @@ const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://relocost.ru"
 ).replace(/\/$/, "");
 
-export function CitySchema({ city }: { city: City }) {
+export function CitySchema({
+  city,
+  pricesUpdatedAt,
+}: {
+  city: City;
+  /** YYYY-MM-DD из latestUpdateISO(prices); null/undefined — фолбэк на константу. */
+  pricesUpdatedAt?: string | null;
+}) {
   const image = photoSrc(city.image_url, city.unsplash_url, { w: 1200, q: 80 });
   const pageUrl = `${SITE_URL}/city/${city.slug}`;
 
@@ -45,7 +52,7 @@ export function CitySchema({ city }: { city: City }) {
     "@id": pageUrl,
     url: pageUrl,
     name: city.name_ru,
-    dateModified: dataUpdatedISO(),
+    dateModified: dataUpdatedISO(pricesUpdatedAt),
   };
 
   return (

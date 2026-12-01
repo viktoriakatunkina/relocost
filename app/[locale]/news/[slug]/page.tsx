@@ -147,11 +147,11 @@ export default async function NewsItemPage(
     description: post.summary,
     datePublished: post.created_at,
     dateModified: post.created_at,
+    // R-04 (SEO-аудит 2026-11-30): автор — организация, а не Person с
+    // выдуманной биографией.
     author: {
-      "@type": "Person",
+      "@type": "Organization",
       name: newsAuthor.name,
-      jobTitle: newsAuthor.jobTitle,
-      description: newsAuthor.bio,
       url: `${SITE_URL}/about`,
     },
     publisher: {

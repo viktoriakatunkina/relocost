@@ -64,6 +64,7 @@ import { CityAnchorNav } from "@/components/city/CityAnchorNav";
 import { TripTeaser } from "@/components/city/TripTeaser";
 import { CITY_ROUTES } from "@/lib/city-routes";
 import { DataSourceBadge } from "@/components/DataSourceBadge";
+import { latestUpdateISO } from "@/lib/prices-updated";
 import { SimilarCities } from "@/components/city/SimilarCities";
 import { CityArticles } from "@/components/city/CityArticles";
 import { CompareSuggestions } from "@/components/city/CompareSuggestions";
@@ -277,6 +278,8 @@ export default async function CityPage(
     getCrowdPricesCount(),
   ]);
   const anchorItems = getAnchorPrices(prices);
+  // R-21: дата «Обновлено» и dateModified — по самой свежей строке цен города.
+  const pricesUpdatedAt = latestUpdateISO(Object.values(prices).flat());
   // Сравнение с Москвой показываем всем городам, кроме самой Москвы.
   const moscowComparison =
     c.slug === "moscow" ? null : cityVsMoscow(prices, moscowBaseline);
@@ -441,7 +444,7 @@ export default async function CityPage(
 
   return (
     <main id="main-content" tabIndex={-1} className="pb-36 md:pb-24">
-      <CitySchema city={c} />
+      <CitySchema city={c} pricesUpdatedAt={pricesUpdatedAt} />
       <ProductSchema city={c} />
       <Breadcrumbs
         items={[
@@ -456,6 +459,7 @@ export default async function CityPage(
         <DataSourceBadge
           updatedLabel={tCity("dataUpdated")}
           sourceLabel={tCity("dataSource")}
+          updatedAt={pricesUpdatedAt}
         />
       </div>
 

@@ -7,6 +7,7 @@ import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
   cleanSeoTitle,
+  stripBrandSuffix,
   coverGradient,
   displayBlogTitle,
   getCitiesByCountry,
@@ -365,7 +366,9 @@ export default async function BlogPostPage(
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
-    headline: cleanSeoTitle(post.seo_title) ?? displayBlogTitle(post.title),
+    headline: stripBrandSuffix(
+      cleanSeoTitle(post.seo_title) ?? displayBlogTitle(post.title),
+    ),
     description: post.seo_description ?? undefined,
     image: `${SITE_URL}/blog/${post.slug}/opengraph-image`,
     datePublished: post.created_at,
@@ -379,11 +382,11 @@ export default async function BlogPostPage(
     // а после применения той миграции в Supabase Studio dateModified
     // начнёт отражать реальную дату правки content_md автоматически.
     dateModified: post.updated_at ?? post.created_at,
+    // R-04 (SEO-аудит 2026-11-30): автор — организация, а не Person с
+    // выдуманной биографией. Роль раздела — в видимом byline, не в разметке.
     author: {
-      "@type": "Person",
+      "@type": "Organization",
       name: blogAuthor.name,
-      jobTitle: blogAuthor.jobTitle,
-      description: blogAuthor.bio,
       url: `${SITE_URL}/about`,
     },
     publisher: {
@@ -640,12 +643,12 @@ export default async function BlogPostPage(
             <Link
               href="/about"
               className="text-brandy/90 hover:text-copper transition"
-              title={blogAuthor.bio}
+              title={blogAuthor.description}
             >
               {blogAuthor.name}
             </Link>
             <span aria-hidden>·</span>
-            <span>{blogAuthor.jobTitle}</span>
+            <span>{blogAuthor.role}</span>
             <span aria-hidden>·</span>
             <span>обновлено: {updatedLabel}</span>
           </div>

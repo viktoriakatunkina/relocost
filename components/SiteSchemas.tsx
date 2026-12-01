@@ -27,14 +27,8 @@ export function SiteSchemas() {
     description:
       "Калькулятор стоимости жизни, реальные цены, визы и гайды для тех, кто планирует переезд.",
     inLanguage: "ru-RU",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: `${SITE_URL}/search?q={search_term_string}`,
-      },
-      "query-input": "required name=search_term_string",
-    },
+    // R-49: SearchAction (sitelinks searchbox) убран — Google отказался от
+    // этой функции, разметка ничего не даёт.
   };
 
   const organization = {
@@ -45,7 +39,9 @@ export function SiteSchemas() {
     logo: `${SITE_URL}/apple-icon`,
     description:
       "Сервис расчета стоимости жизни для людей, планирующих переезд внутри России или за рубеж.",
-    sameAs: [],
+    // R-49: sameAs убран — в коде и конфигурации нет подтвержденных
+    // публичных профилей Relocost (Telegram, VK и т.п.). Добавить поле
+    // обратно, когда Виктория пришлет реальные ссылки.
   };
 
   const softwareApplication = {
