@@ -123,7 +123,7 @@ export async function Footer() {
           <p>{t("rights", { year })}</p>
           <p style={{ overflowWrap: "anywhere" }}>
             {t("legal")}
-            <Link href="/contacts" className="inline-flex items-center min-h-[44px] hover:text-copper transition">
+            <Link href="/contacts" className="inline-block py-3 -my-3 hover:text-copper transition">
               {t("requisites")}
             </Link>
           </p>
