@@ -282,7 +282,7 @@ export function MonthlyBudget({
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[320px] text-left border-collapse">
                     <caption className="sr-only">
-                      Бюджет на месяц в {cityName}: {activePreset.label}. Суммы в рублях в месяц
+                      Бюджет на месяц: {cityName}, {activePreset.label}. Суммы в рублях в месяц
                       {updatedDate ? `, данные на ${updatedDate}` : ""}
                     </caption>
                     <thead>
