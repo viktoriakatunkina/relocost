@@ -213,6 +213,10 @@ export default async function ComparePage(
     ? `${delta.cheaper === "a" ? data.a.name_ru : data.b.name_ru} дешевле, чем ${delta.cheaper === "a" ? data.b.name_ru : data.a.name_ru}, примерно на ${delta.pct}% по базовым расходам.`
     : undefined;
 
+  const pricesUpdatedDisplay = data.pricesUpdatedAt
+    ? data.pricesUpdatedAt.split("-").reverse().join(".")
+    : DATA_UPDATED_DATE;
+
   return (
     <main id="main-content" tabIndex={-1} className="pb-12 md:pb-24">
       <Breadcrumbs
@@ -223,7 +227,7 @@ export default async function ComparePage(
         ]}
       />
       <CompareHero a={data.a} b={data.b} headline={heroHeadline} />
-      <CompareTable a={data.a} b={data.b} lines={data.lines} updatedDate={DATA_UPDATED_DATE} />
+      <CompareTable a={data.a} b={data.b} lines={data.lines} updatedDate={pricesUpdatedDisplay} />
       <Verdict
         a={data.a}
         b={data.b}
@@ -305,6 +309,9 @@ function CountryComparePage({
         delta.cheaper === "a" ? data.b.name_ru : data.a.name_ru
       }, примерно на ${delta.pct}% по базовым расходам на месяц.`
     : undefined;
+  const pricesUpdatedDisplay = data.pricesUpdatedAt
+    ? data.pricesUpdatedAt.split("-").reverse().join(".")
+    : DATA_UPDATED_DATE;
 
   return (
     <main id="main-content" tabIndex={-1} className="pb-12 md:pb-24">
@@ -316,7 +323,7 @@ function CountryComparePage({
         ]}
       />
       <CountryCompareHero data={data} headline={headline} />
-      <CountryCompareTable data={data} updatedDate={DATA_UPDATED_DATE} />
+      <CountryCompareTable data={data} updatedDate={pricesUpdatedDisplay} />
       <CountryCompareVerdict data={data} />
       <CountryCompareCities data={data} />
       {/* CTA сразу после таблицы/вердикта/пятерки городов — момент, когда

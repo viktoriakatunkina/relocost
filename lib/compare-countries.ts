@@ -46,6 +46,8 @@ export type CountryCompareResult = {
   lines: CountryCompareLine[];
   scoreA: number;
   scoreB: number;
+  /** Максимум из pricesUpdatedAt обеих сторон (YYYY-MM-DD) или null. */
+  pricesUpdatedAt: string | null;
 };
 
 const LABELS: Record<CountryCompareLine["key"], string> = {
@@ -140,6 +142,11 @@ export async function loadCountryCompare(
     lines,
     scoreA: scoring.filter((l) => l.winner === "a").length,
     scoreB: scoring.filter((l) => l.winner === "b").length,
+    pricesUpdatedAt:
+      [costA.pricesUpdatedAt, costB.pricesUpdatedAt]
+        .filter((d): d is string => !!d)
+        .sort()
+        .pop() ?? null,
   };
 }
 

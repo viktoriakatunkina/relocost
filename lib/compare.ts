@@ -1,5 +1,6 @@
 import { supabase, unwrapOrThrow } from "./supabase";
 import { getPricesByCity } from "./prices";
+import { latestUpdateISO } from "./prices-updated";
 import { formatRub } from "./cities";
 import type { City, Price, PriceCategory } from "./types";
 import {
@@ -31,6 +32,8 @@ export type CompareResult = {
   lines: CompareLine[];
   scoreA: number;
   scoreB: number;
+  /** Самая свежая дата updated_at среди цен обоих городов (YYYY-MM-DD) или null. */
+  pricesUpdatedAt: string | null;
 };
 
 export function parsePair(s: string): [string, string] | null {
@@ -156,7 +159,12 @@ export async function loadCompare(
   const scoreA = lines.filter((l) => l.winner === "a").length;
   const scoreB = lines.filter((l) => l.winner === "b").length;
 
-  return { a, b, lines, scoreA, scoreB };
+  const pricesUpdatedAt = latestUpdateISO([
+    ...Object.values(pricesA).flat(),
+    ...Object.values(pricesB).flat(),
+  ]);
+
+  return { a, b, lines, scoreA, scoreB, pricesUpdatedAt };
 }
 
 // ── Текст-вывод и FAQ (генерируются из чисел сравнения, без ручного контента) ──
