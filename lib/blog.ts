@@ -328,8 +328,10 @@ function rotatingSlice<T>(pool: T[], seed: string, limit: number): T[] {
   return out;
 }
 
-const CITY_ARTICLE_POOL = 24;
-const COUNTRY_ARTICLE_POOL = 30;
+// R-14: пулы увеличены (24/30 → 60/90): у городов с IT-перекосом первые 24
+// свежих статей почти целиком IT, и после фильтра не-IT кандидатов не оставалось.
+const CITY_ARTICLE_POOL = 60;
+const COUNTRY_ARTICLE_POOL = 90;
 
 // Статьи блога для страницы города: сначала привязанные к самому городу
 // (city_id), затем к его стране (country_slug). Используется для блока
@@ -359,21 +361,27 @@ export async function getPostsForCity(
       : Promise.resolve([] as BlogPostRelated[]),
   ]);
 
-  const own = rotatingSlice(withClusterFallback(ownPool, limit), `city:${cityId}`, limit);
-  if (own.length >= limit) return own;
-
-  // Городских статей не хватает — дополняем страновыми, тоже через
-  // ротацию (своя скользящая выборка на оставшийся пул), не просто топ-N.
-  const countryCandidates = withClusterFallback(
-    countryPool.filter((p) => !own.some((o) => o.id === p.id)),
-    limit - own.length,
-  );
-  const country = rotatingSlice(
-    countryCandidates,
-    `city:${cityId}:country`,
-    limit - own.length,
-  );
-  return [...own, ...country];
+  // R-14: сначала берём только не-IT статьи — городские, затем страновые.
+  // Раньше withClusterFallback возвращал весь городской пул целиком, если
+  // не-IT статей в нём меньше limit, и IT-статьи занимали блок, хотя в пуле
+  // страны не-IT статьи были. IT-статьи теперь только добивают остаток.
+  const notLow = <T extends { slug: string }>(arr: T[]) =>
+    arr.filter((p) => !isLowPerformingCluster(p.slug));
+  const own = rotatingSlice(notLow(ownPool), `city:${cityId}`, limit);
+  const result: BlogPostRelated[] = [...own];
+  if (result.length < limit) {
+    const countryClean = notLow(countryPool).filter((p) => !result.some((o) => o.id === p.id));
+    result.push(...rotatingSlice(countryClean, `city:${cityId}:country`, limit - result.length));
+  }
+  if (result.length < limit) {
+    // Не-IT статей не хватило нигде: добираем из IT-кластера, чтобы блок не
+    // оставался пустым (у части городов других статей просто нет).
+    const rest = [...ownPool, ...countryPool].filter(
+      (p, i, all) => !result.some((o) => o.id === p.id) && all.findIndex((x) => x.id === p.id) === i,
+    );
+    result.push(...rotatingSlice(rest, `city:${cityId}:low`, limit - result.length));
+  }
+  return result;
 }
 
 // Статьи блога для страницы СТРАНЫ: привязанные к стране (country_slug) или к
@@ -392,7 +400,13 @@ export async function getPostsForCountry(
       .order("created_at", { ascending: false })
       .limit(COUNTRY_ARTICLE_POOL),
   );
-  return rotatingSlice(withClusterFallback(pool, limit), `country:${countrySlug}`, limit);
+  // R-14: сначала не-IT статьи, IT только добивают остаток (раньше при
+  // нехватке не-IT кандидатов возвращался весь пул, и IT занимал блок).
+  const clean = pool.filter((p) => !isLowPerformingCluster(p.slug));
+  const main = rotatingSlice(clean, `country:${countrySlug}`, limit);
+  if (main.length >= limit) return main;
+  const rest = pool.filter((p) => !main.some((m) => m.id === p.id));
+  return [...main, ...rotatingSlice(rest, `country:${countrySlug}:low`, limit - main.length)];
 }
 
 export async function getCityForPost(cityId: string | null) {

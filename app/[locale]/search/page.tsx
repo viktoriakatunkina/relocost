@@ -5,6 +5,7 @@ import { getCitiesWithBudget } from "@/lib/city-budget";
 import { Footer } from "@/components/Footer";
 import { type Locale } from "@/i18n/routing";
 import { localizedUrl, buildOpenGraphDefaults, buildOgImage } from "@/lib/i18n-seo";
+import { localizedPageMeta } from "@/lib/page-meta";
 import { getSiteStats } from "@/lib/site-stats";
 
 export const revalidate = 86400;
@@ -20,25 +21,27 @@ export async function generateMetadata(
 ) {
   const params = await props.params;
   const { cityCount, countryCount } = await getSiteStats();
+  const lm = localizedPageMeta("search", params.locale, { cityCount, countryCount });
   return {
-    title: "Поиск города для переезда — Россия и зарубежье | Relocost",
-    description: `Найдите город по бюджету, климату и визе для россиян: ${cityCount} направлений в ${countryCount} странах с реальными ценами на аренду, еду и транспорт и оценкой сложности переезда.`,
-    // Индексируем: это ценная страница-агрегатор всех направлений. Фильтры —
-    // клиентское состояние (не параметры URL), поэтому thin-content вариантов
-    // с параметрами не возникает; canonical ведёт на чистый /search.
-    robots: { index: true, follow: true },
+    title: lm?.title ?? "Поиск города для переезда — Россия и зарубежье | Relocost",
+    description: lm?.description ?? `Найдите город по бюджету, климату и визе для россиян: ${cityCount} направлений в ${countryCount} странах с реальными ценами на аренду, еду и транспорт и оценкой сложности переезда.`,
+    // R-47 (2026-12-01): /search — служебный инструмент (950 КБ HTML, 14 входов
+    // из поиска за ноябрь), не страница под запрос. Раньше индексировался как
+    // «агрегатор направлений»; теперь noindex,follow и вне sitemap, ссылки на
+    // города из него остаются доступны краулеру.
+    robots: { index: false, follow: true },
     alternates: { canonical: localizedUrl("/search", params.locale) },
     openGraph: {
       ...buildOpenGraphDefaults("/search", params.locale),
-      title: "Поиск города для переезда — Relocost",
-      description: `Найдите город по бюджету, климату и визе: ${cityCount} направлений в ${countryCount} странах.`,
+      title: lm?.ogTitle ?? "Поиск города для переезда — Relocost",
+      description: lm?.ogDescription ?? `Найдите город по бюджету, климату и визе: ${cityCount} направлений в ${countryCount} странах.`,
       type: "website",
       images: [buildOgImage("/search", params.locale, "Relocost — поиск города для переезда")],
     },
     twitter: {
       card: "summary_large_image",
-      title: "Поиск города для переезда — Relocost",
-      description: `Найдите город по бюджету, климату и визе: ${cityCount} направлений в ${countryCount} странах.`,
+      title: lm?.ogTitle ?? "Поиск города для переезда — Relocost",
+      description: lm?.ogDescription ?? `Найдите город по бюджету, климату и визе: ${cityCount} направлений в ${countryCount} странах.`,
       images: [buildOgImage("/search", params.locale, "Relocost — поиск города для переезда")],
     },
   };

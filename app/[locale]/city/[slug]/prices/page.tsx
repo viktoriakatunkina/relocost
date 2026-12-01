@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { canonicalCompareHref } from "@/lib/compare-index";
 import { setRequestLocale } from "next-intl/server";
 import { supabase, fetchWithHardTimeout, unwrapOrThrow } from "@/lib/supabase";
 import { getPricesByCity } from "@/lib/prices";
@@ -145,7 +146,7 @@ export default async function CityPricesPage(
           { href: `/city/${c.slug}/budget`, label: `Бюджет семьи ${inCity}` },
           { href: `/country/${c.country_slug}`, label: `Жизнь ${inCountry}` },
           ...(c.slug !== "moscow"
-            ? [{ href: `/compare/${c.slug}-vs-moscow`, label: `${name} или Москва` }]
+            ? [{ href: canonicalCompareHref(c.slug, "moscow"), label: `${name} или Москва` }]
             : []),
           { href: "/rating", label: "Рейтинг городов" },
         ]}

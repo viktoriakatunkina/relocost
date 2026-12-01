@@ -6,7 +6,7 @@ import { EmbedCityPicker } from "@/components/embed/EmbedCityPicker";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Footer } from "@/components/Footer";
 import { routing, type Locale } from "@/i18n/routing";
-import { buildAlternates } from "@/lib/i18n-seo";
+import { buildRuOnlyAlternates } from "@/lib/i18n-seo";
 
 export const revalidate = 86400;
 
@@ -24,7 +24,11 @@ export async function generateMetadata(
     title: "Встроить бейдж «Стоимость жизни» на сайт — бесплатно | Relocost",
     description:
       "Живой виджет с ценами города и индексом стоимости жизни (Москва = 100) для сайта или канала. Одна строка кода, обновляется автоматически, бесплатно — 174 города.",
-    alternates: buildAlternates("/embed", params.locale),
+    alternates: buildRuOnlyAlternates("/embed"),
+    // R-47 (2026-12-01): инструкция по встраиванию — служебная страница, не
+    // под поисковый запрос; noindex,follow и вне sitemap. Сам бейдж и его
+    // ссылка на сайт от этого не страдают.
+    robots: { index: false, follow: true },
     openGraph: {
       title: "Бейдж «Стоимость жизни» — встройте на свой сайт",
       description:

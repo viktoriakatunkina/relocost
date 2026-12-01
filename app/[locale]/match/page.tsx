@@ -8,6 +8,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CrossLinks } from "@/components/CrossLinks";
 import { type Locale } from "@/i18n/routing";
 import { buildAlternates, buildOpenGraphDefaults, buildOgImage } from "@/lib/i18n-seo";
+import { localizedPageMeta } from "@/lib/page-meta";
 
 export const revalidate = 86400;
 
@@ -20,22 +21,23 @@ export async function generateMetadata(props: { params: Promise<{ locale: Locale
   // Было захардкожено "100+" — число городов растёт, берём живьём из
   // getSiteStats() (кешируется на процесс, см. lib/site-stats.ts).
   const { cityCount } = await getSiteStats();
+  const lm = localizedPageMeta("match", params.locale, { cityCount });
   return {
-    title: "Подбор города для переезда по приоритетам | Relocost",
+    title: lm?.title ?? "Подбор города для переезда по приоритетам | Relocost",
     description:
-      `Укажите, что важно — бюджет, климат, безопасность, море — и получите персональный рейтинг городов. Алгоритм подберет лучшие совпадения из ${cityCount}+ направлений.`,
+      lm?.description ?? `Укажите, что важно — бюджет, климат, безопасность, море — и получите персональный рейтинг городов. Алгоритм подберет лучшие совпадения из ${cityCount}+ направлений.`,
     alternates: buildAlternates("/match", params.locale),
     openGraph: {
       ...buildOpenGraphDefaults("/match", params.locale),
-      title: "Подбор города для переезда",
-      description: "Персональный алгоритм подбора: бюджет, климат, безопасность, море и интернет.",
+      title: lm?.ogTitle ?? "Подбор города для переезда",
+      description: lm?.ogDescription ?? "Персональный алгоритм подбора: бюджет, климат, безопасность, море и интернет.",
       type: "website",
       images: [buildOgImage("/match", params.locale, "Relocost — подбор города для переезда")],
     },
     twitter: {
       card: "summary_large_image",
-      title: "Подбор города для переезда",
-      description: "Персональный алгоритм подбора: бюджет, климат, безопасность, море и интернет.",
+      title: lm?.ogTitle ?? "Подбор города для переезда",
+      description: lm?.ogDescription ?? "Персональный алгоритм подбора: бюджет, климат, безопасность, море и интернет.",
       images: [buildOgImage("/match", params.locale, "Relocost — подбор города для переезда")],
     },
   };

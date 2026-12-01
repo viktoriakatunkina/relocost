@@ -13,6 +13,7 @@ import { BackToTop } from "@/components/BackToTop";
 import { routing } from "@/i18n/routing";
 import { getSiteStats } from "@/lib/site-stats";
 import { OG_LOCALE, buildOgImage } from "@/lib/i18n-seo";
+import { localizedPageMeta } from "@/lib/page-meta";
 
 const manrope = Manrope({
   subsets: ["latin", "cyrillic"],
@@ -46,13 +47,17 @@ export async function generateMetadata(
   const byCities = `${cityCount} городам России и зарубежья`;
   const descFull = `Считаем реальный бюджет на жизнь в любом городе: аренда, еда, транспорт, виза. Цены, отзывы и гайды по ${byCities}.`;
   const descShort = `Считаем реальный бюджет на жизнь в любом городе. Цены, отзывы и гайды по ${byCities}.`;
+  // R-26: для en/uz — переведённые title/description (раньше были русскими
+  // при html lang=en/uz). Для ru lm === null, тексты не меняются.
+  const lm = localizedPageMeta("site", locale, { cityCount });
+  const siteTitle = lm?.title ?? "Relocost — калькулятор стоимости жизни для переезжающих";
   return {
     metadataBase: new URL(SITE_URL),
     title: {
-      default: "Relocost — калькулятор стоимости жизни для переезжающих",
+      default: siteTitle,
       template: "%s",
     },
-    description: descFull,
+    description: lm?.description ?? descFull,
     applicationName: "Relocost",
     authors: [{ name: "Relocost" }],
     keywords: [
@@ -68,8 +73,8 @@ export async function generateMetadata(
       locale: OG_LOCALE[locale],
       url: locale === routing.defaultLocale ? SITE_URL : `${SITE_URL}/${locale}`,
       siteName: "Relocost",
-      title: "Relocost — калькулятор стоимости жизни для переезжающих",
-      description: descShort,
+      title: siteTitle,
+      description: lm?.ogDescription ?? descShort,
       // images — явно (не через автоматическую файловую конвенцию
       // opengraph-image.tsx): см. комментарий у buildOgImage() в
       // lib/i18n-seo.ts про баг с литеральным /ru/ в сгенерированном URL.
@@ -77,13 +82,13 @@ export async function generateMetadata(
       // generateMetadata задаёт собственный openGraph (city/country/blog/
       // compare/rating и т.п.), её не используют: тот объект заменяет этот
       // целиком, включая images.
-      images: [buildOgImage("/", locale, "Relocost — калькулятор стоимости жизни для переезжающих")],
+      images: [buildOgImage("/", locale, siteTitle)],
     },
     twitter: {
       card: "summary_large_image",
-      title: "Relocost — калькулятор стоимости жизни для переезжающих",
-      description: descShort,
-      images: [buildOgImage("/", locale, "Relocost — калькулятор стоимости жизни для переезжающих")],
+      title: siteTitle,
+      description: lm?.ogDescription ?? descShort,
+      images: [buildOgImage("/", locale, siteTitle)],
     },
     // Явный icons-блок убран 2026-08-24: он дублировал и конфликтовал с
     // автоматическими App Router иконками (app/favicon.ico, app/icon.svg,

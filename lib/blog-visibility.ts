@@ -34,7 +34,7 @@ export const BLOG_TAG_FILTER = `tag=neq.${encodeURIComponent(HIDDEN_BLOG_TAG)}`;
 // ссылки) — просто не продвигаются во внутренней перелинковке (блоки
 // «Похожие материалы» / «Читайте также» / «Журнал» на главной). Решение
 // Виктории от 2026-11-11, не технический запрет.
-const LOW_PERFORMING_SLUG_PATTERNS = [
+const LOW_PERFORMING_SUBSTRINGS = [
   "nomad",
   "digital",
   "kochevnik",
@@ -43,6 +43,17 @@ const LOW_PERFORMING_SLUG_PATTERNS = [
   "freelance",
 ] as const;
 
+// R-14 (SEO-аудит 2026-11-30): подстроки выше ловили только 110 slug из 2 345;
+// мимо проходили статьи с отдельным токеном «it» (около 240 штук:
+// armeniya-erevan-it-pereezd-2026), из-за чего «Читайте также» на /city/yerevan
+// состоял из трёх IT-статей. Токены сопоставляются по границам дефиса, чтобы
+// не задеть italy/city/kit. «dn» из рекомендации аудита намеренно НЕ включён:
+// он стоит и в нормальных статьях про стоимость жизни
+// (khroatiya-zagreb-pereezd-dn-2026 — «Стоимость жизни в Загребе»), а они как
+// раз кластер, который надо продвигать.
+const LOW_PERFORMING_TOKEN_RE =
+  /(^|-)(it|ayti|nomady|frilans\w*|tsifrov\w*|cifrov\w*)(-|$)/;
+
 /**
  * true, если slug статьи относится к низкоэффективному кластеру
  * «IT/цифровой кочевник» (см. комментарий выше) — такие статьи нужно
@@ -50,5 +61,8 @@ const LOW_PERFORMING_SLUG_PATTERNS = [
  */
 export function isLowPerformingCluster(slug: string): boolean {
   const s = slug.toLowerCase();
-  return LOW_PERFORMING_SLUG_PATTERNS.some((pattern) => s.includes(pattern));
+  return (
+    LOW_PERFORMING_SUBSTRINGS.some((pattern) => s.includes(pattern)) ||
+    LOW_PERFORMING_TOKEN_RE.test(s)
+  );
 }

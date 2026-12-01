@@ -52,6 +52,19 @@ export async function generateMetadata(
   };
 }
 
+// Окно пейджера: первая, последняя и ±4 страницы вокруг текущей; null = «…».
+function pagerWindow(current: number, total: number): (number | null)[] {
+  const keep = new Set<number>([1, total]);
+  for (let n = current - 4; n <= current + 4; n++) if (n >= 1 && n <= total) keep.add(n);
+  const sorted = Array.from(keep).sort((a, b) => a - b);
+  const out: (number | null)[] = [];
+  sorted.forEach((n, i) => {
+    if (i > 0 && n - sorted[i - 1] > 1) out.push(null);
+    out.push(n);
+  });
+  return out;
+}
+
 export default async function BlogArchivePage(
   props: {
     params: Promise<{ locale: Locale; page: string }>;
@@ -105,7 +118,7 @@ export default async function BlogArchivePage(
         >
           {page > 1 && (
             <Link
-              href={`/blog/page/${page - 1}`}
+              href={page === 2 ? "/blog" : `/blog/page/${page - 1}`}
               rel="prev"
               className="px-4 h-10 inline-flex items-center rounded-xl border border-cream/10 text-brandy/80 text-sm hover:text-cream hover:border-copper/30 transition"
             >
@@ -129,43 +142,39 @@ export default async function BlogArchivePage(
           </Link>
         </nav>
 
-        {/* 2026-09-29 (UI-аудит): полный список из totalPages (188+) ссылок —
-            намеренная SEO-инфраструктура, НЕ убираем (см. комментарий у
-            <nav> выше про перелинковку ~2600 статей). Проблема была чисто
-            визуальная — стена цифр на весь экран у живого человека. <details>
-            решает оба: краулер/скринридер видит все ссылки в DOM как раньше
-            (Google explicitly индексирует контент внутри закрытого <details>),
-            человек по умолчанию видит компактный список. */}
-        <details className="mt-6 group">
-          <summary className="cursor-pointer inline-flex items-center gap-2 px-4 h-10 rounded-xl border border-cream/10 text-brandy/80 text-sm hover:text-cream hover:border-copper/30 transition list-none [&::-webkit-details-marker]:hidden">
-            Все {totalPages} страниц архива
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="transition group-open:rotate-180" aria-hidden><polyline points="6 9 12 15 18 9"/></svg>
-          </summary>
-          <nav
-            className="flex flex-wrap gap-2 mt-4"
-            aria-label="Страницы архива блога"
-          >
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) =>
-              n === page ? (
-                <span
-                  key={n}
-                  aria-current="page"
-                  className="px-3 py-1.5 rounded-pill border border-copper bg-copper text-pine-tree text-sm font-medium"
-                >
-                  {n}
-                </span>
-              ) : (
-                <Link
-                  key={n}
-                  href={`/blog/page/${n}`}
-                  className="px-3 py-1.5 rounded-pill border border-cream/10 text-brandy/70 text-sm hover:text-cream hover:border-copper/30 transition"
-                >
-                  {n}
-                </Link>
-              ),
-            )}
-          </nav>
-        </details>
+        {/* R-42 (2026-12-01): окно из ~10 страниц вокруг текущей + первая и
+            последняя вместо полного списка из 94 якорей (включая
+            /blog/page/1, который редиректит). Полный «мост» из всех страниц
+            архива остаётся на /blog (раздел «Архив статей»), поэтому все
+            страницы архива по-прежнему достижимы для краулера. */}
+        <nav
+          className="flex flex-wrap gap-2 mt-6"
+          aria-label="Страницы архива блога"
+        >
+          {pagerWindow(page, totalPages).map((n, i) =>
+            n === null ? (
+              <span key={`gap-${i}`} className="px-2 py-1.5 text-brandy/50 text-sm" aria-hidden>
+                …
+              </span>
+            ) : n === page ? (
+              <span
+                key={n}
+                aria-current="page"
+                className="px-3 py-1.5 rounded-pill border border-copper bg-copper text-pine-tree text-sm font-medium"
+              >
+                {n}
+              </span>
+            ) : (
+              <Link
+                key={n}
+                href={n === 1 ? "/blog" : `/blog/page/${n}`}
+                className="px-3 py-1.5 rounded-pill border border-cream/10 text-brandy/70 text-sm hover:text-cream hover:border-copper/30 transition"
+              >
+                {n}
+              </Link>
+            ),
+          )}
+        </nav>
       </section>
 
       <div className="pt-12 md:pt-24">

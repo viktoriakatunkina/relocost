@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { canonicalCompareHref } from "@/lib/compare-index";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { supabase, fetchWithHardTimeout, unwrapOrThrow } from "@/lib/supabase";
 import { getPricesByCity, getSimilarCities } from "@/lib/prices";
@@ -756,7 +757,7 @@ export default async function CityPage(
           ...(c.slug !== "moscow"
             ? [
                 {
-                  href: `/compare/${c.slug}-vs-moscow`,
+                  href: canonicalCompareHref(c.slug, "moscow"),
                   label: `${c.name_ru} или Москва`,
                 },
               ]

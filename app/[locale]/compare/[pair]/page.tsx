@@ -42,8 +42,9 @@ import { SecondPersonSummary } from "@/components/city/SecondPersonSummary";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Footer } from "@/components/Footer";
 import { type Locale } from "@/i18n/routing";
-import { buildAlternates, buildOpenGraphDefaults, buildOgImage } from "@/lib/i18n-seo";
+import { buildRuOnlyAlternates, buildOpenGraphDefaults, buildOgImage } from "@/lib/i18n-seo";
 import { cityName } from "@/lib/i18n-content";
+import { isIndexableComparePair } from "@/lib/compare-index";
 
 export const revalidate = 86400;
 // Все пары сравнения генерируются ISR при первом запросе (dynamicParams=true).
@@ -110,8 +111,10 @@ export async function generateMetadata(
     const countryOgDescription = `Где дешевле жить — ${aName} или ${bName}? Цены, виза, сложность переезда.`;
     return {
       title,
+      // R-10: пары вне белого списка открываются людям, но не индексируются.
+      ...(isIndexableComparePair(`${first}-vs-${second}`) ? {} : { robots: { index: false, follow: true } }),
       description: `Сравнение стоимости жизни ${countryIn(countries.a.slug, aName)} и ${countryIn(countries.b.slug, bName)} в 2026 году: аренда, продукты, транспорт, ЖКХ, виза и сложность переезда. Реальные цены по городам.`,
-      alternates: buildAlternates(countryPairPath, params.locale),
+      alternates: buildRuOnlyAlternates(countryPairPath),
       openGraph: {
         ...buildOpenGraphDefaults(countryPairPath, params.locale),
         title,
@@ -150,8 +153,10 @@ export async function generateMetadata(
   const cityOgDescription = t("ogDescription", { a: aName, b: bName });
   return {
     title: hookTitle,
+    // R-10: пары вне белого списка открываются людям, но не индексируются.
+    ...(isIndexableComparePair(canonicalPair) ? {} : { robots: { index: false, follow: true } }),
     description: t("description", { a: aName, b: bName }),
-    alternates: buildAlternates(cityPairPath, params.locale),
+    alternates: buildRuOnlyAlternates(cityPairPath),
     openGraph: {
       ...buildOpenGraphDefaults(cityPairPath, params.locale),
       title: cityOgTitle,

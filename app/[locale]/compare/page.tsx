@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { parsePair, topComparePairs } from "@/lib/compare";
-import { countryComparePairSlugs } from "@/lib/compare-countries";
+import { parsePair } from "@/lib/compare";
+import { indexableComparePairs } from "@/lib/compare-index";
 import { getAllCitiesForSearch } from "@/lib/cities";
 import { getAllCountriesForSearch } from "@/lib/countries";
 import { ComparePicker } from "@/components/compare/ComparePicker";
@@ -8,7 +8,7 @@ import { CrossLinks } from "@/components/CrossLinks";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Footer } from "@/components/Footer";
 import { routing, type Locale } from "@/i18n/routing";
-import { buildAlternates } from "@/lib/i18n-seo";
+import { buildRuOnlyAlternates } from "@/lib/i18n-seo";
 
 export const revalidate = 86400;
 
@@ -30,7 +30,7 @@ export async function generateMetadata(
     title: "Сравнение городов и стран для переезда 2026 | Relocost",
     description:
       "Готовые сравнения городов и стран по стоимости жизни, аренде, продуктам и сложности переезда — или выберите два города сами и сравните бюджет на 2026 год.",
-    alternates: buildAlternates("/compare", params.locale),
+    alternates: buildRuOnlyAlternates("/compare"),
     openGraph: {
       title: "Сравнение городов и стран для переезда",
       description:
@@ -49,22 +49,19 @@ export default async function CompareHubPage(
   setRequestLocale(params.locale);
   const tc = await getTranslations("common");
 
-  // Тот же источник пар, что у sitemap.ts (app/sitemap.ts): topComparePairs()
-  // для городов (66 канонических пар среди TOP_COMPARE_SLUGS, lib/compare.ts)
-  // + countryComparePairSlugs() для стран (23 пары, lib/compare-countries.ts).
-  // В сумме 89 — ровно то же число, на которое независимо вышли все четыре
-  // специалиста в аудите.
-  const [cityPairSlugs, allCities, allCountries] = await Promise.all([
-    topComparePairs(),
+  // R-10: тот же белый список пар, что у sitemap.ts (lib/compare-index.ts):
+  // топ-города, страновые пары, пары блог-статей и пары с трафиком. Пара
+  // попадает в «города» или «страны» в зависимости от того, что нашлось в БД.
+  const [allCities, allCountries] = await Promise.all([
     getAllCitiesForSearch(),
     getAllCountriesForSearch(),
   ]);
-  const countryPairSlugs = countryComparePairSlugs();
+  const whitelistPairs = indexableComparePairs();
 
   const cityMap = new Map(allCities.map((c) => [c.slug, c]));
   const countryMap = new Map(allCountries.map((c) => [c.slug, c]));
 
-  const cityPairs = cityPairSlugs
+  const cityPairs = whitelistPairs
     .map((pair) => {
       const parsed = parsePair(pair);
       if (!parsed) return null;
@@ -79,7 +76,9 @@ export default async function CompareHubPage(
     .filter((x): x is { pair: string; label: string } => Boolean(x))
     .sort((x, y) => x.label.localeCompare(y.label, "ru"));
 
-  const countryPairs = countryPairSlugs
+  const cityPairSet = new Set(cityPairs.map((x) => x.pair));
+  const countryPairs = whitelistPairs
+    .filter((pair) => !cityPairSet.has(pair))
     .map((pair) => {
       const parsed = parsePair(pair);
       if (!parsed) return null;

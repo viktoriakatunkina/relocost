@@ -1,13 +1,13 @@
 import type { MetadataRoute } from "next";
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import path from "path";
-import { topComparePairs } from "@/lib/compare";
+import { indexableComparePairs } from "@/lib/compare-index";
+import { BLOG_CANONICAL_TO_COMPARE } from "@/lib/blog-compare-canonical";
 import { countryComparePairSlugs } from "@/lib/compare-countries";
 import { getAllListSlugs } from "@/lib/lists";
 import { CITY_ROUTES } from "@/lib/city-routes";
 import { routing, type Locale } from "@/i18n/routing";
 import { BLOG_TAG_FILTER } from "@/lib/blog-visibility";
-import { archivePageCount } from "@/lib/blog-archive";
 import { translatedLocalesFor } from "@/lib/content-i18n";
 import { fetchWithHardTimeout } from "@/lib/supabase";
 
@@ -256,6 +256,12 @@ async function fetchCities(): Promise<CityRow[]> {
   return retryWithFallback("cities", "fetchCities", () => fetchCitiesOnce(url, key));
 }
 
+// Статьи-дубли с canonical на другую статью (BLOG_CANONICAL в
+// app/[locale]/blog/[slug]/page.tsx) — в sitemap не нужны.
+const BLOG_SELF_NONCANONICAL: Record<string, true> = {
+  "perevod-deneg-za-granitsu-2026": true,
+};
+
 const BASE = (
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://relocost.ru"
 ).replace(/\/$/, "");
@@ -346,10 +352,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const cityRows = await fetchCities();
   const posts = await fetchBlogPosts();
   const newsItems = await fetchNewsItems();
-  const comparePairs = await Promise.race([
-    topComparePairs(),
-    new Promise<string[]>((resolve) => setTimeout(() => resolve([]), FETCH_TIMEOUT_MS)),
-  ]);
 
   const now = new Date();
   // Находка форензик-аудита #3 (2026-11): раньше `now` (момент генерации
@@ -401,6 +403,50 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // comparePairs уже посчитан выше (последовательно, после городов/блога/
   // новостей — см. комментарий в начале функции).
 
+  // R-10: в sitemap идут только пары из белого списка (lib/compare-index.ts:
+  // топ-города, страновые пары, пары, на которые канонизированы блог-статьи, и
+  // пары с трафиком из Метрики), и только по-русски — /en|uz/compare/* прокси
+  // отдаёт русской версией с canonical на ru, раньше они дублировали 180 URL.
+  // Пара должна реально существовать (оба города или обе страны есть в БД),
+  // чтобы в sitemap не попали 404.
+  const citySlugSet = new Set(cityRows.map((c) => c.slug));
+  const countrySlugSet = new Set(countries);
+  const staticCountryPairs = new Set(countryComparePairSlugs());
+  const comparePairs = indexableComparePairs().filter((pair) => {
+    if (staticCountryPairs.has(pair)) return true;
+    const m = pair.match(/^(.+)-vs-(.+)$/);
+    if (!m) return false;
+    return (
+      (citySlugSet.has(m[1]) && citySlugSet.has(m[2])) ||
+      (countrySlugSet.has(m[1]) && countrySlugSet.has(m[2]))
+    );
+  });
+  const compareSitemap: MetadataRoute.Sitemap = comparePairs.map((pair) => ({
+    url: urlFor(`/compare/${pair}`, routing.defaultLocale),
+    changeFrequency: "monthly" as const,
+    priority: staticCountryPairs.has(pair) ? 0.7 : 0.6,
+  }));
+
+  // /list и /list/* — тексты захардкожены по-русски (R-26): только ru, без
+  // en/uz-копий (26 русских URL /en|uz/list/* были самоканоничными дублями).
+  // Хаб /list раньше в sitemap отсутствовал, хотя на него ведут ссылки с 151
+  // из 172 страниц (R-08).
+  const listSitemap: MetadataRoute.Sitemap = [
+    {
+      url: urlFor("/list", routing.defaultLocale),
+      lastModified: STATIC_CONTENT_LAST_MODIFIED,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    },
+    ...getAllListSlugs().map((slug) => ({
+      url: urlFor(`/list/${slug}`, routing.defaultLocale),
+      // Нет собственной даты у списка (LISTS — статический справочник без
+      // updated_at) — lastModified не указываем (находка #3).
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    })),
+  ];
+
   const entries: Entry[] = [
     // "/" и "/countries" честно оставлены на `now`: обе страницы правда
     // регенерируются по расписанию (revalidate) с живыми данными (счётчики
@@ -412,15 +458,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // статичные редакторские страницы без собственной даты правки в коде.
     // Фиксированная константа вместо `now` (находка #3) — обновлять её
     // руками при следующей content-правке одной из этих страниц.
-    { path: "/about", lastModified: STATIC_CONTENT_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.5 },
-    { path: "/search", lastModified: STATIC_CONTENT_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.6 },
+    // R-47: /search (внутренний поиск, агрегатор с 950 КБ HTML) и /embed — вне sitemap, у обеих noindex.
     { path: "/quiz", lastModified: STATIC_CONTENT_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.8 },
     { path: "/rating", lastModified: STATIC_CONTENT_LAST_MODIFIED, changeFrequency: "weekly", priority: 0.7 },
-    // Хаб /compare (2026-10-29): раньше точки входа в 89 готовых сравнений
-    // не было вообще (curl /compare → 404) — ни в sitemap, ни в навигации.
-    { path: "/compare", lastModified: STATIC_CONTENT_LAST_MODIFIED, changeFrequency: "weekly", priority: 0.7 },
     { path: "/checklist", lastModified: STATIC_CONTENT_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.6 },
-    { path: "/embed", lastModified: STATIC_CONTENT_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.5 },
     // 6 страниц из находки #2 — отдавали 200/index,follow, но не попадали в
     // sitemap.xml ни одной записью.
     // /contacts генерируется на все 3 локали (generateStaticParams), как
@@ -428,15 +469,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // /about), hreflang для неё уже заявлен в её собственной generateMetadata
     // (buildAlternates без translatedLocales = все локали) — здесь просто
     // следуем тому же контракту, через общий expand().
-    { path: "/contacts", lastModified: STATIC_CONTENT_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.5 },
-    ...getAllListSlugs().map((slug) => ({
-      path: `/list/${slug}`,
-      // Нет собственной даты у списка (LISTS — статический справочник без
-      // updated_at) — убираем lastModified вовсе вместо лжи текущим моментом
-      // (находка #3: 65 списков × 3 локали = 195 URL делили один `now`).
-      changeFrequency: "weekly" as const,
-      priority: 0.7,
-    })),
     ...cityRows.map((c) => ({
       path: `/city/${c.slug}`,
       lastModified: c.updated_at ? new Date(c.updated_at) : now,
@@ -444,23 +476,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
       translatedLocales: cityL(c.slug),
     })),
-    // Подстраницы городов — самостоятельные SEO-URL с уникальными title/description.
-    // Индексируются отдельно: «бюджет семьи в X» и «цены в X» — высокочастотные
-    // информационные запросы, которые ведут на калькулятор и таблицу цен.
-    ...cityRows.map((c) => ({
-      path: `/city/${c.slug}/budget`,
-      lastModified: c.updated_at ? new Date(c.updated_at) : now,
-      changeFrequency: "monthly" as const,
-      priority: 0.75,
-      translatedLocales: cityL(c.slug),
-    })),
-    ...cityRows.map((c) => ({
-      path: `/city/${c.slug}/prices`,
-      lastModified: c.updated_at ? new Date(c.updated_at) : now,
-      changeFrequency: "monthly" as const,
-      priority: 0.75,
-      translatedLocales: cityL(c.slug),
-    })),
+    // R-08 (2026-12-01): /city/*/budget и /city/*/prices в sitemap НЕ кладём:
+    // у обеих canonical ведёт на страницу города (с 28.10 по замечанию
+    // thin-doorway), то есть sitemap заявлял URL, который сам отказывается от
+    // самостоятельной индексации (776 URL, 18 % sitemap). Страницы живые и
+    // доступны людям. Вернуть можно только вместе с self-canonical и уникальным
+    // текстом (вариант B аудита, решение Виктории).
     // /match — подбор города по приоритетам, тоже генерируется на все 3
     // локали (generateStaticParams), как /contacts выше. Находка #2.
     { path: "/match", lastModified: STATIC_CONTENT_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.6 },
@@ -474,25 +495,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
       translatedLocales: countryL(slug),
     })),
-    // Пары сравнения (города и страны) — находка #3: нет никакой логики
-    // «дата последнего пересчёта» ни для одной из них, раньше тут тоже был
-    // `now`. Убираем lastModified вовсе — честнее, чем врать актуальностью
-    // (66 городских × 3 локали + 23 страновые делили один и тот же `now`).
-    ...comparePairs.map((pair) => ({
-      path: `/compare/${pair}`,
-      changeFrequency: "monthly" as const,
-      priority: 0.6,
-    })),
-    // Сравнения СТРАН (/compare/georgia-vs-armenia). Список статический —
-    // пары отобраны по Яндекс.Suggest, запроса в Supabase не требуют, поэтому
-    // попадают в sitemap даже если блок с городами отвалился по таймауту.
-    // Приоритет выше городских пар: страновых сравнений на сайте не было, а
-    // спрос на «X или Y» на уровне стран подтверждён подсказками.
-    ...countryComparePairSlugs().map((pair) => ({
-      path: `/compare/${pair}`,
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    })),
   ];
 
   // ── Блог: только ru, без en/uz и без hreflang ────────────────────────────
@@ -504,23 +506,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // бесперфиксный /blog/... — в сайтмапе им делать нечего.
   const blogEntries: Entry[] = [
     { path: "/blog", lastModified: STATIC_CONTENT_LAST_MODIFIED, changeFrequency: "weekly", priority: 0.7 },
-    // Страницы архива блога — транзитные списки, через них краулер доходит
-    // до статей, на которые с /blog нет серверных ссылок (список листается
-    // на клиенте). Приоритет низкий: ценность в ссылках, не в самих списках.
-    // Нет собственной даты у страницы листинга (находка #3: раньше `now` —
-    // десятки страниц архива делили один и тот же момент генерации) —
-    // lastModified не указываем вовсе.
-    ...Array.from({ length: archivePageCount(posts.length) }, (_, i) => i + 1).map((n) => ({
-      path: `/blog/page/${n}`,
-      changeFrequency: "weekly" as const,
-      priority: 0.4,
-    })),
-    ...posts.map((p) => ({
+    // R-08: /blog/page/N в sitemap НЕ кладём (noindex,follow, а /blog/page/1
+    // редиректит): страницы архива остаются ссылочным мостом (раздел «Архив»
+    // на /blog), а все статьи и так перечислены ниже.
+    // R-08: статьи, у которых canonical ведёт на /compare/<пара> или на другую
+    // статью, в sitemap не нужны (около 99 URL): sitemap должен содержать
+    // только канонические адреса.
+    ...posts
+      .filter((p) => !(p.slug in BLOG_CANONICAL_TO_COMPARE) && !(p.slug in BLOG_SELF_NONCANONICAL))
+      .map((p) => ({
       path: `/blog/${p.slug}`,
       lastModified: p.created_at ? new Date(p.created_at) : undefined,
       changeFrequency: "monthly" as const,
       priority: 0.7,
-    })),
+      })),
   ];
   const blogSitemap: MetadataRoute.Sitemap = blogEntries.map((e) => ({
     url: urlFor(e.path, routing.defaultLocale),
@@ -566,6 +565,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/tariffs", changeFrequency: "monthly" as const, priority: 0.6 },
     { path: "/offer", changeFrequency: "yearly" as const, priority: 0.4 },
     { path: "/project", changeFrequency: "monthly" as const, priority: 0.5 },
+    // R-26: текст захардкожен по-русски, en/uz-адреса отдают русскую версию.
+    { path: "/contacts", changeFrequency: "monthly" as const, priority: 0.5 },
+    // /about и хаб /compare тоже в UNTRANSLATED_SECTION (proxy.ts): en/uz
+    // отдают русскую версию, значит отдельных адресов в sitemap им не нужно.
+    { path: "/about", changeFrequency: "monthly" as const, priority: 0.5 },
+    { path: "/compare", changeFrequency: "weekly" as const, priority: 0.7 },
   ].map((e) => ({
     url: urlFor(e.path, routing.defaultLocale),
     lastModified: STATIC_CONTENT_LAST_MODIFIED,
@@ -576,6 +581,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // /favorites в sitemap не включаем (noindex). /search индексируется — он выше.
   return [
     ...expand(entries),
+    ...compareSitemap,
+    ...listSitemap,
     ...blogSitemap,
     ...newsSitemap,
     ...tripEntries,

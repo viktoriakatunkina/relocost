@@ -6,6 +6,7 @@ import { Footer } from "@/components/Footer";
 import { Reveal } from "@/components/Reveal";
 import { type Locale } from "@/i18n/routing";
 import { buildAlternates } from "@/lib/i18n-seo";
+import { localizedPageMeta } from "@/lib/page-meta";
 import { getSiteStats } from "@/lib/site-stats";
 import { Link } from "@/i18n/navigation";
 import { COUNTRY_COMPARE_PAIRS } from "@/lib/compare-countries";
@@ -24,13 +25,14 @@ export async function generateMetadata(
 ) {
   const params = await props.params;
   const { countryCount } = await getSiteStats();
+  const lm = localizedPageMeta("countries", params.locale, { countryCount });
   return {
-    title: "Страны для переезда в 2026 году — гайды и цены | Relocost",
-    description: `${countryCount} стран для релокации из России: Грузия, Армения, Турция, Кипр, Сербия, Таиланд и другие. Цены жизни, визы, города и реальные отзывы переехавших.`,
+    title: lm?.title ?? "Страны для переезда в 2026 году — гайды и цены | Relocost",
+    description: lm?.description ?? `${countryCount} стран для релокации из России: Грузия, Армения, Турция, Кипр, Сербия, Таиланд и другие. Цены жизни, визы, города и реальные отзывы переехавших.`,
     alternates: buildAlternates("/countries", params.locale),
     openGraph: {
-      title: "Страны для переезда в 2026 году — гайды и цены",
-      description: `${countryCount} стран для релокации из России: цены, визы, города и отзывы переехавших.`,
+      title: lm?.ogTitle ?? "Страны для переезда в 2026 году — гайды и цены",
+      description: lm?.ogDescription ?? `${countryCount} стран для релокации из России: цены, визы, города и отзывы переехавших.`,
       type: "website" as const,
     },
   };

@@ -9,7 +9,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Footer } from "@/components/Footer";
 import { type Locale } from "@/i18n/routing";
 import {
-  buildAlternates,
+  buildRuOnlyAlternates,
   localizedUrl,
   buildOpenGraphDefaults,
   buildOgImage,
@@ -33,7 +33,7 @@ export async function generateMetadata(
   return {
     title: def.seoTitle,
     description: def.seoDescription,
-    alternates: buildAlternates(`/list/${params.slug}`, params.locale),
+    alternates: buildRuOnlyAlternates(`/list/${params.slug}`),
     openGraph: {
       ...buildOpenGraphDefaults(`/list/${params.slug}`, params.locale),
       title: def.title,

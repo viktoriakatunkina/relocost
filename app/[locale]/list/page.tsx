@@ -6,7 +6,7 @@ import { Footer } from "@/components/Footer";
 import { Reveal } from "@/components/Reveal";
 import { getAllListsPreview } from "@/lib/lists";
 import { isR2Src, isUnsplashSrc } from "@/lib/photo";
-import { buildAlternates, buildOpenGraphDefaults, buildOgImage } from "@/lib/i18n-seo";
+import { buildRuOnlyAlternates, buildOpenGraphDefaults, buildOgImage } from "@/lib/i18n-seo";
 import { type Locale } from "@/i18n/routing";
 
 export const revalidate = 86400;
@@ -25,7 +25,7 @@ export async function generateMetadata(
     title: "Все подборки городов для переезда 2026 — Relocost",
     description:
       "13 готовых подборок городов для переезда: по бюджету, климату, визам, работе и семье. Выберите свою и переходите к реальным ценам.",
-    alternates: buildAlternates("/list", params.locale),
+    alternates: buildRuOnlyAlternates("/list"),
     openGraph: {
       ...buildOpenGraphDefaults("/list", params.locale),
       title: "Все подборки городов для переезда 2026 — Relocost",

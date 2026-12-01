@@ -17,6 +17,7 @@ import {
   buildOpenGraphDefaults,
   buildOgImage,
 } from "@/lib/i18n-seo";
+import { localizedPageMeta } from "@/lib/page-meta";
 import { getSiteStats } from "@/lib/site-stats";
 
 export const revalidate = 86400;
@@ -36,17 +37,18 @@ export async function generateMetadata(
   // несостыковка title/H1 прямо в выдаче и на странице. getSiteStats() —
   // тот же живой источник счётчика городов, что уже использует /match.
   const { cityCount } = await getSiteStats();
-  const ogTitle = `Куда лучше переехать: рейтинг ${cityCount}+ городов`;
-  const ogDescription = "Честный рейтинг без выдуманных баллов — только доступность, климат, виза и инфраструктура.";
+  const lm = localizedPageMeta("rating", params.locale, { cityCount });
+  const ogTitle = lm?.ogTitle ?? `Куда лучше переехать: рейтинг ${cityCount}+ городов`;
+  const ogDescription = lm?.ogDescription ?? "Честный рейтинг без выдуманных баллов — только доступность, климат, виза и инфраструктура.";
   // "рейтинг для переезда" — абстрактная фраза, мало похожая на реальный
   // запрос. "Куда лучше переехать" ближе к тому, как формулируют вопрос
   // (см. успешный паттерн топ-статей блога вида "куда переехать..."), плюс
   // конкретная цифра и честная методология как УТП против Numbeo (которую
   // реально гуглят по бренду).
   return {
-    title: `Куда лучше переехать: рейтинг ${cityCount}+ городов по цене и климату 2026 | Relocost`,
+    title: lm?.title ?? `Куда лучше переехать: рейтинг ${cityCount}+ городов по цене и климату 2026 | Relocost`,
     description:
-      `Честный рейтинг городов для переезда без выдуманных баллов безопасности и медицины — только то, что реально измерено: цена, климат, виза, инфраструктура. Сортируйте и сравнивайте ${cityCount}+ направлений.`,
+      lm?.description ?? `Честный рейтинг городов для переезда без выдуманных баллов безопасности и медицины — только то, что реально измерено: цена, климат, виза, инфраструктура. Сортируйте и сравнивайте ${cityCount}+ направлений.`,
     alternates: buildAlternates("/rating", params.locale),
     openGraph: {
       ...buildOpenGraphDefaults("/rating", params.locale),

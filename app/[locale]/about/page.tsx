@@ -5,7 +5,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Footer } from "@/components/Footer";
 import { Reveal } from "@/components/Reveal";
 import { routing, type Locale } from "@/i18n/routing";
-import { buildAlternates } from "@/lib/i18n-seo";
+import { buildRuOnlyAlternates } from "@/lib/i18n-seo";
 import { getSiteStats } from "@/lib/site-stats";
 import { BLOG_AUTHORS, EDITORIAL_NAME } from "@/lib/blog-authors";
 import { VISA_SOURCES } from "@/lib/visa";
@@ -24,7 +24,7 @@ export async function generateMetadata(
     title: "О проекте Relocost — как мы считаем стоимость жизни",
     description:
       "О проекте Relocost: калькулятор стоимости жизни для планирующих переезд. Откуда берем цены, как часто обновляем данные и почему цифрам можно доверять.",
-    alternates: buildAlternates("/about", params.locale),
+    alternates: buildRuOnlyAlternates("/about"),
   };
 }
 

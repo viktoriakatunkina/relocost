@@ -7,6 +7,11 @@ import { defaultLocale, type Locale } from "@/i18n/routing";
 import { buildRuOnlyAlternates } from "@/lib/i18n-seo";
 import { ARCHIVE_PAGE_SIZE } from "@/lib/blog-archive";
 import { CITY_PACKAGES } from "@/lib/packages";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://relocost.ru"
+).replace(/\/$/, "");
 
 export const revalidate = 3600;
 
@@ -18,7 +23,8 @@ export function generateStaticParams() {
 
 export async function generateMetadata() {
   return {
-    title: "Блог Relocost — гайды по переезду, цены, визы и сравнения городов",
+    // R-42: было 65 символов, обрезалось в выдаче; теперь до 60.
+    title: "Блог Relocost: гайды по переезду, цены, визы, сравнения",
     description:
       "Пошаговые гайды релокации, сравнения городов и подборки направлений. Только проверенные цифры и опыт переехавших.",
     alternates: buildRuOnlyAlternates("/blog"),
@@ -46,8 +52,37 @@ export default async function BlogPage(
   // content_md — на этом /blog весила 8 МБ (аудит 2026-09-07).
   const posts = await getPublishedPostCardsOrThrow();
   const totalPages = Math.ceil(posts.length / ARCHIVE_PAGE_SIZE);
+  // R-42: в клиентский компонент уходит только первая страница, счётчики тегов
+  // считаются здесь; полный список BlogFilters подгружает из /api/blog-cards.
+  const tagMap = new Map<string, number>();
+  for (const p of posts) if (p.tag) tagMap.set(p.tag, (tagMap.get(p.tag) ?? 0) + 1);
+  const tagCounts = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
+  const collectionSchema = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "Блог Relocost",
+    url: `${SITE_URL}/blog`,
+    description:
+      "Гайды по релокации, сравнения городов, цены и визы для россиян.",
+    isPartOf: { "@type": "WebSite", name: "Relocost", url: SITE_URL },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: posts.length,
+      itemListElement: posts.slice(0, 12).map((p, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        url: `${SITE_URL}/blog/${p.slug}`,
+        name: p.title,
+      })),
+    },
+  };
   return (
     <main id="main-content" tabIndex={-1} className="pb-12 md:pb-24">
+      <Breadcrumbs items={[{ name: "Главная", href: "/" }, { name: "Блог" }]} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
+      />
       <section className="max-w-6xl mx-auto px-6 pt-12 pb-12">
         <p className="text-copper uppercase text-sm tracking-wider mb-4">
           Блог
@@ -101,7 +136,12 @@ export default async function BlogPage(
       </section>
 
       <section className="max-w-6xl mx-auto px-6">
-        <BlogFilters posts={posts} />
+        <h2 className="font-serif text-3xl text-cream mb-6">Все статьи блога</h2>
+        <BlogFilters
+          initialPosts={posts.slice(0, 12)}
+          tagCounts={tagCounts}
+          totalCount={posts.length}
+        />
       </section>
 
       {/* Архив: серверные ссылки на страницы блога. BlogFilters листает
@@ -116,11 +156,11 @@ export default async function BlogPage(
         <section className="max-w-6xl mx-auto px-6 mt-16">
           <details className="group">
             <summary className="cursor-pointer inline-flex items-center gap-2 font-serif text-2xl text-cream mb-4 list-none [&::-webkit-details-marker]:hidden">
-              Архив статей — {totalPages} страниц
+              <h2 className="inline font-serif text-2xl text-cream">Архив статей — {totalPages} страниц</h2>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="transition group-open:rotate-180" aria-hidden><polyline points="6 9 12 15 18 9"/></svg>
             </summary>
             <nav className="flex flex-wrap gap-2 mt-2" aria-label="Архив блога по страницам">
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+              {Array.from({ length: totalPages - 1 }, (_, i) => i + 2).map((n) => (
                 <Link
                   key={n}
                   href={`/blog/page/${n}`}

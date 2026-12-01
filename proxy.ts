@@ -46,7 +46,13 @@ const intlMiddleware = createMiddleware(routing);
 // отдавал русский рероутом. Теперь /city и /country проверяются per-slug
 // ниже (CITY_COUNTRY_PATH + translatedSlugs) — рероут на ru остаётся только
 // для городов/стран, у которых перевода правда нет.
-const UNTRANSLATED_SECTION = /^\/(?:en|uz)(\/(?:blog|news|compare|about)(?:\/.*)?)$/;
+//
+// 2026-12-01 (R-26): добавлены list, tariffs, contacts, embed — тексты этих
+// страниц захардкожены по-русски (26 /en|uz/list/* были самоканоничными
+// русскими дублями в sitemap, на /en/tariffs стоял lang=en при русском тексте).
+// Теперь en/uz-адреса отдают русскую версию с canonical на ru, как блог.
+const UNTRANSLATED_SECTION =
+  /^\/(?:en|uz)(\/(?:blog|news|compare|about|list|tariffs|contacts|embed)(?:\/.*)?)$/;
 
 // Манифест переведённых слагов (config/translated-content-manifest.json,
 // генерируется scripts/gen-translated-content-manifest.mjs) — статический

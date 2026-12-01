@@ -8,6 +8,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Footer } from "@/components/Footer";
 import { type Locale } from "@/i18n/routing";
 import { buildAlternates, buildOpenGraphDefaults, buildOgImage } from "@/lib/i18n-seo";
+import { localizedPageMeta } from "@/lib/page-meta";
 
 export const revalidate = 86400;
 
@@ -21,24 +22,25 @@ export async function generateMetadata(
   }
 ) {
   const params = await props.params;
+  const lm = localizedPageMeta("quiz", params.locale);
   return {
-    title: "Куда переехать — пройдите тест за минуту | Relocost",
+    title: lm?.title ?? "Куда переехать — пройдите тест за минуту | Relocost",
     description:
-      "Не знаете, куда переехать? Ответьте на 6 вопросов о бюджете, климате и приоритетах — и получите персональную подборку городов для жизни за границей или в России.",
+      lm?.description ?? "Не знаете, куда переехать? Ответьте на 6 вопросов о бюджете, климате и приоритетах — и получите персональную подборку городов для жизни за границей или в России.",
     alternates: buildAlternates("/quiz", params.locale),
     openGraph: {
       ...buildOpenGraphDefaults("/quiz", params.locale),
-      title: "Тест: куда Вам переехать?",
+      title: lm?.ogTitle ?? "Тест: куда Вам переехать?",
       description:
-        "6 вопросов о бюджете, климате и приоритетах — и персональная подборка городов.",
+        lm?.ogDescription ?? "6 вопросов о бюджете, климате и приоритетах — и персональная подборка городов.",
       type: "website",
       images: [buildOgImage("/quiz", params.locale, "Relocost — тест: куда переехать")],
     },
     twitter: {
       card: "summary_large_image",
-      title: "Тест: куда Вам переехать?",
+      title: lm?.ogTitle ?? "Тест: куда Вам переехать?",
       description:
-        "6 вопросов о бюджете, климате и приоритетах — и персональная подборка городов.",
+        lm?.ogDescription ?? "6 вопросов о бюджете, климате и приоритетах — и персональная подборка городов.",
       images: [buildOgImage("/quiz", params.locale, "Relocost — тест: куда переехать")],
     },
   };

@@ -6,7 +6,7 @@ import { Footer } from "@/components/Footer";
 import { TariffsCityTable } from "@/components/freemium/TariffsCityTable";
 import { typo } from "@/lib/typography";
 import { type Locale } from "@/i18n/routing";
-import { buildAlternates, buildOpenGraphDefaults, buildOgImage } from "@/lib/i18n-seo";
+import { buildRuOnlyAlternates, buildOpenGraphDefaults, buildOgImage } from "@/lib/i18n-seo";
 import { COUNTRY_PACKAGES, COUNTRY_PACKAGE_DESCRIPTIONS } from "@/lib/packages";
 import { PackageIcon } from "@/components/icons/PackageIcons";
 
@@ -29,7 +29,7 @@ export async function generateMetadata(
     title: "Тарифы и пакеты — Relocost",
     description:
       "Чем отличаются пакеты «Лучшие места», «Расходы» и «Все включено» на Relocost — сравнение по пунктам, а не только по цене.",
-    alternates: buildAlternates("/tariffs", params.locale),
+    alternates: buildRuOnlyAlternates("/tariffs"),
     openGraph: {
       ...buildOpenGraphDefaults("/tariffs", params.locale),
       title: "Тарифы и пакеты — Relocost",

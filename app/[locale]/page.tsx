@@ -26,6 +26,7 @@ import { SiteSchemas } from "@/components/SiteSchemas";
 import { Footer } from "@/components/Footer";
 import { HeroMist, WarmOrbs } from "@/components/decor/Atmosphere";
 import { buildAlternates, buildOpenGraphDefaults, buildOgImage } from "@/lib/i18n-seo";
+import { localizedPageMeta } from "@/lib/page-meta";
 import { type Locale } from "@/i18n/routing";
 
 // Подписи карточек блока «Подборки» на главной берём из уже переведённых
@@ -77,8 +78,9 @@ export async function generateMetadata(
   // (city/country/compare/blog/rating) такой папки с layout.tsx+page.tsx
   // вместе нет — там одного явного openGraph в generateMetadata достаточно.
   const { cityCount } = await getSiteStats();
-  const ogTitle = "Relocost — калькулятор стоимости жизни для переезжающих";
-  const ogDescription = `Считаем реальный бюджет на жизнь в любом городе. Цены, отзывы и гайды по ${cityCount} городам России и зарубежья.`;
+  const lm = localizedPageMeta("site", params.locale, { cityCount });
+  const ogTitle = lm?.ogTitle ?? "Relocost — калькулятор стоимости жизни для переезжающих";
+  const ogDescription = lm?.ogDescription ?? `Считаем реальный бюджет на жизнь в любом городе. Цены, отзывы и гайды по ${cityCount} городам России и зарубежья.`;
   return {
     alternates: buildAlternates("/", params.locale),
     openGraph: {

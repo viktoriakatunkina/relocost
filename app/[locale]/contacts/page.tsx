@@ -5,7 +5,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Footer } from "@/components/Footer";
 import { typo } from "@/lib/typography";
 import { routing, type Locale } from "@/i18n/routing";
-import { buildAlternates } from "@/lib/i18n-seo";
+import { buildRuOnlyAlternates } from "@/lib/i18n-seo";
 import { CITY_PACKAGES, COUNTRY_PACKAGES } from "@/lib/packages";
 
 export function generateStaticParams() {
@@ -22,7 +22,7 @@ export async function generateMetadata(
     title: "Контакты и реквизиты — Relocost",
     description:
       "Реквизиты исполнителя и контакты Relocost: самозанятый Катункина Виктория Витальевна, ИНН 260503461107. По вопросам оплаты, доступа и возвратов — email.",
-    alternates: buildAlternates("/contacts", params.locale),
+    alternates: buildRuOnlyAlternates("/contacts"),
     openGraph: {
       title: "Контакты и реквизиты — Relocost",
       description:
