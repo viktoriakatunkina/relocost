@@ -107,8 +107,8 @@ export async function generateMetadata(
     },
     twitter: {
       card: "summary_large_image",
-      title: `Бюджет в ${city.name_ru} 2026`,
-      description: `Сколько нужно денег на жизнь в ${city.name_ru}: еда, аренда, транспорт, ЖКХ — для одного, пары и семьи.`,
+      title: `Бюджет ${inCity} 2026`,
+      description: `Сколько нужно денег на жизнь ${inCity}: еда, аренда, транспорт, ЖКХ — для одного, пары и семьи.`,
       images: [buildOgImage(`/city/${params.slug}`, params.locale, `${city.name_ru} — бюджет | Relocost`)],
     },
   };

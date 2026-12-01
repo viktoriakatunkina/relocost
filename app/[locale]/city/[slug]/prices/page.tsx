@@ -75,8 +75,8 @@ export async function generateMetadata(
     },
     twitter: {
       card: "summary_large_image",
-      title: `Цены в ${city.name_ru} 2026`,
-      description: `Продукты, аренда, транспорт и услуги в ${city.name_ru} — актуальные цены 2026 года.`,
+      title: `Цены ${inCity} 2026`,
+      description: `Продукты, аренда, транспорт и услуги ${inCity} — актуальные цены 2026 года.`,
       images: [buildOgImage(`/city/${params.slug}`, params.locale, `${city.name_ru} — цены | Relocost`)],
     },
   };
