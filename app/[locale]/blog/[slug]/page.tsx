@@ -40,7 +40,7 @@ import {
 } from "@/lib/i18n-seo";
 import { localizeBlogPost } from "@/lib/content-i18n";
 import { BLOG_TAG_FILTER, HIDDEN_BLOG_TAG } from "@/lib/blog-visibility";
-import { BLOG_CANONICAL_TO_COMPARE } from "@/lib/blog-compare-canonical";
+import { BLOG_CANONICAL, BLOG_CANONICAL_TO_COMPARE } from "@/lib/blog-compare-canonical";
 import { extractBlogFaqItems } from "@/lib/blog-faq";
 import { FaqSchema } from "@/components/FaqSchema";
 import { getBlogAuthor } from "@/lib/blog-authors";
@@ -97,13 +97,6 @@ async function lookupCityBySlugLite(
     return null;
   }
 }
-
-// Консолидация дублей: слабая статья отдаёт canonical на более полную версию,
-// чтобы они не каннибализировали друг друга в поиске. Ключ — slug-дубль,
-// значение — slug канонической (более полной) статьи.
-const BLOG_CANONICAL: Record<string, string> = {
-  "perevod-deneg-za-granitsu-2026": "kak-perevesti-dengi-iz-rossii-za-granitsu-2026",
-};
 
 export async function generateStaticParams() {
   // 2026-10-28: аварийный флаг, см. тот же комментарий в city/[slug]/page.tsx.

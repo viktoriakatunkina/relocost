@@ -1,11 +1,14 @@
 "use client";
 
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import type { BlogPostCard } from "@/lib/blog";
 import { BlogCard } from "./BlogCard";
 import { TagFilterBar } from "./TagFilterBar";
 
-const PAGE_SIZE = 12;
+// 24 = ARCHIVE_PAGE_SIZE: страница 1 ленты совпадает с первой страницей архива
+// (/blog/page/1 редиректит на /blog), поэтому 24 свежие статьи видны краулеру
+// ссылками в HTML, а архив с /blog/page/2 продолжает без пропусков.
+const PAGE_SIZE = 24;
 
 // R-42 (SEO-аудит 2026-11-30): раньше сюда сериализовались все ~2200 карточек
 // статей, и HTML /blog весил около 1 МБ (в RSC-пейлоаде). Теперь сервер
@@ -27,13 +30,22 @@ export function BlogFilters({
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
 
+  // Один запрос за раз: фокус и каждый введённый символ вызывают ensureAll, без
+  // флага «в полёте» набор слова запускал бы десяток параллельных загрузок.
+  // После ошибки следующее действие пользователя пробует загрузить снова.
+  const inFlight = useRef(false);
   const ensureAll = useCallback(() => {
-    if (all || loadFailed) return;
+    if (all || inFlight.current) return;
+    inFlight.current = true;
+    setLoadFailed(false);
     fetch("/api/blog-cards")
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((rows: BlogPostCard[]) => setAll(rows))
-      .catch(() => setLoadFailed(true));
-  }, [all, loadFailed]);
+      .catch(() => setLoadFailed(true))
+      .finally(() => {
+        inFlight.current = false;
+      });
+  }, [all]);
 
   // Ссылка на тег со страницы статьи (/blog/[slug]) ведёт на
   // /blog?tag=.... Читаем параметр вручную через window.location (не

@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import path from "path";
 import { indexableComparePairs } from "@/lib/compare-index";
-import { BLOG_CANONICAL_TO_COMPARE } from "@/lib/blog-compare-canonical";
+import { hasForeignCanonical } from "@/lib/blog-compare-canonical";
 import { countryComparePairSlugs } from "@/lib/compare-countries";
 import { getAllListSlugs } from "@/lib/lists";
 import { CITY_ROUTES } from "@/lib/city-routes";
@@ -256,12 +256,6 @@ async function fetchCities(): Promise<CityRow[]> {
   return retryWithFallback("cities", "fetchCities", () => fetchCitiesOnce(url, key));
 }
 
-// Статьи-дубли с canonical на другую статью (BLOG_CANONICAL в
-// app/[locale]/blog/[slug]/page.tsx) — в sitemap не нужны.
-const BLOG_SELF_NONCANONICAL: Record<string, true> = {
-  "perevod-deneg-za-granitsu-2026": true,
-};
-
 const BASE = (
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://relocost.ru"
 ).replace(/\/$/, "");
@@ -513,7 +507,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // статью, в sitemap не нужны (около 99 URL): sitemap должен содержать
     // только канонические адреса.
     ...posts
-      .filter((p) => !(p.slug in BLOG_CANONICAL_TO_COMPARE) && !(p.slug in BLOG_SELF_NONCANONICAL))
+      .filter((p) => !hasForeignCanonical(p.slug))
       .map((p) => ({
       path: `/blog/${p.slug}`,
       lastModified: p.created_at ? new Date(p.created_at) : undefined,

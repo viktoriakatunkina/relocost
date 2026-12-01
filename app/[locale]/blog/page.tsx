@@ -67,8 +67,7 @@ export default async function BlogPage(
     isPartOf: { "@type": "WebSite", name: "Relocost", url: SITE_URL },
     mainEntity: {
       "@type": "ItemList",
-      numberOfItems: posts.length,
-      itemListElement: posts.slice(0, 12).map((p, i) => ({
+      itemListElement: posts.slice(0, ARCHIVE_PAGE_SIZE).map((p, i) => ({
         "@type": "ListItem",
         position: i + 1,
         url: `${SITE_URL}/blog/${p.slug}`,
@@ -138,7 +137,7 @@ export default async function BlogPage(
       <section className="max-w-6xl mx-auto px-6">
         <h2 className="font-serif text-3xl text-cream mb-6">Все статьи блога</h2>
         <BlogFilters
-          initialPosts={posts.slice(0, 12)}
+          initialPosts={posts.slice(0, ARCHIVE_PAGE_SIZE)}
           tagCounts={tagCounts}
           totalCount={posts.length}
         />

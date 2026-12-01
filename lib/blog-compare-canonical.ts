@@ -145,3 +145,18 @@ export const BLOG_CANONICAL_TO_COMPARE: Record<string, string> = {
   "varshava-vs-krakow-gde-zhit-v-polshe-2026": "krakow-vs-warsaw",
   "zadar-ili-pula-gde-deshevle-zhit-v-khorvatii-2026": "pula-vs-zadar",
 };
+
+// Консолидация дублей: слабая статья отдаёт canonical на более полную версию
+// (ключ — slug-дубль, значение — slug канонической статьи). Единый источник
+// для страницы статьи и для sitemap (дубли в sitemap не кладём).
+export const BLOG_CANONICAL: Record<string, string> = {
+  "perevod-deneg-za-granitsu-2026": "kak-perevesti-dengi-iz-rossii-za-granitsu-2026",
+};
+
+/** true, если у статьи canonical ведёт не на неё саму (на /compare или на другую статью). */
+export function hasForeignCanonical(slug: string): boolean {
+  return (
+    Object.hasOwn(BLOG_CANONICAL_TO_COMPARE, slug) ||
+    (Object.hasOwn(BLOG_CANONICAL, slug) && BLOG_CANONICAL[slug] !== slug)
+  );
+}

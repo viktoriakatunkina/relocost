@@ -71,8 +71,10 @@ export function indexableComparePairs(): string[] {
 }
 
 /** true, если пара (в любом порядке слагов) входит в белый список индексации. */
+let cachedSet: Set<string> | null = null;
 export function isIndexableComparePair(pair: string): boolean {
-  return new Set(indexableComparePairs()).has(canon(pair));
+  if (!cachedSet) cachedSet = new Set(indexableComparePairs());
+  return cachedSet.has(canon(pair));
 }
 
 /** Путь пары в каноническом (алфавитном) порядке: tbilisi + moscow → /compare/moscow-vs-tbilisi.
