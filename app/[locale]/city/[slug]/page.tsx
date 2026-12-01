@@ -63,7 +63,7 @@ import { CityPartners } from "@/components/city/CityPartners";
 import { CityAnchorNav } from "@/components/city/CityAnchorNav";
 import { TripTeaser } from "@/components/city/TripTeaser";
 import { CITY_ROUTES } from "@/lib/city-routes";
-import { DataSourceBadge } from "@/components/DataSourceBadge";
+import { DataSourceBadge, DATA_UPDATED_DATE } from "@/components/DataSourceBadge";
 import { SimilarCities } from "@/components/city/SimilarCities";
 import { CityArticles } from "@/components/city/CityArticles";
 import { CompareSuggestions } from "@/components/city/CompareSuggestions";
@@ -501,7 +501,7 @@ export default async function CityPage(
         </Reveal>
       )}
 
-      <AnchorPrices items={anchorItems} />
+      <AnchorPrices items={anchorItems} updatedDate={DATA_UPDATED_DATE} />
 
       <Reveal>
         <CitySummary city={c} content={content} />
@@ -529,6 +529,7 @@ export default async function CityPage(
         slug={c.slug}
         purchaseCount={purchaseCount}
         costIndex={c.slug === "moscow" ? null : cityCostIndex}
+        updatedDate={DATA_UPDATED_DATE}
       />
 
       <Reveal>
@@ -536,7 +537,7 @@ export default async function CityPage(
       </Reveal>
 
       <Reveal>
-        <PricesTable prices={prices} slug={c.slug} />
+        <PricesTable prices={prices} slug={c.slug} updatedDate={DATA_UPDATED_DATE} />
       </Reveal>
 
       {/* Стартовые расходы (разово, на переезд) — сразу после PricesTable,

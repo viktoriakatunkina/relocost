@@ -29,6 +29,7 @@ import { countryIn } from "@/lib/country-prepositional";
 import { CompareHero } from "@/components/compare/CompareHero";
 import { CrossLinks } from "@/components/CrossLinks";
 import { CompareTable } from "@/components/compare/CompareTable";
+import { DATA_UPDATED_DATE } from "@/components/DataSourceBadge";
 import { Verdict } from "@/components/compare/Verdict";
 import { CompareDetails } from "@/components/compare/CompareDetails";
 import { CompareRelocation } from "@/components/compare/CompareRelocation";
@@ -218,7 +219,7 @@ export default async function ComparePage(
         ]}
       />
       <CompareHero a={data.a} b={data.b} headline={heroHeadline} />
-      <CompareTable a={data.a} b={data.b} lines={data.lines} />
+      <CompareTable a={data.a} b={data.b} lines={data.lines} updatedDate={DATA_UPDATED_DATE} />
       <Verdict
         a={data.a}
         b={data.b}
@@ -309,7 +310,7 @@ function CountryComparePage({
         ]}
       />
       <CountryCompareHero data={data} headline={headline} />
-      <CountryCompareTable data={data} />
+      <CountryCompareTable data={data} updatedDate={DATA_UPDATED_DATE} />
       <CountryCompareVerdict data={data} />
       <CountryCompareCities data={data} />
       {/* CTA сразу после таблицы/вердикта/пятерки городов — момент, когда

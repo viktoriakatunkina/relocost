@@ -3,6 +3,7 @@ import { formatRub } from "@/lib/cities";
 import type { CountryCompareResult } from "@/lib/compare-countries";
 import type { CountryCompareSide } from "@/lib/compare-countries";
 import { countryIn, countryOf } from "@/lib/country-prepositional";
+import { CompareLinesTable } from "@/components/compare/CompareLinesTable";
 
 // Отрисовка сравнения СТРАН на /compare/<a>-vs-<b>. Отдельный компонент, а не
 // переиспользование CompareHero/CompareTable: те завязаны на тип City (фото,
@@ -76,7 +77,13 @@ function cityWord(n: number): string {
   return "городов";
 }
 
-export function CountryCompareTable({ data }: { data: CountryCompareResult }) {
+export function CountryCompareTable({
+  data,
+  updatedDate,
+}: {
+  data: CountryCompareResult;
+  updatedDate?: string;
+}) {
   const { a, b, lines } = data;
   return (
     <section className="max-w-6xl mx-auto px-6 pt-10 md:pt-16">
@@ -86,45 +93,14 @@ export function CountryCompareTable({ data }: { data: CountryCompareResult }) {
       <p className="text-brandy/70 mb-8 max-w-3xl">
         Медианы по всем городам страны из базы Relocost, рубли в месяц на одного человека.
       </p>
-      <div className="rounded-2xl bg-surface border hairline overflow-hidden">
-        <div className="grid grid-cols-[1fr_minmax(5rem,auto)_minmax(5rem,auto)] md:grid-cols-[1.5fr_1fr_1fr] gap-2 md:gap-4 px-5 py-3 border-b hairline text-brandy/60 text-xs uppercase tracking-wider">
-          <span>Категория</span>
-          <span className="text-right truncate">{a.name_ru}</span>
-          <span className="text-right truncate">{b.name_ru}</span>
-        </div>
-        {lines.map((l) => {
-          const aWin = l.winner === "a";
-          const bWin = l.winner === "b";
-          const fmt = (n: number) => (l.unit === "rub" ? formatRub(n) : `${n}/5`);
-          const badge =
-            l.winner === "tie" || l.a <= 0 || l.b <= 0
-              ? null
-              : (() => {
-                  const ratio = Math.max(l.a, l.b) / Math.min(l.a, l.b);
-                  return ratio >= 2 ? `×${ratio.toFixed(1)}` : `+${Math.round((ratio - 1) * 100)}%`;
-                })();
-          return (
-            <div
-              key={l.key}
-              className={`grid grid-cols-[1fr_minmax(5rem,auto)_minmax(5rem,auto)] md:grid-cols-[1.5fr_1fr_1fr] gap-2 md:gap-4 px-5 py-4 border-b border-dingley/20 last:border-0 items-center ${
-                l.key === "monthly" ? "bg-surface-elevated/60" : ""
-              }`}
-            >
-              <span className={`text-sm md:text-base ${l.key === "monthly" ? "text-cream font-medium" : "text-brandy/90"}`}>
-                {l.label}
-              </span>
-              <span className={`text-right tabular-nums ${aWin ? "text-copper font-semibold" : "text-cream"}`}>
-                {fmt(l.a)}
-                {bWin && badge && <span className="ml-2 text-xs tabular-nums text-brandy/50">{badge}</span>}
-              </span>
-              <span className={`text-right tabular-nums ${bWin ? "text-copper font-semibold" : "text-cream"}`}>
-                {fmt(l.b)}
-                {aWin && badge && <span className="ml-2 text-xs tabular-nums text-brandy/50">{badge}</span>}
-              </span>
-            </div>
-          );
-        })}
-      </div>
+      <CompareLinesTable
+        aName={a.name_ru}
+        bName={b.name_ru}
+        lines={lines}
+        caption={`Сравнение стоимости жизни: ${a.name_ru} и ${b.name_ru}`}
+        updatedDate={updatedDate}
+        emphasizeKey="monthly"
+      />
     </section>
   );
 }

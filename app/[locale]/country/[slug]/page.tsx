@@ -27,7 +27,7 @@ import {
   buildCountryDynamicFaqItems,
 } from "@/components/country/CountryDynamicFAQ";
 import { FaqSchema } from "@/components/FaqSchema";
-import { DataSourceBadge } from "@/components/DataSourceBadge";
+import { DataSourceBadge, DATA_UPDATED_DATE } from "@/components/DataSourceBadge";
 import { ProsCons } from "@/components/city/ProsCons";
 import { buildCountryVerdictBlock } from "@/lib/city-verdict-block";
 import { getCityQuality } from "@/lib/city-quality";
@@ -404,6 +404,7 @@ export default async function CountryPage(
       {cost && (
         <CountryCostOfLiving
           cost={cost}
+          updatedDate={DATA_UPDATED_DATE}
           summary={isRu ? countryCostSummary(cost, params.slug, countryName) : []}
           labels={{
             title: t("costTitle", { country: countryWhere }),

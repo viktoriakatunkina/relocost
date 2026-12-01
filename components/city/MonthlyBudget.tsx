@@ -33,6 +33,7 @@ export function MonthlyBudget({
   slug,
   purchaseCount,
   costIndex,
+  updatedDate,
 }: {
   prices: Record<PriceCategory, Price[]>;
   cityName: string;
@@ -42,6 +43,8 @@ export function MonthlyBudget({
    *  lib/moscow-baseline.ts) — выводим рядом с заголовком блока, ВНЕ
    *  заблюренной зоны с суммой (см. комментарий 2026-09-14 ниже про блюр). */
   costIndex?: number | null;
+  /** Дата обновления данных «DD.MM.YYYY» — та же, что в бейдже источника. */
+  updatedDate?: string;
 }) {
   const t = useTranslations("monthlyBudget");
   const unlocked = useUnlocked(slug);
@@ -238,47 +241,59 @@ export function MonthlyBudget({
             const freeSlices = slices.slice(0, FREE_ROWS);
             const lockedSlices = slices.slice(FREE_ROWS);
 
+            // R-30: открытые строки — строки семантической <table> (category |
+            // сумма | доля). Платные строки в таблицу не попадают: до покупки
+            // они остаются прежними кнопками-замками без сумм.
             const renderSlice = (s: typeof slices[0], i: number) => (
-              <li key={s.key} className="flex flex-col gap-1 sm:grid sm:grid-cols-12 sm:items-center sm:gap-3">
-                <span className="flex items-center gap-2.5 sm:col-span-4 text-cream/90">
-                  <span aria-hidden className="text-lg leading-none">
-                    {s.icon}
-                  </span>
-                  {s.label}
-                </span>
-                <div className="flex items-center gap-2 sm:contents">
-                  <div className="flex-1 sm:col-span-6">
-                    <div className="h-2.5 w-full rounded-full bg-cream/8 overflow-hidden">
-                      <div
-                        className={`h-full rounded-full ${SLICE_COLOR[s.key]} transition-[width] duration-[1000ms] ease-out`}
-                        style={{
-                          width: inView ? `${(s.pct * 100).toFixed(1)}%` : "0%",
-                          transitionDelay: `${i * 120 + 150}ms`,
-                        }}
-                        aria-hidden
-                      />
-                    </div>
-                  </div>
-                  <span className="shrink-0 sm:col-span-2 text-right tabular-nums">
-                    <span className="text-cream font-semibold block leading-tight">
-                      {formatRub(s.amount)}
+              <tr key={s.key} className="border-b border-dingley/20 last:border-0">
+                <th scope="row" className="py-3 pr-3 font-normal align-top text-cream/90">
+                  <span className="flex items-center gap-2.5">
+                    <span aria-hidden className="text-lg leading-none">
+                      {s.icon}
                     </span>
-                    <span className="text-brandy/75 text-xs">
-                      {Math.round(s.pct * 100)}%
-                    </span>
+                    {s.label}
                   </span>
-                </div>
-              </li>
+                  <span className="mt-2 block h-2.5 w-full rounded-full bg-cream/8 overflow-hidden" aria-hidden>
+                    <span
+                      className={`block h-full rounded-full ${SLICE_COLOR[s.key]} transition-[width] duration-[1000ms] ease-out`}
+                      style={{
+                        width: inView ? `${(s.pct * 100).toFixed(1)}%` : "0%",
+                        transitionDelay: `${i * 120 + 150}ms`,
+                      }}
+                    />
+                  </span>
+                </th>
+                <td className="py-3 px-3 align-top text-right tabular-nums whitespace-nowrap text-cream font-semibold">
+                  {formatRub(s.amount)}
+                </td>
+                <td className="py-3 pl-3 align-top text-right tabular-nums whitespace-nowrap text-brandy/75 text-sm">
+                  {Math.round(s.pct * 100)}%
+                </td>
+              </tr>
             );
 
+            const tableSlices = budgetUnlocked ? slices : freeSlices;
+
             return (
-              <ul className="mt-8 space-y-5">
-                {freeSlices.map((s, i) => renderSlice(s, i))}
-                {lockedSlices.length > 0 && (
-                  budgetUnlocked ? (
-                    lockedSlices.map((s, i) => renderSlice(s, FREE_ROWS + i))
-                  ) : (
-                    <li className="flex flex-col gap-2">
+              <div className="mt-8">
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[320px] text-left border-collapse">
+                    <caption className="sr-only">
+                      Бюджет на месяц в {cityName}: {activePreset.label}. Суммы в рублях в месяц
+                      {updatedDate ? `, данные на ${updatedDate}` : ""}
+                    </caption>
+                    <thead>
+                      <tr className="text-brandy/60 text-xs uppercase tracking-wider border-b hairline">
+                        <th scope="col" className="py-2 pr-3 font-medium">Категория</th>
+                        <th scope="col" className="py-2 px-3 font-medium text-right whitespace-nowrap">В месяц, ₽</th>
+                        <th scope="col" className="py-2 pl-3 font-medium text-right whitespace-nowrap">Доля</th>
+                      </tr>
+                    </thead>
+                    <tbody>{tableSlices.map((s, i) => renderSlice(s, i))}</tbody>
+                  </table>
+                </div>
+                {lockedSlices.length > 0 && !budgetUnlocked && (
+                    <div className="mt-5 flex flex-col gap-2">
                       {/* заперта каждая строка по отдельности: категория
                           видна, сумма и % — нет. Дает больше «интереса
                           купить», чем один общий блюр-блок на весь список. */}
@@ -320,11 +335,10 @@ export function MonthlyBudget({
                           {t("detailedBreakdownText", { pkg: budgetPkg.label })}
                         </p>
                         {/* data-paywall-cta: см. комментарий у первой кнопки выше
-                            (строка ~190) — без этого атрибута StickyBar на
-                            мобиле не считал эту карточку «паывол-кнопкой в
-                            кадре» и показывал себя рядом: пользователь видел
-                            одновременно «Получить мой расчёт — 99 ₽» тут и
-                            «Все включено — 129 ₽» в sticky bar внизу экрана
+                            — без этого атрибута StickyBar на мобиле не считал эту
+                            карточку «пейвол-кнопкой в кадре» и показывал себя
+                            рядом: пользователь видел одновременно «Получить мой
+                            расчёт» тут и «Все включено» в sticky bar внизу экрана
                             (два разных предложения/цены в одном кадре —
                             найдено аудитом воронки 2026-11-20). */}
                         <button
@@ -337,10 +351,9 @@ export function MonthlyBudget({
                         </button>
                         <PurchaseCount count={purchaseCount ?? 0} />
                       </div>
-                    </li>
-                  )
+                    </div>
                 )}
-              </ul>
+              </div>
             );
           })()}
 

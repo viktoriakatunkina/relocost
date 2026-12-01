@@ -45,35 +45,57 @@ const ICONS: Record<string, JSX.Element> = {
   ),
 };
 
-export function AnchorPrices({ items }: { items: AnchorItem[] }) {
+// R-30 (SEO-аудит 2026-11-30): блок оформлен как семантическая <table>
+// (caption, thead, th scope) вместо набора div-плашек — так ответ «сколько стоит
+// кофе/молоко в городе» извлекается быстрыми ответами и ИИ-поиском. Данные те
+// же, что были: только открытые «якорные» цены, ничего платного.
+export function AnchorPrices({
+  items,
+  updatedDate,
+}: {
+  items: AnchorItem[];
+  /** Дата обновления данных «DD.MM.YYYY» — та же, что в бейдже источника. */
+  updatedDate?: string;
+}) {
   const visible = items.filter((i) => i.price !== null);
   if (visible.length < 2) return null;
 
   return (
-    <section className="max-w-6xl mx-auto px-6 pt-6 overflow-hidden md:overflow-visible">
-      <p className="text-brandy/75 text-[11px] uppercase tracking-[0.15em] mb-3">
-        Цены на продукты и услуги
-      </p>
-      <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none snap-x">
-        {visible.map((item) => (
-          <div
-            key={item.key}
-            className="shrink-0 snap-start flex items-center gap-3 px-4 py-3 rounded-2xl bg-surface border hairline"
-          >
-            <span className="text-copper/75 shrink-0" aria-hidden>
-              {ICONS[item.key]}
+    <section className="max-w-6xl mx-auto px-6 pt-6">
+      <div className="overflow-x-auto rounded-2xl bg-surface border hairline">
+        <table className="w-full min-w-[320px] text-left border-collapse">
+          <caption className="text-left px-4 pt-3 pb-2 text-brandy/75 text-[11px] uppercase tracking-[0.15em]">
+            Цены на продукты и услуги
+            <span className="block normal-case tracking-normal text-brandy/60 mt-1">
+              Ориентир в рублях за единицу{updatedDate ? `, данные на ${updatedDate}` : ""}
             </span>
-            <div className="min-w-0">
-              <p className="text-brandy/55 text-[11px] leading-none mb-0.5">
-                {item.label}
-                <span className="text-brandy/75"> · {item.sublabel}</span>
-              </p>
-              <p className="text-cream font-medium text-sm tabular-nums leading-tight">
-                {fmtAnchorPrice(item.price!)}
-              </p>
-            </div>
-          </div>
-        ))}
+          </caption>
+          <thead>
+            <tr className="text-brandy/60 text-xs uppercase tracking-wider border-y hairline">
+              <th scope="col" className="px-4 py-2 font-medium">Позиция</th>
+              <th scope="col" className="px-4 py-2 font-medium">Единица</th>
+              <th scope="col" className="px-4 py-2 font-medium text-right">Цена</th>
+            </tr>
+          </thead>
+          <tbody>
+            {visible.map((item) => (
+              <tr key={item.key} className="border-b border-dingley/20 last:border-0">
+                <th scope="row" className="px-4 py-2.5 font-normal">
+                  <span className="flex items-center gap-2.5 text-cream">
+                    <span className="text-copper/75 shrink-0" aria-hidden>
+                      {ICONS[item.key]}
+                    </span>
+                    {item.label}
+                  </span>
+                </th>
+                <td className="px-4 py-2.5 text-brandy/75 text-sm">{item.sublabel}</td>
+                <td className="px-4 py-2.5 text-cream font-medium text-sm tabular-nums text-right whitespace-nowrap">
+                  {fmtAnchorPrice(item.price!)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </section>
   );
