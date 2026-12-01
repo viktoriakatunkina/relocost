@@ -25,6 +25,13 @@
 // Запуск:
 //   node scripts/fill-photos-new-city-samara-2026-12-01.mjs
 import { createClient } from "@supabase/supabase-js";
+
+// Защита от случайного запуска: скрипт пишет в Storage, cities, R2 и правит
+// lib/cities-content.ts. Без явного --live только объясняет, что сделает.
+if (!process.argv.includes("--live")) {
+  console.log("DRY-RUN: ничего не записано. Запускайте с --live ПОСЛЕ сида города с --live.");
+  process.exit(0);
+}
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
