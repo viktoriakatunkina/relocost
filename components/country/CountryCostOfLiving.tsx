@@ -144,7 +144,8 @@ export function CountryCostOfLiving({
           <span className="text-right">{labels.colMedian}</span>
           <span className="text-right hidden sm:block">{labels.colCities}</span>
         </div>
-        {cost.lines.map((l) => (
+        {/* Ноль в медиане = «нет данных по категории» — строку не показываем (R-23). */}
+        {cost.lines.filter((l) => l.value > 0).map((l) => (
           <div
             key={l.key}
             className="grid grid-cols-[1.6fr_1fr_auto] gap-2 md:gap-4 px-4 sm:px-5 py-4 border-b border-dingley/20 last:border-0 items-center"
