@@ -311,7 +311,8 @@ export function compareFaq(data: CompareResult): CompareFaqItem[] {
       : `Расходы в городах ${a.name_ru} и ${b.name_ru} сопоставимы — ориентировочно ${formatRub(sumA)} в месяц на одного человека.`,
   });
 
-  if (rent) {
+  // Строку с нулем («0 ₽») не показываем: ноль здесь — это «нет данных».
+  if (rent && rent.a > 0 && rent.b > 0) {
     items.push({
       question: `Сколько стоит аренда в городах ${a.name_ru} и ${b.name_ru}?`,
       answer: `Однокомнатная квартира на окраине обходится ориентировочно в ${formatRub(rent.a)} в месяц в городе ${a.name_ru} и ${formatRub(rent.b)} — в городе ${b.name_ru} (оценка на начало 2026 года).`,

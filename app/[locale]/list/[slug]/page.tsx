@@ -8,7 +8,12 @@ import { OtherLists } from "@/components/lists/OtherLists";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Footer } from "@/components/Footer";
 import { type Locale } from "@/i18n/routing";
-import { buildAlternates, localizedUrl } from "@/lib/i18n-seo";
+import {
+  buildAlternates,
+  localizedUrl,
+  buildOpenGraphDefaults,
+  buildOgImage,
+} from "@/lib/i18n-seo";
 
 export const revalidate = 86400;
 
@@ -29,7 +34,19 @@ export async function generateMetadata(
     title: def.seoTitle,
     description: def.seoDescription,
     alternates: buildAlternates(`/list/${params.slug}`, params.locale),
-    openGraph: { title: def.title, description: def.seoDescription, type: "website" },
+    openGraph: {
+      ...buildOpenGraphDefaults(`/list/${params.slug}`, params.locale),
+      title: def.title,
+      description: def.seoDescription,
+      type: "website",
+      images: [buildOgImage("/", params.locale, `Relocost — ${def.title}`)],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: def.title,
+      description: def.seoDescription,
+      images: [buildOgImage("/", params.locale, `Relocost — ${def.title}`)],
+    },
   };
 }
 

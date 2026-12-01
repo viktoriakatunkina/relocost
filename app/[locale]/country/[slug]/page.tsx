@@ -27,7 +27,7 @@ import {
   buildCountryDynamicFaqItems,
 } from "@/components/country/CountryDynamicFAQ";
 import { FaqSchema } from "@/components/FaqSchema";
-import { DataSourceBadge } from "@/components/DataSourceBadge";
+import { DataSourceBadge, DATA_UPDATED_DATE } from "@/components/DataSourceBadge";
 import { ProsCons } from "@/components/city/ProsCons";
 import { buildCountryVerdictBlock } from "@/lib/city-verdict-block";
 import { getCityQuality } from "@/lib/city-quality";
@@ -338,28 +338,29 @@ export default async function CountryPage(
     dynFaqQ5: t("dynFaqQ5"),
     dynFaqA5: t("dynFaqA5"),
   });
-  // Дедуп ВИДИМОГО контента (UI-аудит 2026-10-28): dynFaqItems[0..2]
-  // (стоимость жизни / самый дешевый город / виза) пересекаются по смыслу
+  // Дедуп ВИДИМОГО контента (UI-аудит 2026-10-28): dynFaqItems[0..1]
+  // (стоимость жизни / самый дешевый город) пересекаются по смыслу
   // с costFaqItems и faqItems, которые читатель уже видел в секции CountryFAQ
   // выше — там ответы точнее (реальные цифры агрегата и visa_note конкретной
   // страны), а здесь шаблонная формулировка-дубль без новых данных.
-  // schema.org FAQPage (FaqSchema ниже) получает dynFaqItems БЕЗ урезания —
-  // это намеренно (см. комментарий выше), трогать не нужно. Прячем дубль
-  // только из рендера <CountryDynamicFAQ>, и только когда более полная
+  // R-23: schema.org FAQPage (FaqSchema ниже) получает ТОТ ЖЕ отфильтрованный
+  // список, что и видимый блок: разметка не должна содержать вопросов, которых
+  // нет в DOM. Прячем дубль из рендера <CountryDynamicFAQ>, и только когда более полная
   // версия на странице реально есть: для ~47 стран без ручного контента
   // (COUNTRY_CONTENT) или без isRu-агрегата costFaqItems/faqItems пустые,
   // и тогда все 5 вопросов dynFaqItems остаются единственным источником.
   const dynFaqHideCost = costFaqItems.length > 0; // дублируют costFaqItems[0] и [3]
-  const dynFaqHideVisa = faqItems.length > 0; // дублирует faqItems[0] (faqVisa)
   const dynFaqVisibleItems = dynFaqItems.filter((_, i) => {
     if ((i === 0 || i === 1) && dynFaqHideCost) return false;
-    if (i === 2 && dynFaqHideVisa) return false;
     return true;
   });
 
   return (
     <main id="main-content" tabIndex={-1} className="pb-36 md:pb-24">
-      <FaqSchema items={[...costFaqItems, ...faqItems, ...dynFaqItems]} />
+      {/* R-23: в JSON-LD уходит ровно то, что видно в DOM (CountryFAQ +
+          CountryDynamicFAQ). Раньше сюда шёл полный dynFaqItems, и 3 вопроса
+          были в разметке, но скрыты из рендера. */}
+      <FaqSchema items={[...costFaqItems, ...faqItems, ...dynFaqVisibleItems]} />
       <Breadcrumbs
         items={[
           { name: tc("home"), href: "/" },
@@ -404,6 +405,7 @@ export default async function CountryPage(
       {cost && (
         <CountryCostOfLiving
           cost={cost}
+          updatedDate={DATA_UPDATED_DATE}
           summary={isRu ? countryCostSummary(cost, params.slug, countryName) : []}
           labels={{
             title: t("costTitle", { country: countryWhere }),
@@ -571,7 +573,7 @@ export default async function CountryPage(
           visaLine={
             meta.is_foreign && params.slug !== "russia"
               ? getVisa({ country_slug: params.slug }).status === "visa_free"
-                ? `Виза заранее не нужна: ${countryWhere} действует безвизовый режим или виза по прилёту для граждан России — Numbeo таких деталей не показывает вовсе.`
+                ? `Виза заранее не нужна: ${countryWhere} для граждан России действует въезд без предварительно оформленной визы — Numbeo таких деталей не показывает вовсе.`
                 : `Для переезда ${countryWhereTo} россиянам нужна виза заранее — мы прямо пишем об этом на странице, в отличие от Numbeo, где визовых условий нет.`
               : null
           }

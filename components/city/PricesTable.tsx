@@ -12,9 +12,12 @@ import { PackageIcon } from "@/components/icons/PackageIcons";
 export function PricesTable({
   prices,
   slug,
+  updatedDate,
 }: {
   prices: Record<PriceCategory, Price[]>;
   slug: string;
+  /** Дата обновления данных «DD.MM.YYYY» — та же, что в бейдже источника. */
+  updatedDate?: string;
 }) {
   const t = useTranslations("pricesTable");
   const unlocked = useUnlocked(slug);
@@ -65,52 +68,52 @@ export function PricesTable({
 
           return (
             <>
-              {/* Бесплатные строки — реальные цены */}
-              <ul>
-                {freeRows.map((p, i) => (
-                  <li
-                    key={p.id}
-                    className={`group flex items-center justify-between px-5 md:px-7 py-4 hover:bg-cream/[0.03] transition ${
-                      i < freeRows.length - 1 || (lockedRows.length > 0 && !budgetUnlocked) ? "border-b hairline" : ""
-                    }`}
-                  >
-                    <span className="text-cream/95 flex items-center gap-3 min-w-0 flex-1">
-                      <span className="w-1 h-1 rounded-full bg-copper/50 group-hover:bg-copper transition shrink-0" aria-hidden />
-                      <span className="truncate">{p.item_name_ru}</span>
-                    </span>
-                    <span className="tabular-nums flex items-baseline gap-1 shrink-0 ml-3 whitespace-nowrap">
-                      <span className="text-brandy/70 text-sm">{formatRub(p.price_min)}</span>
-                      <span className="text-brandy/75">—</span>
-                      <span className="text-cream font-semibold">{formatRub(p.price_max)}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              {/* R-30: открытые строки — семантическая таблица. Сейчас видны
+                  первые FREE_ROWS строк категории (а после покупки «budget» —
+                  все); платные строки в таблицу НЕ попадают, размытое превью
+                  ниже осталось прежним блоком. */}
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[320px] text-left border-collapse">
+                  <caption className="sr-only">
+                    Цены на продукты и услуги: {CATEGORY_LABELS[active]}. Диапазон цен в рублях
+                    {updatedDate ? `, данные на ${updatedDate}` : ""}
+                  </caption>
+                  <thead>
+                    <tr className="text-brandy/60 text-xs uppercase tracking-wider border-b hairline">
+                      <th scope="col" className="px-5 md:px-7 py-3 font-medium">Позиция</th>
+                      <th scope="col" className="px-3 py-3 font-medium text-right whitespace-nowrap">От, ₽</th>
+                      <th scope="col" className="px-5 md:px-7 py-3 font-medium text-right whitespace-nowrap">До, ₽</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(budgetUnlocked ? rows : freeRows).map((p, i, arr) => (
+                      <tr
+                        key={p.id}
+                        className={`group hover:bg-cream/[0.03] transition ${
+                          i < arr.length - 1 || (lockedRows.length > 0 && !budgetUnlocked) ? "border-b hairline" : ""
+                        }`}
+                      >
+                        <th scope="row" className="px-5 md:px-7 py-4 font-normal text-cream/95">
+                          <span className="flex items-center gap-3 min-w-0">
+                            <span className="w-1 h-1 rounded-full bg-copper/50 group-hover:bg-copper transition shrink-0" aria-hidden />
+                            <span>{p.item_name_ru}</span>
+                          </span>
+                        </th>
+                        <td className="px-3 py-4 text-right tabular-nums whitespace-nowrap text-brandy/70 text-sm">
+                          {formatRub(p.price_min)}
+                        </td>
+                        <td className="px-5 md:px-7 py-4 text-right tabular-nums whitespace-nowrap text-cream font-semibold">
+                          {formatRub(p.price_max)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
 
               {/* Закрытые строки */}
               {lockedRows.length > 0 && (
-                budgetUnlocked ? (
-                  <ul>
-                    {lockedRows.map((p, i) => (
-                      <li
-                        key={p.id}
-                        className={`group flex items-center justify-between px-5 md:px-7 py-4 hover:bg-cream/[0.03] transition ${
-                          i < lockedRows.length - 1 ? "border-b hairline" : ""
-                        }`}
-                      >
-                        <span className="text-cream/95 flex items-center gap-3 min-w-0 flex-1">
-                          <span className="w-1 h-1 rounded-full bg-copper/50 group-hover:bg-copper transition shrink-0" aria-hidden />
-                          <span className="truncate">{p.item_name_ru}</span>
-                        </span>
-                        <span className="tabular-nums flex items-baseline gap-1 shrink-0 ml-3 whitespace-nowrap">
-                          <span className="text-brandy/70 text-sm">{formatRub(p.price_min)}</span>
-                          <span className="text-brandy/75">—</span>
-                          <span className="text-cream font-semibold">{formatRub(p.price_max)}</span>
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
+                budgetUnlocked ? null : (
                   <div className="relative">
                     {/* Превью заблюренных строк */}
                     <ul className="pointer-events-none select-none" style={{ filter: "blur(4px)" }} aria-hidden>

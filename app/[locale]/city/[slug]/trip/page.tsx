@@ -11,7 +11,7 @@ import {
 import { formatRub } from "@/lib/cities";
 import { typo } from "@/lib/typography";
 import { type Locale } from "@/i18n/routing";
-import { localizedUrl } from "@/lib/i18n-seo";
+import { localizedUrl, buildOpenGraphDefaults, buildOgImage } from "@/lib/i18n-seo";
 import { Link } from "@/i18n/navigation";
 import { TripBoard } from "@/components/trip/TripBoard";
 import { StickyBar } from "@/components/freemium/StickyBar";
@@ -69,7 +69,20 @@ export async function generateMetadata(
     description,
     // Страница только на ru — canonical без hreflang на en/uz (их не существует).
     alternates: { canonical: localizedUrl(`/city/${params.slug}/trip`, "ru") },
-    openGraph: { title, description, type: "website" },
+    openGraph: {
+      ...buildOpenGraphDefaults(`/city/${params.slug}/trip`, "ru"),
+      title,
+      description,
+      type: "website",
+      // Картинка города (city/[slug]/opengraph-image) — своей у /trip нет.
+      images: [buildOgImage(`/city/${params.slug}`, "ru", `${city.name_ru} — маршруты на день | Relocost`)],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [buildOgImage(`/city/${params.slug}`, "ru", `${city.name_ru} — маршруты на день | Relocost`)],
+    },
   };
 }
 

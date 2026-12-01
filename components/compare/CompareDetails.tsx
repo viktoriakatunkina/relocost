@@ -1,11 +1,14 @@
-"use client";
-
-import { useState } from "react";
 import type { CompareFaqItem } from "@/lib/compare";
 import { typo } from "@/lib/typography";
 
 // Текст-вывод + FAQ для compare-страницы. Контент генерируется из чисел
 // сравнения (lib/compare.ts), здесь — только отрисовка + FAQPage JSON-LD.
+//
+// R-23 (SEO-аудит 2026-11-30): раньше FAQ был аккордеоном на useState и в DOM
+// попадал ответ только на открытый вопрос, а в JSON-LD уходили все — разметка
+// не совпадала с видимым текстом. Теперь каждый вопрос — нативный <details>:
+// ответы всех вопросов всегда есть в HTML (свернутые скрыты браузером, но
+// читаются), JSON-LD строится из того же списка faq, что и разметка.
 export function CompareDetails({
   summary,
   faq,
@@ -17,8 +20,6 @@ export function CompareDetails({
   title?: string;
   faqTitle?: string;
 }) {
-  const [open, setOpen] = useState<number | null>(0);
-
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -61,43 +62,28 @@ export function CompareDetails({
             {faqTitle}
           </h2>
           <div className="space-y-3">
-            {faq.map((item, i) => {
-              const isOpen = open === i;
-              return (
-                <div
-                  key={i}
-                  className={`rounded-3xl border overflow-hidden transition ${
-                    isOpen
-                      ? "bg-surface-elevated border-copper/30"
-                      : "bg-surface hairline hover:border-copper/20"
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpen(isOpen ? null : i)}
-                    className="w-full flex items-center justify-between gap-4 px-6 py-5 text-left"
-                    aria-expanded={isOpen}
+            {faq.map((item, i) => (
+              <details
+                key={i}
+                open={i === 0}
+                className="group rounded-3xl bg-surface border hairline overflow-hidden open:border-copper/30 open:bg-surface-elevated transition"
+              >
+                <summary className="cursor-pointer flex items-center justify-between gap-4 px-6 py-5 list-none">
+                  <span className="text-cream font-medium text-base md:text-lg text-pretty">
+                    {typo(item.question)}
+                  </span>
+                  <span
+                    className="text-copper text-2xl leading-none transition-transform group-open:rotate-45 shrink-0"
+                    aria-hidden
                   >
-                    <span className="text-cream font-medium text-base md:text-lg text-pretty">
-                      {typo(item.question)}
-                    </span>
-                    <span
-                      className={`text-copper text-2xl leading-none transition-transform shrink-0 ${
-                        isOpen ? "rotate-45" : ""
-                      }`}
-                      aria-hidden
-                    >
-                      +
-                    </span>
-                  </button>
-                  {isOpen && (
-                    <div className="px-6 pb-6 text-brandy/90 leading-relaxed text-pretty">
-                      {typo(item.answer)}
-                    </div>
-                  )}
+                    +
+                  </span>
+                </summary>
+                <div className="px-6 pb-6 text-brandy/90 leading-relaxed text-pretty">
+                  {typo(item.answer)}
                 </div>
-              );
-            })}
+              </details>
+            ))}
           </div>
         </section>
       )}

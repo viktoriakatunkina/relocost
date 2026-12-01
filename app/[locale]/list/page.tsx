@@ -6,7 +6,7 @@ import { Footer } from "@/components/Footer";
 import { Reveal } from "@/components/Reveal";
 import { getAllListsPreview } from "@/lib/lists";
 import { isR2Src, isUnsplashSrc } from "@/lib/photo";
-import { buildAlternates } from "@/lib/i18n-seo";
+import { buildAlternates, buildOpenGraphDefaults, buildOgImage } from "@/lib/i18n-seo";
 import { type Locale } from "@/i18n/routing";
 
 export const revalidate = 86400;
@@ -26,6 +26,21 @@ export async function generateMetadata(
     description:
       "13 готовых подборок городов для переезда: по бюджету, климату, визам, работе и семье. Выберите свою и переходите к реальным ценам.",
     alternates: buildAlternates("/list", params.locale),
+    openGraph: {
+      ...buildOpenGraphDefaults("/list", params.locale),
+      title: "Все подборки городов для переезда 2026 — Relocost",
+      description:
+        "Готовые подборки городов для переезда: по бюджету, климату, визам, работе и семье.",
+      type: "website",
+      images: [buildOgImage("/", params.locale, "Relocost — подборки городов для переезда")],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Все подборки городов для переезда 2026 — Relocost",
+      description:
+        "Готовые подборки городов для переезда: по бюджету, климату, визам, работе и семье.",
+      images: [buildOgImage("/", params.locale, "Relocost — подборки городов для переезда")],
+    },
   };
 }
 

@@ -30,6 +30,7 @@ import { cityIn } from "@/lib/city-prepositional";
 import { CompareHero } from "@/components/compare/CompareHero";
 import { CrossLinks } from "@/components/CrossLinks";
 import { CompareTable } from "@/components/compare/CompareTable";
+import { DATA_UPDATED_DATE } from "@/components/DataSourceBadge";
 import { Verdict } from "@/components/compare/Verdict";
 import { CompareDetails } from "@/components/compare/CompareDetails";
 import { CompareRelocation } from "@/components/compare/CompareRelocation";
@@ -217,12 +218,12 @@ export default async function ComparePage(
       <Breadcrumbs
         items={[
           { name: tc("home"), href: "/" },
-          { name: tc("compare") },
+          { name: tc("compare"), href: "/compare" },
           { name: `${aName} — ${bName}` },
         ]}
       />
       <CompareHero a={data.a} b={data.b} headline={heroHeadline} />
-      <CompareTable a={data.a} b={data.b} lines={data.lines} />
+      <CompareTable a={data.a} b={data.b} lines={data.lines} updatedDate={DATA_UPDATED_DATE} />
       <Verdict
         a={data.a}
         b={data.b}
@@ -310,12 +311,12 @@ function CountryComparePage({
       <Breadcrumbs
         items={[
           { name: homeLabel, href: "/" },
-          { name: compareLabel },
+          { name: compareLabel, href: "/compare" },
           { name: `${data.a.name_ru} — ${data.b.name_ru}` },
         ]}
       />
       <CountryCompareHero data={data} headline={headline} />
-      <CountryCompareTable data={data} />
+      <CountryCompareTable data={data} updatedDate={DATA_UPDATED_DATE} />
       <CountryCompareVerdict data={data} />
       <CountryCompareCities data={data} />
       {/* CTA сразу после таблицы/вердикта/пятерки городов — момент, когда

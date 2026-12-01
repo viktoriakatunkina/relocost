@@ -51,6 +51,7 @@ export function CountryCostOfLiving({
   summary,
   costNote,
   cta,
+  updatedDate,
 }: {
   cost: CountryCost;
   labels: CountryCostLabels;
@@ -58,6 +59,8 @@ export function CountryCostOfLiving({
   /** Ручной абзац из COUNTRY_CONTENT.cost_note — контекст, которого нет в цифрах. */
   costNote?: string;
   cta?: CountryCostCta;
+  /** «DD.MM.YYYY» — та же дата, что в бейдже источника данных. */
+  updatedDate?: string;
 }) {
   // Комфортный бюджет пары/семьи оцениваем той же надбавкой, что и для одного
   // (отношение комфорт/эконом), чтобы не заводить второй набор множителей.
@@ -74,24 +77,35 @@ export function CountryCostOfLiving({
       <p className="text-brandy/70 mb-8 max-w-3xl">{labels.subtitle}</p>
 
       {/* Быстрый ответ: сколько нужно в месяц по составу семьи */}
-      <div className="rounded-2xl bg-surface border hairline overflow-hidden mb-10">
-        <div className="grid grid-cols-[1.4fr_1fr_1fr] gap-2 md:gap-4 px-4 sm:px-5 py-3 border-b hairline text-brandy/60 text-xs uppercase tracking-wider">
-          <span>{labels.colBudget}</span>
-          <span className="text-right">{labels.colEconomy}</span>
-          <span className="text-right">{labels.colComfort}</span>
-        </div>
-        {rows.map((r, i) => (
-          <div
-            key={r.label}
-            className="grid grid-cols-[1.4fr_1fr_1fr] gap-2 md:gap-4 px-4 sm:px-5 py-4 border-b border-dingley/20 last:border-0 items-center"
-          >
-            <span className="text-brandy/90 text-sm md:text-base">{r.label}</span>
-            <span className={`text-right tabular-nums ${i === 0 ? "text-copper font-semibold text-lg" : "text-cream"}`}>
-              {formatRub(r.economy)}
-            </span>
-            <span className="text-right tabular-nums text-cream/80">{formatRub(r.comfort)}</span>
-          </div>
-        ))}
+      {/* R-30: семантическая <table> вместо сетки div (caption, thead, th scope) */}
+      <div className="rounded-2xl bg-surface border hairline overflow-x-auto mb-10">
+        <table className="w-full min-w-[320px] text-left border-collapse">
+          <caption className="sr-only">
+            {labels.title}. Суммы в рублях в месяц{updatedDate ? `, данные на ${updatedDate}` : ""}
+          </caption>
+          <thead>
+            <tr className="text-brandy/60 text-xs uppercase tracking-wider border-b hairline">
+              <th scope="col" className="px-4 sm:px-5 py-3 font-medium">{labels.colBudget}</th>
+              <th scope="col" className="px-3 py-3 font-medium text-right">{labels.colEconomy}</th>
+              <th scope="col" className="px-4 sm:px-5 py-3 font-medium text-right">{labels.colComfort}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={r.label} className="border-b border-dingley/20 last:border-0">
+                <th scope="row" className="px-4 sm:px-5 py-4 text-brandy/90 text-sm md:text-base font-normal">
+                  {r.label}
+                </th>
+                <td className={`px-3 py-4 text-right tabular-nums whitespace-nowrap ${i === 0 ? "text-copper font-semibold text-lg" : "text-cream"}`}>
+                  {formatRub(r.economy)}
+                </td>
+                <td className="px-4 sm:px-5 py-4 text-right tabular-nums whitespace-nowrap text-cream/80">
+                  {formatRub(r.comfort)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
       {summary.map((p, i) => (
@@ -138,46 +152,67 @@ export function CountryCostOfLiving({
 
       {/* Разбор по категориям — медианы по городам страны */}
       <h3 className="font-serif text-2xl md:text-3xl text-cream mt-12 mb-6">{labels.categoriesTitle}</h3>
-      <div className="rounded-2xl bg-surface border hairline overflow-hidden">
-        <div className="grid grid-cols-[1.6fr_1fr_auto] gap-2 md:gap-4 px-4 sm:px-5 py-3 border-b hairline text-brandy/60 text-xs uppercase tracking-wider">
-          <span>{labels.colCategory}</span>
-          <span className="text-right">{labels.colMedian}</span>
-          <span className="text-right hidden sm:block">{labels.colCities}</span>
-        </div>
-        {cost.lines.map((l) => (
-          <div
-            key={l.key}
-            className="grid grid-cols-[1.6fr_1fr_auto] gap-2 md:gap-4 px-4 sm:px-5 py-4 border-b border-dingley/20 last:border-0 items-center"
-          >
-            <span className="text-brandy/90 text-sm md:text-base">{l.label}</span>
-            <span className="text-right tabular-nums text-cream">{formatRub(l.value)}</span>
-            <span className="text-right tabular-nums text-brandy/50 text-sm hidden sm:block">{l.cities}</span>
-          </div>
-        ))}
+      <div className="rounded-2xl bg-surface border hairline overflow-x-auto">
+        <table className="w-full min-w-[320px] text-left border-collapse">
+          <caption className="sr-only">
+            {labels.categoriesTitle}. Медианы по городам страны, рубли в месяц
+          </caption>
+          <thead>
+            <tr className="text-brandy/60 text-xs uppercase tracking-wider border-b hairline">
+              <th scope="col" className="px-4 sm:px-5 py-3 font-medium">{labels.colCategory}</th>
+              <th scope="col" className="px-3 py-3 font-medium text-right">{labels.colMedian}</th>
+              <th scope="col" className="px-4 sm:px-5 py-3 font-medium text-right">{labels.colCities}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {/* Ноль в медиане = «нет данных по категории» — строку не показываем (R-23). */}
+            {cost.lines.filter((l) => l.value > 0).map((l) => (
+              <tr key={l.key} className="border-b border-dingley/20 last:border-0">
+                <th scope="row" className="px-4 sm:px-5 py-4 text-brandy/90 text-sm md:text-base font-normal">
+                  {l.label}
+                </th>
+                <td className="px-3 py-4 text-right tabular-nums whitespace-nowrap text-cream">{formatRub(l.value)}</td>
+                <td className="px-4 sm:px-5 py-4 text-right tabular-nums text-brandy/50 text-sm">{l.cities}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
       {/* Разброс по городам страны — перелинковка страна → города */}
       {cost.cities.length > 1 && (
         <>
           <h3 className="font-serif text-2xl md:text-3xl text-cream mt-12 mb-6">{labels.byCityTitle}</h3>
-          <div className="rounded-2xl bg-surface border hairline overflow-hidden">
-            <div className="grid grid-cols-[1.6fr_1fr_1fr] gap-2 md:gap-4 px-4 sm:px-5 py-3 border-b hairline text-brandy/60 text-xs uppercase tracking-wider">
-              <span>{labels.colCity}</span>
-              <span className="text-right">{labels.colRent}</span>
-              <span className="text-right">{labels.colMonthly}</span>
-            </div>
-            {cost.cities.map((c) => (
-              <div
-                key={c.slug}
-                className="grid grid-cols-[1.6fr_1fr_1fr] gap-2 md:gap-4 px-4 sm:px-5 py-4 border-b border-dingley/20 last:border-0 items-center"
-              >
-                <Link href={`/city/${c.slug}`} className="text-brandy/90 hover:text-copper transition text-sm md:text-base">
-                  {c.name_ru}
-                </Link>
-                <span className="text-right tabular-nums text-cream/80">{c.rent > 0 ? formatRub(c.rent) : "—"}</span>
-                <span className="text-right tabular-nums text-cream">{formatRub(c.monthly)}</span>
-              </div>
-            ))}
+          <div className="rounded-2xl bg-surface border hairline overflow-x-auto">
+            <table className="w-full min-w-[320px] text-left border-collapse">
+              <caption className="sr-only">
+                {labels.byCityTitle}. Рубли в месяц
+              </caption>
+              <thead>
+                <tr className="text-brandy/60 text-xs uppercase tracking-wider border-b hairline">
+                  <th scope="col" className="px-4 sm:px-5 py-3 font-medium">{labels.colCity}</th>
+                  <th scope="col" className="px-3 py-3 font-medium text-right">{labels.colRent}</th>
+                  <th scope="col" className="px-4 sm:px-5 py-3 font-medium text-right">{labels.colMonthly}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {cost.cities.map((c) => (
+                  <tr key={c.slug} className="border-b border-dingley/20 last:border-0">
+                    <th scope="row" className="px-4 sm:px-5 py-4 font-normal">
+                      <Link href={`/city/${c.slug}`} className="text-brandy/90 hover:text-copper transition text-sm md:text-base">
+                        {c.name_ru}
+                      </Link>
+                    </th>
+                    <td className="px-3 py-4 text-right tabular-nums whitespace-nowrap text-cream/80">
+                      {c.rent > 0 ? formatRub(c.rent) : "—"}
+                    </td>
+                    <td className="px-4 sm:px-5 py-4 text-right tabular-nums whitespace-nowrap text-cream">
+                      {formatRub(c.monthly)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </>
       )}

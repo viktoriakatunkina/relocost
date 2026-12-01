@@ -6,7 +6,7 @@ import { Footer } from "@/components/Footer";
 import { TariffsCityTable } from "@/components/freemium/TariffsCityTable";
 import { typo } from "@/lib/typography";
 import { type Locale } from "@/i18n/routing";
-import { buildAlternates } from "@/lib/i18n-seo";
+import { buildAlternates, buildOpenGraphDefaults, buildOgImage } from "@/lib/i18n-seo";
 import { COUNTRY_PACKAGES, COUNTRY_PACKAGE_DESCRIPTIONS } from "@/lib/packages";
 import { PackageIcon } from "@/components/icons/PackageIcons";
 
@@ -31,9 +31,17 @@ export async function generateMetadata(
       "Чем отличаются пакеты «Лучшие места», «Расходы» и «Все включено» на Relocost — сравнение по пунктам, а не только по цене.",
     alternates: buildAlternates("/tariffs", params.locale),
     openGraph: {
+      ...buildOpenGraphDefaults("/tariffs", params.locale),
       title: "Тарифы и пакеты — Relocost",
       description: "Сравнение пакетов доступа к отчетам о стоимости жизни.",
       type: "website",
+      images: [buildOgImage("/tariffs", params.locale, "Relocost — тарифы и пакеты")],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Тарифы и пакеты — Relocost",
+      description: "Сравнение пакетов доступа к отчетам о стоимости жизни.",
+      images: [buildOgImage("/tariffs", params.locale, "Relocost — тарифы и пакеты")],
     },
   };
 }

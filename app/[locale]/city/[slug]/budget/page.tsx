@@ -12,7 +12,7 @@ import { countryIn } from "@/lib/country-prepositional";
 import { getAnchorPrices } from "@/lib/anchor-prices";
 import type { City } from "@/lib/types";
 import { type Locale } from "@/i18n/routing";
-import { buildAlternates } from "@/lib/i18n-seo";
+import { buildAlternates, buildOpenGraphDefaults, buildOgImage } from "@/lib/i18n-seo";
 import { cityName, countryName } from "@/lib/i18n-content";
 import { localizeCity } from "@/lib/content-i18n";
 import { AnchorPrices } from "@/components/city/AnchorPrices";
@@ -98,9 +98,18 @@ export async function generateMetadata(
     // только отдаём поисковику другой адрес как основной.
     alternates: buildAlternates(`/city/${params.slug}`, params.locale),
     openGraph: {
+      // og:url совпадает с canonical (родительская /city/{slug}).
+      ...buildOpenGraphDefaults(`/city/${params.slug}`, params.locale),
       title: `Бюджет ${inCity} 2026`,
       description: `Сколько нужно денег на жизнь ${inCity}: еда, аренда, транспорт, ЖКХ — для одного, пары и семьи.`,
       type: "website",
+      images: [buildOgImage(`/city/${params.slug}`, params.locale, `${city.name_ru} — бюджет | Relocost`)],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `Бюджет в ${city.name_ru} 2026`,
+      description: `Сколько нужно денег на жизнь в ${city.name_ru}: еда, аренда, транспорт, ЖКХ — для одного, пары и семьи.`,
+      images: [buildOgImage(`/city/${params.slug}`, params.locale, `${city.name_ru} — бюджет | Relocost`)],
     },
   };
 }
