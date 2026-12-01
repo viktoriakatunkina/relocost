@@ -164,10 +164,13 @@ export function Calculator({
   slug,
   prices,
   cityName,
+  cityIn,
 }: {
   slug: string;
   prices: Record<PriceCategory, Price[]>;
   cityName: string;
+  /** Предложный падеж с предлогом («в Пекине», «на Бали») — для ru-сообщений. */
+  cityIn?: string;
 }) {
   const t = useTranslations("calculator");
   const categoryLabels: CategoryLabels = useMemo(
@@ -206,7 +209,7 @@ export function Calculator({
         {t("title")}
       </h2>
       <p className="text-brandy/80 text-lg mb-10 max-w-xl text-pretty">
-        {typo(t("subtitle", { city: cityName }))}
+        {typo(t("subtitle", { city: cityName, cityIn: cityIn ?? `в ${cityName}` }))}
       </p>
 
       <div className="grid md:grid-cols-3 gap-3 mb-8">

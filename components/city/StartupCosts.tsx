@@ -23,12 +23,15 @@ function pick(arr: Price[], match: (p: Price) => boolean): Price | undefined {
 export function StartupCosts({
   prices,
   cityName,
+  cityIn,
   slug,
   countrySlug,
   visaFree,
 }: {
   prices: Record<PriceCategory, Price[]>;
   cityName: string;
+  /** Предложный падеж с предлогом («в Пекине», «на Бали») — для ru-сообщений. */
+  cityIn?: string;
   slug: string;
   countrySlug: string | null;
   visaFree: boolean;
@@ -67,7 +70,7 @@ export function StartupCosts({
           {t("title")}
         </h2>
         <p className="text-brandy/80 text-lg mb-8 max-w-2xl text-pretty">
-          {typo(t("subtitle", { city: cityName }))}
+          {typo(t("subtitle", { city: cityName, cityIn: cityIn ?? `в ${cityName}` }))}
         </p>
 
         <div className="relative rounded-3xl bg-surface border hairline p-6 md:p-9 overflow-hidden">

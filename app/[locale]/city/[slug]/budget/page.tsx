@@ -8,6 +8,7 @@ import {
   moscowSecondPerson,
 } from "@/lib/moscow-baseline";
 import { cityIn } from "@/lib/city-prepositional";
+import { countryIn } from "@/lib/country-prepositional";
 import { getAnchorPrices } from "@/lib/anchor-prices";
 import type { City } from "@/lib/types";
 import { type Locale } from "@/i18n/routing";
@@ -83,9 +84,12 @@ export async function generateMetadata(
     `city/[slug]/budget generateMetadata(${params.slug})`,
   );
   if (!city) return {};
+  // R-01: предложный падеж с предлогом («в Пекине», «на Бали»), а не
+  // именительный name_ru («в Пекин»).
+  const inCity = cityIn(params.slug, city.name_ru);
   return {
-    title: `Бюджет семьи в ${city.name_ru} 2026 — сколько нужно денег | Relocost`,
-    description: `Расходы на жизнь в ${city.name_ru} 2026: продукты, аренда, транспорт, ЖКХ. Бюджет для одного, пары и семьи с детьми. Реальные цены и сравнение с Москвой.`,
+    title: `Бюджет семьи ${inCity} 2026 — сколько нужно денег | Relocost`,
+    description: `Расходы на жизнь ${inCity} 2026: продукты, аренда, транспорт, ЖКХ. Бюджет для одного, пары и семьи с детьми. Реальные цены и сравнение с Москвой.`,
     // 2026-10-28 (SEO-аудит, находка №3): canonical указывает на родительскую
     // /city/{slug}, а не на себя. Эта страница — тонкая платная doorway-версия
     // того же контента (бесплатного тут меньше, чем на /city/{slug}), и
@@ -94,8 +98,8 @@ export async function generateMetadata(
     // только отдаём поисковику другой адрес как основной.
     alternates: buildAlternates(`/city/${params.slug}`, params.locale),
     openGraph: {
-      title: `Бюджет в ${city.name_ru} 2026`,
-      description: `Сколько нужно денег на жизнь в ${city.name_ru}: еда, аренда, транспорт, ЖКХ — для одного, пары и семьи.`,
+      title: `Бюджет ${inCity} 2026`,
+      description: `Сколько нужно денег на жизнь ${inCity}: еда, аренда, транспорт, ЖКХ — для одного, пары и семьи.`,
       type: "website",
     },
   };
@@ -129,6 +133,12 @@ export default async function CityBudgetPage(
   const moscowComparison =
     c.slug === "moscow" ? null : cityVsMoscow(prices, moscowBaseline);
   const cityPrepositional = cityIn(c.slug, c.name_ru);
+  // R-01: заголовок/подзаголовки — предложный падеж на ru, «в {имя}» на en/uz.
+  const inCountry =
+    params.locale === "ru"
+      ? countryIn(c.country_slug, c.country_ru)
+      : `в ${c.country_ru}`;
+  const inCity = params.locale === "ru" ? cityPrepositional : `в ${name}`;
   const moscowSecondPersonText = moscowSecondPerson(
     moscowComparison,
     cityPrepositional,
@@ -161,7 +171,7 @@ export default async function CityBudgetPage(
       <section className="max-w-4xl mx-auto px-6 pt-12 pb-2">
         <span className="eyebrow">Расходы и бюджет</span>
         <h1 className="font-serif text-4xl md:text-6xl text-cream leading-[1.05] mt-6 mb-4">
-          Бюджет для жизни в {name} 2026
+          Бюджет для жизни {inCity} 2026
         </h1>
         <p className="text-brandy/80 text-lg max-w-2xl text-pretty">
           Сколько нужно денег одному, паре и семье с детьми — реальные расходы
@@ -174,11 +184,12 @@ export default async function CityBudgetPage(
       <MonthlyBudget
         prices={prices}
         cityName={name}
+        cityIn={inCity}
         slug={c.slug}
         purchaseCount={purchaseCount}
       />
 
-      <Calculator slug={c.slug} prices={prices} cityName={name} />
+      <Calculator slug={c.slug} prices={prices} cityName={name} cityIn={inCity} />
 
       {moscowComparison && (
         <>
@@ -194,6 +205,7 @@ export default async function CityBudgetPage(
           <EarnEquivalent
             slug={c.slug}
             cityName={name}
+            cityIn={inCity}
             avgDiff={moscowComparison.avgDiff}
           />
         </>
@@ -204,8 +216,8 @@ export default async function CityBudgetPage(
       <CrossLinks
         links={[
           { href: `/city/${c.slug}`, label: `${name} — всё о городе` },
-          { href: `/city/${c.slug}/prices`, label: `Все цены в ${name}` },
-          { href: `/country/${c.country_slug}`, label: `Жизнь в ${c.country_ru}` },
+          { href: `/city/${c.slug}/prices`, label: `Все цены ${inCity}` },
+          { href: `/country/${c.country_slug}`, label: `Жизнь ${inCountry}` },
           ...(c.slug !== "moscow"
             ? [{ href: `/compare/${c.slug}-vs-moscow`, label: `${name} или Москва` }]
             : []),

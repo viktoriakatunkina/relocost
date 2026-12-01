@@ -179,6 +179,31 @@ const CASES: Record<string, CountryCase> = {
   usa: { prepositional: "США", accusative: "США", genitive: "США" },
   uzbekistan: { prepositional: "Узбекистане", accusative: "Узбекистан", genitive: "Узбекистана" },
   vietnam: { prepositional: "Вьетнаме", accusative: "Вьетнам", genitive: "Вьетнама", prep: "во" },
+  // 2026-12-01 (SEO-аудит 2026-11-30, R-01): 8 стран каталога были без записи
+  // (см. комментарии выше про известный пробел) — на страницах появлялось
+  // «Переезд в Танзания», «в Монголия». Маврикий и Северный Кипр — острова,
+  // предлог «на».
+  "bosnia-and-herzegovina": {
+    prepositional: "Боснии и Герцеговине",
+    accusative: "Боснию и Герцеговину",
+    genitive: "Боснии и Герцеговины",
+  },
+  "dominican-republic": {
+    prepositional: "Доминиканской Республике",
+    accusative: "Доминиканскую Республику",
+    genitive: "Доминиканской Республики",
+  },
+  ecuador: { prepositional: "Эквадоре", accusative: "Эквадор", genitive: "Эквадора" },
+  mauritius: { prepositional: "Маврикии", accusative: "Маврикий", genitive: "Маврикия", prep: "на" },
+  mongolia: { prepositional: "Монголии", accusative: "Монголию", genitive: "Монголии" },
+  "northern-cyprus": {
+    prepositional: "Северном Кипре",
+    accusative: "Северный Кипр",
+    genitive: "Северного Кипра",
+    prep: "на",
+  },
+  paraguay: { prepositional: "Парагвае", accusative: "Парагвай", genitive: "Парагвая" },
+  tanzania: { prepositional: "Танзании", accusative: "Танзанию", genitive: "Танзании" },
 };
 
 function prepOf(slug: string): string {

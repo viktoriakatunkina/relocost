@@ -31,7 +31,7 @@ export function TripTeaser({ slug, cityName }: { slug: string; cityName: string 
               Первый маршрут бесплатно
             </span>
             <span className="block text-cream font-serif text-2xl md:text-3xl leading-tight text-pretty">
-              Маршруты на день по {cityName}
+              Маршруты на день: {cityName}
             </span>
             <span className="block text-brandy/75 text-sm md:text-base mt-2 leading-relaxed">
               {routes.length} {pluralRoutes(routes.length)}, {totalStops}{" "}

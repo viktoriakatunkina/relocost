@@ -5,12 +5,17 @@ import { withRubHint, RUB_RATE_FOOTNOTE } from "@/lib/currency";
 // #14 + #16: «Работа и удалёнка» — рынок труда, зарплаты, сферы, связь/интернет.
 export function CityWork({
   cityName,
+  cityIn,
   work,
 }: {
   cityName: string;
+  /** Предложный падеж с предлогом: «в Пекине», «на Бали». */
+  cityIn?: string;
   work?: CityContent["work"];
 }) {
   if (!work) return null;
+  // R-01: предложный падеж с предлогом («в Пекине», «на Бали»); без него — «в {cityName}».
+  const where = cityIn ?? `в ${cityName}`;
 
   // Суммы в тексте — в $/€ (как принято на рынке труда), а весь остальной
   // сайт — в ₽. Дописываем рублёвый ориентир прямо рядом с суммой, не убирая
@@ -28,7 +33,7 @@ export function CityWork({
     <section className="max-w-6xl mx-auto px-6 pt-14 md:pt-20">
       <span className="eyebrow">Работа и удалёнка</span>
       <h2 className="font-serif text-3xl md:text-5xl text-cream mt-6 mb-8">
-        Работа в {cityName}
+        Работа {where}
       </h2>
 
       <p className="text-brandy/90 text-lg leading-relaxed max-w-3xl mb-8 text-pretty">

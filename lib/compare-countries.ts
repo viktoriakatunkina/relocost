@@ -180,7 +180,7 @@ export function countryCompareSummary(data: CountryCompareResult): string[] {
   // Разброс внутри стран: часто важнее, чем разница между странами.
   const spread = (s: CountryCompareSide) =>
     s.cost.cheapest && s.cost.priciest && s.cost.cheapest.slug !== s.cost.priciest.slug
-      ? `${countryIn(s.slug, s.name_ru)} — от ${formatRub(s.cost.cheapest.monthly)} в городе ${s.cost.cheapest.name_ru} до ${formatRub(s.cost.priciest.monthly)} в ${s.cost.priciest.name_ru}`
+      ? `${countryIn(s.slug, s.name_ru)} — от ${formatRub(s.cost.cheapest.monthly)} в городе ${s.cost.cheapest.name_ru} до ${formatRub(s.cost.priciest.monthly)} в городе ${s.cost.priciest.name_ru}`
       : null;
   const sa = spread(a);
   const sb = spread(b);

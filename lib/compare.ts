@@ -308,13 +308,13 @@ export function compareFaq(data: CompareResult): CompareFaqItem[] {
     question: `Где жить дешевле — ${a.name_ru} или ${b.name_ru}?`,
     answer: cheaper
       ? `По базовым расходам (аренда, продукты, транспорт, ЖКХ) дешевле ${cheaper}: ориентировочно ${formatRub(Math.min(sumA, sumB))} против ${formatRub(Math.max(sumA, sumB))} в месяц на одного человека по курсу начала 2026 года.`
-      : `Расходы в ${a.name_ru} и ${b.name_ru} сопоставимы — ориентировочно ${formatRub(sumA)} в месяц на одного человека.`,
+      : `Расходы в городах ${a.name_ru} и ${b.name_ru} сопоставимы — ориентировочно ${formatRub(sumA)} в месяц на одного человека.`,
   });
 
   if (rent) {
     items.push({
       question: `Сколько стоит аренда в городах ${a.name_ru} и ${b.name_ru}?`,
-      answer: `Однокомнатная квартира на окраине обходится ориентировочно в ${formatRub(rent.a)} в месяц в городе ${a.name_ru} и ${formatRub(rent.b)} — в ${b.name_ru} (оценка на начало 2026 года).`,
+      answer: `Однокомнатная квартира на окраине обходится ориентировочно в ${formatRub(rent.a)} в месяц в городе ${a.name_ru} и ${formatRub(rent.b)} — в городе ${b.name_ru} (оценка на начало 2026 года).`,
     });
   }
 

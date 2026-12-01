@@ -38,14 +38,23 @@ function scale(budget: RelocationBudget, key: HouseholdPresetKey): number {
 export function CompareRelocation({
   aName,
   bName,
+  aIn,
+  bIn,
   budgetA,
   budgetB,
 }: {
   aName: string;
   bName: string;
+  /** Предложный падеж с предлогом («в Пекине», «на Бали»); без него — «в {имя}». */
+  aIn?: string;
+  bIn?: string;
   budgetA: RelocationBudget;
   budgetB: RelocationBudget;
 }) {
+  // R-01: предложный падеж вместо именительного («в Алматы» из «Алматы» ок,
+  // но «в Белград» вместо «в Белграде» — нет).
+  const whereA = aIn ?? `в ${aName}`;
+  const whereB = bIn ?? `в ${bName}`;
   const [preset, setPreset] = useState<HouseholdPresetKey>("solo");
 
   const totalA = useMemo(() => scale(budgetA, preset), [budgetA, preset]);
@@ -65,7 +74,7 @@ export function CompareRelocation({
         : `на ${pct}% больше`;
 
   // Хук в духе SmartAsset: «Чтобы в B жить как на N ₽ в A, нужно ~M ₽/мес».
-  const hook = `Чтобы в городе ${bName} жить как на ${formatRub(totalA)} в ${aName}, нужно ~${formatRub(totalB)}/мес`;
+  const hook = `Чтобы в городе ${bName} жить как на ${formatRub(totalA)} ${whereA}, нужно ~${formatRub(totalB)}/мес`;
 
   return (
     <section className="max-w-6xl mx-auto px-6 pt-14 md:pt-20">
@@ -75,7 +84,7 @@ export function CompareRelocation({
       </h2>
       <p className="text-brandy/80 text-lg mb-8 max-w-2xl text-pretty">
         {typo(
-          `Выберите состав — базовые бюджеты обоих городов пересчитаются, и Вы увидите, сколько примерно нужно в ${bName} для того же уровня жизни, что в ${aName}.`,
+          `Выберите состав — базовые бюджеты обоих городов пересчитаются, и Вы увидите, сколько примерно нужно ${whereB} для того же уровня жизни, что ${whereA}.`,
         )}
       </p>
 
@@ -126,7 +135,7 @@ export function CompareRelocation({
           {typo(hook)}
         </p>
         <p className="text-brandy/70 mt-2">
-          это {verdict}, чем в {aName}
+          это {verdict}, чем {whereA}
         </p>
 
         <div className="mt-5">

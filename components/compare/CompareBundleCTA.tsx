@@ -57,7 +57,7 @@ export function CompareBundleCTA({ a, b }: { a: CityTarget; b: CityTarget }) {
             {CITY_PAIR_BUDGET_BUNDLE.fullPrice} ₽
           </h3>
           <p className="text-brandy/80 text-sm leading-relaxed">
-            40+ статей расходов по {a.name} и {b.name} одним платежом —
+            40+ статей расходов для городов {a.name} и {b.name} одним платежом —
             экономия {CITY_PAIR_BUDGET_BUNDLE.savings} ₽ по сравнению с
             покупкой каждого города отдельно.
           </p>
@@ -208,11 +208,11 @@ function CompareBundleModal({
             </p>
             <p className="text-brandy/90 text-sm leading-snug flex gap-2">
               <span className="text-copper shrink-0" aria-hidden>•</span>
-              Полный прайс по {a.name} — 40+ статей расходов
+              Полный прайс: {a.name} — 40+ статей расходов
             </p>
             <p className="text-brandy/90 text-sm leading-snug flex gap-2">
               <span className="text-copper shrink-0" aria-hidden>•</span>
-              Полный прайс по {b.name} — 40+ статей расходов
+              Полный прайс: {b.name} — 40+ статей расходов
             </p>
             <p className="text-brandy/90 text-sm leading-snug flex gap-2">
               <span className="text-copper shrink-0" aria-hidden>•</span>

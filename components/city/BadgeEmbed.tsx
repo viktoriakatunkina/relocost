@@ -11,15 +11,20 @@ const BASE = "https://relocost.ru";
 export function BadgeEmbed({
   slug,
   cityName,
+  cityIn,
 }: {
   slug: string;
   cityName: string;
+  /** Предложный падеж с предлогом: «в Пекине», «на Бали». */
+  cityIn?: string;
 }) {
+  // R-01: предложный падеж с предлогом («в Пекине», «на Бали»); без него — «в {cityName}».
+  const where = cityIn ?? `в ${cityName}`;
   const [copied, setCopied] = useState(false);
 
   const badgeSrc = `${BASE}/api/badge/${slug}`;
   const pageUrl = `${BASE}/city/${slug}`;
-  const alt = `Стоимость жизни в ${cityName} — Relocost`;
+  const alt = `Стоимость жизни ${where} — Relocost`;
 
   const snippet = `<a href="${pageUrl}" target="_blank" rel="noopener">\n  <img src="${badgeSrc}" alt="${alt}" width="360" height="90" style="border:0">\n</a>`;
 
@@ -37,7 +42,7 @@ export function BadgeEmbed({
       </h2>
       <p className="text-brandy/80 text-base mb-8 max-w-2xl text-pretty">
         Скопируйте код и вставьте в статью — бейдж автоматически покажет
-        актуальные данные о стоимости жизни в {cityName}.
+        актуальные данные о стоимости жизни {where}.
       </p>
 
       {/* Превью бейджа */}

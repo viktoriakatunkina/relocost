@@ -3,6 +3,8 @@ import { setRequestLocale } from "next-intl/server";
 import { supabase, fetchWithHardTimeout, unwrapOrThrow } from "@/lib/supabase";
 import { getPricesByCity } from "@/lib/prices";
 import { getAnchorPrices } from "@/lib/anchor-prices";
+import { cityIn } from "@/lib/city-prepositional";
+import { countryIn } from "@/lib/country-prepositional";
 import type { City } from "@/lib/types";
 import { type Locale } from "@/i18n/routing";
 import { buildAlternates } from "@/lib/i18n-seo";
@@ -53,16 +55,19 @@ export async function generateMetadata(
     `city/[slug]/prices generateMetadata(${params.slug})`,
   );
   if (!city) return {};
+  // R-01: предложный падеж с предлогом («в Пекине», «на Бали»), а не
+  // именительный name_ru («в Пекин»).
+  const inCity = cityIn(params.slug, city.name_ru);
   return {
-    title: `Цены в ${city.name_ru} 2026 — молоко, хлеб, бензин, кофе, аренда | Relocost`,
-    description: `Сколько стоят продукты, аренда, транспорт и услуги в ${city.name_ru} в 2026 году. Цены на молоко, хлеб, кофе, бензин, билет в кино и ЖКХ — актуальные данные.`,
+    title: `Цены ${inCity} 2026 — молоко, хлеб, бензин, кофе, аренда | Relocost`,
+    description: `Сколько стоят продукты, аренда, транспорт и услуги ${inCity} в 2026 году. Цены на молоко, хлеб, кофе, бензин, билет в кино и ЖКХ — актуальные данные.`,
     // 2026-10-28 (SEO-аудит, находка №3): canonical на родительскую
     // /city/{slug} вместо себя — та же логика, что в budget/page.tsx рядом
     // (см. комментарий там). Платный/бесплатный объём контента не меняем.
     alternates: buildAlternates(`/city/${params.slug}`, params.locale),
     openGraph: {
-      title: `Цены в ${city.name_ru} 2026`,
-      description: `Продукты, аренда, транспорт и услуги в ${city.name_ru} — актуальные цены 2026 года.`,
+      title: `Цены ${inCity} 2026`,
+      description: `Продукты, аренда, транспорт и услуги ${inCity} — актуальные цены 2026 года.`,
       type: "website",
     },
   };
@@ -91,6 +96,13 @@ export default async function CityPricesPage(
     getGlobalPurchaseCount(),
   ]);
   const anchorItems = getAnchorPrices(prices);
+  // R-01: предложный падеж на ru, «в {имя}» на en/uz.
+  const inCountry =
+    params.locale === "ru"
+      ? countryIn(c.country_slug, c.country_ru)
+      : `в ${c.country_ru}`;
+  const inCity =
+    params.locale === "ru" ? cityIn(c.slug, c.name_ru) : `в ${name}`;
 
   return (
     <main id="main-content" tabIndex={-1} className="pb-36 md:pb-24">
@@ -106,7 +118,7 @@ export default async function CityPricesPage(
       <section className="max-w-4xl mx-auto px-6 pt-12 pb-2">
         <span className="eyebrow">База цен 2026</span>
         <h1 className="font-serif text-4xl md:text-6xl text-cream leading-[1.05] mt-6 mb-4">
-          Цены в {name} 2026
+          Цены {inCity} 2026
         </h1>
         <p className="text-brandy/80 text-lg max-w-2xl text-pretty">
           Продукты, аренда, транспорт и услуги — актуальные данные. Диапазон
@@ -121,8 +133,8 @@ export default async function CityPricesPage(
       <CrossLinks
         links={[
           { href: `/city/${c.slug}`, label: `${name} — всё о городе` },
-          { href: `/city/${c.slug}/budget`, label: `Бюджет семьи в ${name}` },
-          { href: `/country/${c.country_slug}`, label: `Жизнь в ${c.country_ru}` },
+          { href: `/city/${c.slug}/budget`, label: `Бюджет семьи ${inCity}` },
+          { href: `/country/${c.country_slug}`, label: `Жизнь ${inCountry}` },
           ...(c.slug !== "moscow"
             ? [{ href: `/compare/${c.slug}-vs-moscow`, label: `${name} или Москва` }]
             : []),
