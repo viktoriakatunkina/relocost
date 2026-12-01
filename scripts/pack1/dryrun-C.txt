@@ -1,0 +1,229 @@
+DRY-RUN — ничего не пишется в базу (для записи нужен флаг --apply)
+Читаю blog_posts (постранично, последовательно)…
+Статей: 5312 (опубликовано 2251); городов: 286; стран: 104; подборок: 13; редиректов блога: 1025
+
+Опубликованных статей просмотрено: 2251; внутренних/внешних ссылок разобрано: 14891
+Статей затронуто: 384; ссылок будет заменено: 595 (уникальных пар «было→стало»: 137)
+Битых ссылок без цели (не правятся): 61 уникальных URL, в 110 статьях
+
+Примеры «было → стало» (5):
+  /blog/pereezd-pensionerov-za-granicu
+    → /blog/kuda-pereekhat-pensioneru-sravnenie-gorodov-2026   [blog-redirects: pereezd-pensionerov-za-granicu → kuda-pereekhat-pensioneru-sravnenie-gorodov-2026; вхождений: 7; пример: almaty-vozvratnaya-migratsiya-iz-es]
+  /blog/tbilisi-it-specialist-rebenok-shkola-900-euro
+    → /blog/tbilisi-s-rebenkom-opyt-it-spetsialista   [blog-redirects: tbilisi-it-specialist-rebenok-shkola-900-euro → tbilisi-s-rebenkom-opyt-it-spetsialista; вхождений: 4; пример: tel-aviv-do-i-posle-2023-15000-shekel]
+  /compare/tashkent-vs-almaty
+    → /compare/almaty-vs-tashkent   [proxy.ts: неканонический порядок пары → 308; вхождений: 1; пример: tashkent-ili-almaty-2027]
+  /blog/chernogoria-ili-serbiya-2026
+    → /blog/serbiya-ili-chernogoriya-2026   [blog-redirects: chernogoria-ili-serbiya-2026 → serbiya-ili-chernogoriya-2026; вхождений: 6; пример: byudzhet-pereezda-50000-rubley]
+  /blog/kak-otkryt-schet-v-zarubezhnom-banke-2026
+    → /blog/gde-proshche-otkryt-schet-reyting-stran-2026   [blog-redirects: kak-otkryt-schet-v-zarubezhnom-banke-2026 → gde-proshche-otkryt-schet-reyting-stran-2026; вхождений: 65; пример: kak-pereekhat-v-split-2026]
+
+Все уникальные замены:
+  /blog/pereezd-pensionerov-za-granicu → /blog/kuda-pereekhat-pensioneru-sravnenie-gorodov-2026  (×7)
+  /blog/tbilisi-it-specialist-rebenok-shkola-900-euro → /blog/tbilisi-s-rebenkom-opyt-it-spetsialista  (×4)
+  /compare/tashkent-vs-almaty → /compare/almaty-vs-tashkent  (×1)
+  /blog/chernogoria-ili-serbiya-2026 → /blog/serbiya-ili-chernogoriya-2026  (×6)
+  /blog/kak-otkryt-schet-v-zarubezhnom-banke-2026 → /blog/gde-proshche-otkryt-schet-reyting-stran-2026  (×65)
+  /blog/medicinskaya-strahovka-za-granitsey-2026 → /blog/medicinskaya-strahovka-za-rubezhom  (×54)
+  /blog/ispaniya-ili-portugaliya-2026 → /blog/ispaniya-vs-portugaliya-dlya-pereezda-2026  (×8)
+  /blog/nalogi-dlya-udalenshika-iz-rossii-2026 → /blog/rabota-udalenno-za-rubezhom-2026  (×46)
+  /blog/luchshie-strany-dlya-udalennoy-raboty-2026 → /blog/top10-stran-dlya-udalennoy-raboty-2026  (×7)
+  /blog/bali-changu-frilanser-dizayner-1400 → /blog/bali-changu-frilanser-vizaran-opyt  (×2)
+  /blog/pereezd-v-polshu-dlya-rossiyan-2026 → /blog/zhizn-v-varshave-2026  (×5)
+  /blog/almaty-ili-tashkent-2026 → /blog/tashkent-ili-almaty-2027  (×3)
+  /blog/almaty-vozvrat-iz-es-450-tenge → /blog/almaty-vozvratnaya-migratsiya-iz-es  (×4)
+  /blog/zhizn-na-kipre-dlya-rossiyan → /blog/kipr-vnzh-limassol-nikosia-2026  (×7)
+  /blog/meditsinskaya-strakhovka-dlya-pereezda-2026 → /blog/medicinskaya-strahovka-za-rubezhom  (×1)
+  /list/razvedka-pered-pereezdom → /blog/probnaya-poezdka-pered-pereezdom-chek-list-2026  (×6)
+  /blog/pereezd-s-sobakey-za-granitsu-2026 → /blog/domashnie-zhivotnye-pri-pereezde  (×8)
+  /blog/apostil-na-dokumenty-2026 → /blog/apostil-dokumentov-dlya-pereezda-2026  (×6)
+  /blog/zhizn-vo-vietname-danang-hcmc-2026 → /blog/pereezd-vo-vetnam-hanoy-vs-hochimin-2026  (×1)
+  /blog/kak-poluchit-vid-na-zhitelstvo-v-gruzii → /blog/vnzh-gruzii-2026-novye-pravila  (×7)
+  /blog/schet-v-banke-za-rubezhom-2026 → /blog/gde-proshche-otkryt-schet-reyting-stran-2026  (×2)
+  /blog/pereezd-v-chernogoriu-2026 → /blog/zhizn-v-chernogorii-kotor-tivat-2026  (×6)
+  /blog/tailand-vs-vietnam-dlya-pereezda-2026 → /blog/tailand-vs-vietnam  (×1)
+  /blog/pereezd-vo-vetnam-dlya-rossiyan-2026 → /blog/pereezd-vo-vetnam-hanoy-vs-hochimin-2026  (×3)
+  /blog/malaysia-my-second-home-mm2h-2026 → /blog/malaysiya-mm2h-vtoraya-rodina-2026  (×1)
+  /compare/minsk-vs-astana → /compare/astana-vs-minsk  (×1)
+  /blog/gruziya-ili-serbiya-2026 → /blog/serbia-vs-georgia  (×2)
+  /blog/tbilisi-rayony-zhizn-2026 → /blog/zhizn-v-tbilisi-2026  (×2)
+  /blog/kroaciya-dubrovnik-split-2026 → /blog/zhizn-v-horvatii-dlya-rossiyan-2026  (×5)
+  /blog/nalog-na-samozanyatost-za-granitsey-2026 → /blog/nalogi-ip-samozanyatogo-pereezd-za-rubezh-2026  (×6)
+  /blog/perevod-deneg-za-granitsu-2026 → /blog/kak-perevesti-dengi-iz-rossii-za-granitsu-2026  (×10)
+  /blog/schet-v-banke-kazahstana-2026 → /blog/kak-otkryt-schet-v-banke-kazakhstana-2026  (×4)
+  /blog/kak-rabotat-udalenno-iz-za-rubezha → /blog/rabota-udalenno-za-rubezhom-2026  (×2)
+  /blog/vnzh-v-bolgarii → /blog/vnzh-bolgarii-2026  (×7)
+  /blog/schet-v-banke-armenii-2026 → /blog/otkryt-schet-v-banke-armenii-2026  (×6)
+  /blog/bankovskiy-schet-nerezdenta-rossii-2026 → /blog/gde-proshche-otkryt-schet-reyting-stran-2026  (×8)
+  /blog/sberezhenie-pensia-za-rubezhom-2026 → /blog/kak-perevesti-pensiyu-za-granitsu-2026  (×2)
+  /blog/vnzh-v-chernogorii → /blog/zhizn-v-chernogorii-kotor-tivat-2026  (×1)
+  /blog/kak-perevesti-dengi-za-granicu-2025 → /blog/kak-perevesti-dengi-iz-rossii-za-granitsu-2026  (×2)
+  /blog/nalogovoe-rezidentstvo-pri-pereezde-2026 → /blog/dvojnoe-nalogooblozhenie-pri-relokazii-2026  (×2)
+  /blog/tailand-ili-vietnam-2026 → /blog/tailand-vs-vietnam  (×7)
+  /blog/kak-vybrat-mezhdunarodnuyu-meditsinskuyu-strakhovku → /blog/medicinskaya-strahovka-za-rubezhom  (×8)
+  /blog/vnzh-serbii-dlya-rossiyan-2026 → /blog/pereezd-v-serbiyu-belgrad-dokumenty-2026  (×2)
+  /blog/otkryt-biznes-v-gruzii-dlya-rossiyan-2026 → /blog/kak-otkryt-ip-v-gruzii-rossiyane  (×6)
+  /blog/apostil-i-legalizatsiya-dokumentov-2026 → /blog/apostil-dokumentov-dlya-pereezda-2026  (×9)
+  /blog/perevozka-pitomtsa-za-granitsu-2026 → /blog/domashnie-zhivotnye-pri-pereezde  (×7)
+  /blog/vnzh-gruzii-2026 → /blog/vnzh-gruzii-2026-novye-pravila  (×12)
+  /blog/kak-otkryt-inostranny-schet-iz-rossii-2026 → /blog/gde-proshche-otkryt-schet-reyting-stran-2026  (×3)
+  /blog/kak-pereekhat-v-limassol-2026 → /blog/kipr-vnzh-limassol-nikosia-2026  (×5)
+  /blog/pereezd-v-argentinu-dlya-rossiyan-2026 → /blog/pereezd-v-yuzhnuyu-ameriku-argentina-2026  (×3)
+  /blog/malaiziya-kuala-lumpur-pereezd → /blog/zhizn-v-malajzii-dlya-rossiyan-2026  (×2)
+  /blog/vnzh-v-serbii → /blog/pereezd-v-serbiyu-belgrad-dokumenty-2026  (×4)
+  /blog/gruziya-ili-armeniya-2026 → /blog/gruziya-vs-armeniya-sravnenie-pereezd-2026  (×2)
+  /blog/abu-dhabi-ili-dubai → /blog/dubai-ili-abu-dhabi-2026  (×8)
+  /blog/kak-perevezti-veshchi-za-granitsu-2026 → /blog/kak-perevezti-veshi-za-granicu  (×4)
+  /blog/vid-na-zhitelstvo-v-gruzii-2026 → /blog/vnzh-gruzii-2026-novye-pravila  (×3)
+  /blog/vnzh-kipr → /blog/kipr-vnzh-limassol-nikosia-2026  (×2)
+  /blog/zhizn-v-chernogorii-dlya-rossiyan → /blog/zhizn-v-chernogorii-kotor-tivat-2026  (×1)
+  /blog/vnzh-chernogorii-2026 → /blog/zhizn-v-chernogorii-kotor-tivat-2026  (×15)
+  /blog/pereezd-s-domashnimi-zhivotnymi-v-es-2026 → /blog/domashnie-zhivotnye-pri-pereezde  (×1)
+  /blog/finlyandiya-dlya-rossiyan-zhizn-2026 → /blog/finlyandiya-vizy-rabota-pereezd-2026  (×1)
+  /blog/pereezd-v-kipr-2026 → /blog/kipr-vnzh-limassol-nikosia-2026  (×1)
+  /blog/otkryt-bank-v-gruzii → /blog/schet-v-banke-gruzii-2026  (×4)
+  /blog/berlin-zhizn-bez-nemetskogo-realnye-rashody → /blog/berlin-bez-nemetskogo-2400-euro  (×5)
+  /blog/kak-borotsya-s-odinochestvom-za-rubezhom-2026 → /blog/adaptatsiya-i-kulturnyy-shok-2026  (×1)
+  /blog/kuda-pereekhat-s-detmi-2026 → /blog/kak-pereekhat-s-semey-za-rubezh-2026  (×4)
+  /blog/obrazovanie-detey-za-granitsey-2026 → /blog/shkoly-za-rubezhom-dlya-rossiyan-2026  (×7)
+  /blog/pereezd-v-serbiu-iz-rossii-2026 → /blog/pereezd-v-serbiyu-belgrad-dokumenty-2026  (×3)
+  /blog/vozmozhnye-riski-udalennoi-raboty → /blog/rabota-udalenno-za-rubezhom-2026  (×3)
+  /blog/chernogoriya-dlya-pereezda → /blog/zhizn-v-chernogorii-kotor-tivat-2026  (×4)
+  /blog/kak-poluchit-vnzh-evropy-cherez-investicii-2026 → /blog/golden-visa-ispaniya-gretsiya-investitsii-2026  (×1)
+  /blog/otkryt-schet-v-banke-serbii-2026-nyuansy-dlya-rossiyan → /blog/kak-otkryt-schet-v-banke-serbii-2026  (×1)
+  /blog/pereezd-v-serbiju-2026 → /blog/pereezd-v-serbiyu-belgrad-dokumenty-2026  (×1)
+  /blog/pereezd-v-kolumbiyu-dlya-rossiyan-2026 → /blog/pereezd-v-kolumbiyu-medellin-bogota-2026  (×5)
+  /blog/perevoz-zhivotnyh-za-granicu-2026 → /blog/domashnie-zhivotnye-pri-pereezde  (×1)
+  /blog/kak-pereekhat-s-rebenkom-za-rubezh-2026 → /blog/kak-pereekhat-s-semey-za-rubezh-2026  (×1)
+  /blog/pereezd-v-chernogoriyu-2026 → /blog/zhizn-v-chernogorii-kotor-tivat-2026  (×3)
+  /blog/vnzh-serbii-2026 → /blog/pereezd-v-serbiyu-belgrad-dokumenty-2026  (×6)
+  /blog/prodat-kvartiru-v-rossii-pri-pereezde-2026 → /blog/kvartira-pri-pereezde-sdat-prodat-ostavit-2026  (×1)
+  /blog/udalennaya-rabota-iz-rossiyskoy-kompanii-za-rubezhom-2026 → /blog/rabota-udalenno-za-rubezhom-2026  (×1)
+  /blog/psikhologiya-pereezda → /blog/adaptatsiya-i-kulturnyy-shok-2026  (×3)
+  /blog/tbilisi-ili-yerevan-2026 → /blog/erevan-ili-tbilisi  (×4)
+  /blog/luchshie-strany-dlya-pensionerov-2026 → /blog/kuda-pereekhat-pensioneru-sravnenie-gorodov-2026  (×2)
+  /blog/vid-na-zhitelstvo-v-armenii → /blog/pereezd-v-armeniyu-2026-vnzh-nalogi-banki  (×2)
+  /blog/pereezd-s-detmi → /blog/kak-pereekhat-s-semey-za-rubezh-2026  (×6)
+  /blog/vnzh-armenii-2026 → /blog/pereezd-v-armeniyu-2026-vnzh-nalogi-banki  (×10)
+  /blog/samozanyatyi-za-rubezhom → /blog/nalogi-ip-samozanyatogo-pereezd-za-rubezh-2026  (×3)
+  /blog/nalog-na-udalenku-za-rubezhom → /blog/rabota-udalenno-za-rubezhom-2026  (×3)
+  /compare/yerevan-vs-almaty → /compare/almaty-vs-yerevan  (×1)
+  /blog/perevod-deneg-za-rubezh-iz-rossii-sposoby-2026 → /blog/kak-perevesti-dengi-iz-rossii-za-granitsu-2026  (×1)
+  /blog/pereezd-v-oae-dlya-rossiyan-2026 → /blog/oae-dubai-abu-dhabi-it-golden-visa-2026  (×6)
+  /blog/pensiya-za-rubezhom-kak-poluchat-2026 → /blog/kak-perevesti-pensiyu-za-granitsu-2026  (×2)
+  /blog/nalogi-ip-samozanyatyh-pri-pereezde-2026 → /blog/nalogi-ip-samozanyatogo-pereezd-za-rubezh-2026  (×2)
+  /blog/pensiya-za-rubezhom-dlya-rossiyan-2026 → /blog/kak-perevesti-pensiyu-za-granitsu-2026  (×3)
+  /blog/meditsinskaya-strakhovka-za-rubezhom-2026 → /blog/medicinskaya-strahovka-za-rubezhom  (×2)
+  /blog/turtsiya-vs-gruziya → /blog/turtsiya-ili-gruziya-2026  (×2)
+  /blog/tbilisi-ili-erevan-2026 → /blog/erevan-ili-tbilisi  (×2)
+  /blog/pereezd-v-estoniyu-dlya-rossiyan-2026 → /blog/estoniya-e-rezidentstvo-pereezd-it-2026  (×1)
+  /blog/bangkok-tsifrovoy-kochevnik-1100-dollar → /blog/bangkok-tsifrovoy-kochevnik-rabochie-vizy  (×5)
+  /compare/tbilisi-vs-dubai → /compare/dubai-vs-tbilisi  (×1)
+  /blog/dokumenty-dlya-pereezda-notarialnye-perevody-2026 → /blog/apostil-dokumentov-dlya-pereezda-2026  (×1)
+  /blog/pereezd-s-detmi-za-rubezh-2026 → /blog/kak-pereekhat-s-semey-za-rubezh-2026  (×4)
+  /blog/uzregistratsiya-dlya-rossiyan-2026 → /blog/registratsiya-v-uzbekistane-dlya-rossiyan-2026  (×2)
+  /blog/pereezd-na-kipr-dlya-rossiyan-2026 → /blog/kipr-vnzh-limassol-nikosia-2026  (×2)
+  /blog/kak-perevesti-rebenka-v-shkolu-za-rubezhom → /blog/shkoly-za-rubezhom-dlya-rossiyan-2026  (×3)
+  /blog/zagreb-split-horvatia-dlya-pereezda-2026 → /blog/zhizn-v-horvatii-dlya-rossiyan-2026  (×1)
+  /blog/kak-otkryt-ip-za-rubezhom-2026 → /blog/kak-otkryt-ip-za-granitsey-2026  (×4)
+  /blog/pereezd-v-singapur-2026 → /blog/singapur-it-tech-pass-employment-pass-2026  (×1)
+  /blog/oformit-meditsinskuyu-strakhovku-za-rubezhom → /blog/medicinskaya-strahovka-za-rubezhom  (×5)
+  /blog/meditsinskoe-strahovanie-za-rubezhom-2026 → /blog/medicinskaya-strahovka-za-rubezhom  (×1)
+  /blog/pensionnaya-sistema-za-rubezhom-2026 → /blog/kak-perevesti-pensiyu-za-granitsu-2026  (×1)
+  /blog/bank-schet-za-rubezhom-kak-otkryt-2026 → /blog/gde-proshche-otkryt-schet-reyting-stran-2026  (×1)
+  /blog/pereezd-v-kazahstan-2026 → /blog/almaty-vs-astana-2026  (×1)
+  /compare/istanbul-vs-antalya → /compare/antalya-vs-istanbul  (×1)
+  /compare/ulcinj-vs-budva → /compare/budva-vs-ulcinj  (×1)
+  /compare/ulcinj-vs-bar → /compare/bar-vs-ulcinj  (×1)
+  /blog/kak-pereekhat-v-shveytsariyu-zurich-2026 → /blog/shveytsariya-tsyurikh-it-pereezd-2026  (×1)
+  /blog/zhizn-na-bali-dlya-rossiyan-2026 → /blog/zhizn-na-bali-2026  (×2)
+  /compare/hoi-an-vs-da-nang → /compare/da-nang-vs-hoi-an  (×1)
+  /blog/pereezd-v-tailand-2026 → /blog/bangkok-vs-chiangmai-gde-luchshe-2026  (×2)
+  /city/chiangmai → /city/chiang-mai  (×3)
+  /blog/pensionnye-nakopleniya-pri-pereezde-2026 → /blog/kak-perevesti-pensiyu-za-granitsu-2026  (×1)
+  /blog/deti-za-granicey-shkoly-sadiki-medicina-2026 → /blog/kak-pereekhat-s-semey-za-rubezh-2026  (×1)
+  /blog/kak-otkryt-bank-za-rubezhom-2026 → /blog/gde-proshche-otkryt-schet-reyting-stran-2026  (×1)
+  /blog/phuket-vs-bali → /blog/bali-ili-phuket-2026  (×1)
+  /blog/gruziya-vs-armeniya-sravnenie-2026 → /blog/gruziya-vs-armeniya-sravnenie-pereezd-2026  (×1)
+  /blog/limasson-kipr-dlya-pereezda-2026 → /blog/kipr-vnzh-limassol-nikosia-2026  (×1)
+  /blog/pereezd-v-armeniyu-2026 → /blog/pereezd-v-armeniyu-2026-vnzh-nalogi-banki  (×1)
+  /blog/meditsinskaya-strahovka-za-rubezhom → /blog/medicinskaya-strahovka-za-rubezhom  (×1)
+  /blog/nostrifikatsiya-diploma-za-rubezhom-2026 → /blog/nostrifikatsiya-diploma-za-granitsey-2026  (×1)
+  /blog/psikhologicheskaya-adaptatsiya-pri-pereezde-2026 → /blog/adaptatsiya-i-kulturnyy-shok-2026  (×1)
+  /blog/tailand-chiang-may-it-2026 → /blog/bangkok-vs-chiangmai-gde-luchshe-2026  (×1)
+  /blog/kanada-toronto-vankuver-it-2026 → /blog/emigraciya-v-kanadu-dlya-rossiyan  (×1)
+  /blog/pereezd-s-koshkoy-za-granitsu-2026 → /blog/domashnie-zhivotnye-pri-pereezde  (×1)
+  /blog/arenda-zhilya-za-rubezhom-udalenno-2026 → /blog/kak-snyat-kvartiru-za-granitsey-2026  (×1)
+  /blog/budapesht-pensionery-1100-euro → /blog/budapesht-pensionery-meditsina-byudzhet  (×1)
+  /blog/semya-s-detmi-kuby-strana-dlya-pereezda-2026 → /blog/kak-pereekhat-s-semey-za-rubezh-2026  (×1)
+
+Битые без цели (61) → scripts/pack1/broken-links-needs-decision.txt:
+  /blog/kak-otkryt-schet-v-banke-armenii-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/otkryt-schet-v-banke-armenii-2026, /blog/kak-otkryt-schet-v-banke-serbii-2026, /blog/kak-otkryt-schet-v-banke-kazakhstana-2026 | статей: 25: schet-v-banke-uzbekistana-2026, pereezd-v-armeniyu-2026-vnzh-nalogi-banki, kak-vezti-dengi-pri-pereezde-2026, kak-perevesti-dengi-za-granicu-2026, brokerskiy-schet-za-granitsey-2026, kak-otpravit-denezhnyy-perevod, swift-perevody-dlya-relokanta-2026, schet-v-banke-oae-2026, …
+  /blog/pereezd-v-germaniyu-dlya-rossiyan-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/pereezd-v-avstraliyu-dlya-rossiyan-2026, /blog/pereezd-v-indiyu-dlya-rossiyan-2026, /blog/pereezd-na-maltu-dlya-rossiyan-2026 | статей: 14: germaniya-vs-polsha-dlya-pereezda-2026, praga-dlya-pereezda-iz-rossii-2026, pereezd-v-belgiyu-dlya-rossiyan-2026, pereezd-v-avstriyu-dlya-rossiyan-2026, gambourg-dlya-pereezda-2026, pereezd-v-irlandiyu-dlya-rossiyan-2026, rabota-programmista-za-rubezhom-2026, niderlandy-gaaga-eindhoven-dlya-pereezda-2026, …
+  /city/ho-chi-minh-city | города с таким slug нет в cities → 404 | кандидаты: ho-chi-minh | статей: 10: kak-pereekhat-v-danang-2026, nha-trang-dlya-pereezda, da-nang-vietnam-pereezd, pereezd-v-kambodzhu-2026, kak-pereekhat-v-hoshimin-2026, aziya-vs-evropa-gde-luchshe-zhit-rossiyaninu-2026, hoi-an-zhizn-ceny, kak-pereekhat-v-nyachang-2026, …
+  /blog/pereezd-v-gruziyu-dlya-rossiyan-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/pereezd-v-avstraliyu-dlya-rossiyan-2026, /blog/pereezd-v-indiyu-dlya-rossiyan-2026, /blog/pereezd-na-maltu-dlya-rossiyan-2026 | статей: 5: dostoprimechatelnosti-tbilisi-dlya-zhiteley-2026, deshevye-strany-evropy-dlya-zhizni-rossiyan-2026, kak-otkryt-biznes-za-rubezhom-2026, reiting-stran-dlya-pereezda-iz-rossii-2026, dubai-dlya-frilansera-2026
+  /blog/pereezd-v-serbiyu-dlya-rossiyan-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/pereezd-v-avstraliyu-dlya-rossiyan-2026, /blog/pereezd-v-indiyu-dlya-rossiyan-2026, /blog/pereezd-na-maltu-dlya-rossiyan-2026 | статей: 4: pmzh-grazhdanstvo-za-investitsii-2026, deshevye-strany-evropy-dlya-zhizni-rossiyan-2026, luchshie-rayony-belgrada-dlya-expat-2026, pereezd-v-vengriyu-dlya-rossiyan-2026
+  /blog/kak-pereekhat-v-nemiyu-berlin-myunhen-2026 | редирект kak-pereekhat-v-nemiyu-berlin-myunhen-2026 → kak-pereekhat-v-nemiyu-berlin-myunkhen-2026, но цель не опубликована/не существует (404 после редиректа) | кандидаты: /blog/kak-pereekhat-v-myunkhen-2026 | статей: 3: stoimost-zhizni-v-kelne-2026, stoimost-zhizni-v-myunhene-2026, stoimost-zhizni-v-dyusseldorfe-2026
+  /city | индекса /city нет (в app/[locale]/city только [slug]) → 404 | кандидаты: /search, /countries | статей: 3: investitsii-za-rubezhom-s-nulia-2026, kak-najti-arend-zhile-za-rubezhom-2026, kak-sdat-kvartiru-v-moskve-nahodyas-za-rubezhom
+  /blog/nalogi-ip-pri-pereezde-za-rubezh-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/kak-platit-nalogi-pri-pereezde-za-rubezh-2026, /blog/nalogi-ip-samozanyatogo-pereezd-za-rubezh-2026, /blog/oshibki-pri-pereezde-za-rubezh-2026 | статей: 3: likvidatsiya-ip-v-rossii-pri-pereezde-2026, zachem-vykhodit-iz-nalogovogo-rezidentstva-rossii-2026, otkryt-biznes-v-armenii-dlya-rossiyan-2026
+  /blog/pereezd-v-ispaniyu-dlya-rossiyan-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/pereezd-v-ispaniyu-2026, /blog/pereezd-v-avstraliyu-dlya-rossiyan-2026, /blog/pereezd-v-indiyu-dlya-rossiyan-2026 | статей: 2: arenda-zhilya-v-ispanii-dlya-rossiyan-2026, lisabon-dlya-pereezda-iz-rossii-2026
+  /blog/it-v-gruzii-dlya-rossiyan-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/zhizn-v-gruzii-dlya-rossiyan-2026, /blog/skolko-rossiyan-v-gruzii-2026-statistika | статей: 2: luchshie-rayony-tbilisi-dlya-expat-2026, pereezd-aytishnika-za-rubezh-2026
+  /blog/pereezd-v-portugaliyu-dlya-rossiyan-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/pereezd-v-portugaliyu-2026, /blog/pereezd-v-avstraliyu-dlya-rossiyan-2026, /blog/pereezd-v-indiyu-dlya-rossiyan-2026 | статей: 2: pereezd-pozhilogo-cheloveka-za-rubezh-2026, pereezd-v-gretsiyu-dlya-rossiyan-2026
+  /country | индекса /country нет (в app/[locale]/country только [slug]) → 404 | кандидаты: /countries | статей: 2: emigratsiya-iz-rossii-2026-poshagovyj-plan, nalogi-pri-relokazii-rossiyanin-2026
+  /blog/psihologiya-pereezda-za-rubezh-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/cheklisty-pereezda-za-rubezh, /blog/byudzhet-pereezda-za-rubezh-2026, /blog/minimalny-byudzhet-pereezda-za-rubezh-2026 | статей: 2: pereezd-odinochki-bez-semi-2026, kak-vyuchit-yazyk-pri-pereezde-2026
+  /city/marrakech | города с таким slug нет в cities → 404 | кандидаты: — | статей: 2: pereezd-v-marokko-dlya-rossiyan-2026, zhizn-v-marokko-dlya-rossiyan-2026
+  /blog/tbilisi-vs-erevan-sravnenie-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/antalya-vs-tbilisi, /blog/baku-vs-tbilisi-2026, /blog/tbilisi-vs-bali | статей: 1: luchshie-rayony-tbilisi-dlya-expat-2026
+  /blog/kak-pereekhat-v-nemiyu-berlin-myunkhen-2026 | статья существует, но снята с публикации (published=false) → 404 | кандидаты: /blog/kak-pereekhat-v-myunkhen-2026 | статей: 1: kak-pereekhat-v-myunkhen-2026
+  /blog/kak-pereekhat-v-ssha-nyu-york-2026 | статья существует, но снята с публикации (published=false) → 404 | кандидаты: /blog/kak-pereekhat-v-ssha-bez-h1b-2026, /blog/kak-pereekhat-v-ssha-iz-rossii-2026, /blog/kak-pereekhat-v-ssha-step-by-step-2026 | статей: 1: stoimost-zhizni-v-nyu-yorke-2026
+  /city/ekaterinburg | города с таким slug нет в cities → 404 | кандидаты: — | статей: 1: zhizn-v-kazani-2026-stoit-li-pereezzhat
+  /blog/vnzh-portugaliyi-d7-dlya-rossiyan-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/vnzh-chehii-dlya-rossiyan-2026, /blog/vnzh-korei-dlya-rossiyan-2026, /blog/vnzh-niderlandov-dlya-rossiyan-2026 | статей: 1: pmzh-grazhdanstvo-za-investitsii-2026
+  /blog/germaniya-vs-polsha-pereezd-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/germaniya-vs-polsha-dlya-pereezda-2026, /blog/izrail-vs-germaniya-pereezd-it-2026 | статей: 1: vena-avstriya-dlya-pereezda-2026
+  /blog/lissabon-dlya-pereezda-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/lissabon-vs-barselona-dlya-pereezda-2026 | статей: 1: madeira-digital-nomad-village-2026
+  /blog/porto-dlya-pereezda-2026 | статьи с таким slug нет → 404 | кандидаты: — | статей: 1: madeira-digital-nomad-village-2026
+  /blog/kak-pereekhat-v-avstraliyu-sidney-2026 | редирект kak-pereekhat-v-avstraliyu-sidney-2026 → kak-pereekhat-v-avstpaliyu-sidnej-2026, но цель не опубликована/не существует (404 после редиректа) | кандидаты: /blog/kak-pereekhat-v-venezuela-2026, /blog/kak-pereekhat-v-split-2026, /blog/kak-pereekhat-v-madrid-2026 | статей: 1: stoimost-zhizni-v-sidnee-2026
+  /belgrad-ili-budapesht-2026 | корневой путь без /blog/ → 404 | кандидаты: /blog/belgrad-ili-budapesht-2026 | статей: 1: deshevaya-zhizn-v-evrope-dlya-rossiyanina-2026
+  /kak-pereekhat-v-belgrad-2026 | корневой путь без /blog/ → 404 | кандидаты: /blog/kak-pereekhat-v-belgrad-2026 | статей: 1: deshevaya-zhizn-v-evrope-dlya-rossiyanina-2026
+  /tirana-samyy-deshevyy-evropa-750-euro | корневой путь без /blog/ → 404 | кандидаты: /blog/tirana-samyy-deshevyy-evropa-750-euro | статей: 1: deshevaya-zhizn-v-evrope-dlya-rossiyanina-2026
+  /blog/porto-dlya-pereezda-iz-rossii-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/milan-dlya-pereezda-iz-rossii-2026, /blog/praga-dlya-pereezda-iz-rossii-2026, /blog/krakow-dlya-pereezda-iz-rossii-2026 | статей: 1: lisabon-dlya-pereezda-iz-rossii-2026
+  /blog/pereezd-v-italiyu-dlya-rossiyan-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/pereezd-v-avstraliyu-dlya-rossiyan-2026, /blog/pereezd-v-indiyu-dlya-rossiyan-2026, /blog/pereezd-na-maltu-dlya-rossiyan-2026 | статей: 1: lisabon-dlya-pereezda-iz-rossii-2026
+  /blog/integratsiya-v-mestnoe-obshchestvo-posle-pereezda-2026 | статьи с таким slug нет → 404 | кандидаты: — | статей: 1: kak-izuchit-inostrannyy-yazyk-pri-pereezde-2026
+  /blog/kriptovalyuta-pri-pereezde-za-rubezh-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/oshibki-pri-pereezde-za-rubezh-2026, /blog/lekarstva-pri-pereezde-za-rubezh-2026, /blog/kak-otpravit-veshchi-za-rubezh-pri-pereezde-2026 | статей: 1: kak-perevesti-dengi-za-rubezh-2026
+  /blog/shri-lanka-galle-dn-2026 | статья существует, но снята с публикации (published=false) → 404 | кандидаты: /blog/viza-shri-lanka-izmeneniya-2026, /blog/viza-d8-shri-lanka-2026, /blog/bali-ili-shri-lanka-2026 | статей: 1: skolko-nuzhno-deneg-na-pereezd-v-veligamu-2026
+  /blog/shri-lanka-dn-2026 | статья существует, но снята с публикации (published=false) → 404 | кандидаты: /blog/viza-shri-lanka-izmeneniya-2026, /blog/viza-d8-shri-lanka-2026, /blog/bali-ili-shri-lanka-2026 | статей: 1: skolko-nuzhno-deneg-na-pereezd-v-veligamu-2026
+  /blog/pereezd-s-semyoy-za-rubezh-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/pereezd-s-roditelyami-za-rubezh-2026, /blog/pereezd-marketologa-za-rubezh-2026, /blog/pereezd-yurista-za-rubezh-2026 | статей: 1: dvuyazychnye-deti-pri-pereezde-2026
+  /blog/rebenok-v-shkolu-za-rubezhom-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/zimovka-za-rubezhom-2026, /blog/houmskuling-za-rubezhom-2026, /blog/rody-za-rubezhom-2026 | статей: 1: dvuyazychnye-deti-pri-pereezde-2026
+  /blog/praga-dlya-programmistov-2026 | статья существует, но снята с публикации (published=false) → 404 | кандидаты: — | статей: 1: khroatiya-zagreb-pereezd-dn-2026
+  /blog/stres-i-adaytatsiya-pri-pereezde-2026 | статьи с таким slug нет → 404 | кандидаты: — | статей: 1: sotsialnyye-svyazi-pri-pereezde-2026
+  /blog/pereezd-na-ostrova-gretsii-dlya-rossiyan-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/pereezd-v-avstraliyu-dlya-rossiyan-2026, /blog/pereezd-v-indiyu-dlya-rossiyan-2026, /blog/pereezd-na-maltu-dlya-rossiyan-2026 | статей: 1: afiny-dlya-pereezda-iz-rossii-2026
+  /city/monaco | города с таким slug нет в cities → 404 | кандидаты: — | статей: 1: monako-lyuksemburg-lihtenshteyn-zhizn-2026
+  /blog/medellin-pereezd-kolumbiya-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/kolumbiya-medellin-nomad-2026, /blog/medellin-kolumbiya-dlya-pereezda-2026, /blog/kolumbiya-medellin-nomady-2026 | статей: 1: buenos-aires-dlya-pereezda-2026
+  /blog/peru-dlya-pereezda-iz-rossii-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/milan-dlya-pereezda-iz-rossii-2026, /blog/praga-dlya-pereezda-iz-rossii-2026, /blog/krakow-dlya-pereezda-iz-rossii-2026 | статей: 1: buenos-aires-dlya-pereezda-2026
+  /blog/top-ostrovov-dlya-pereezda-dn-2026 | статья существует, но снята с публикации (published=false) → 404 | кандидаты: /blog/top-stran-dlya-pereezda-invalidov-2026, /blog/top-stran-dlya-pereezda-rossiyan-2026, /blog/plyazhnye-goroda-dlya-pereezda-top-2026 | статей: 1: stoimost-zhizni-na-tenerife-2026
+  /blog/pereezd-v-yuzhnuyu-koreyu-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/pereezd-v-yuzhniyu-koreyu-2026, /blog/pereezd-v-yuzhnuyu-ameriku-argentina-2026 | статей: 1: tayvan-dlya-pereezda-2026
+  /blog/pereezd-pozhilogo-cheloveka-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/pereezd-pozhilogo-cheloveka-za-rubezh-2026 | статей: 1: pereezd-posle-50-let-2026
+  /blog/medstrahovka-dlya-pereezda-za-rubezh-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/cheklisty-pereezda-za-rubezh, /blog/byudzhet-pereezda-za-rubezh-2026, /blog/minimalny-byudzhet-pereezda-za-rubezh-2026 | статей: 1: oshibki-pri-pereezde-za-rubezh-2026
+  /blog/greciya-krit-pereezd-dn-2026 | статья существует, но снята с публикации (published=false) → 404 | кандидаты: — | статей: 1: stoimost-zhizni-v-iraklione-2026
+  /blog/chekhiya-praga-brno-it-2026 | статья существует, но снята с публикации (published=false) → 404 | кандидаты: /blog/chekhiya-praga-dlya-it-2026, /blog/chekhiya-praga-it-pereezd-2026, /blog/chekhiya-praga-it-pereezd-eu-2026 | статей: 1: skolko-nuzhno-deneg-na-pereezd-v-brno-2026
+  /blog/pereezd-v-armeniyu-dlya-rossiyan-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/pereezd-v-avstraliyu-dlya-rossiyan-2026, /blog/pereezd-v-indiyu-dlya-rossiyan-2026, /blog/pereezd-na-maltu-dlya-rossiyan-2026 | статей: 1: reiting-stran-dlya-pereezda-iz-rossii-2026
+  /blog/pereezd-v-chekhiyu-dlya-rossiyan-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/pereezd-v-avstraliyu-dlya-rossiyan-2026, /blog/pereezd-v-indiyu-dlya-rossiyan-2026, /blog/pereezd-na-maltu-dlya-rossiyan-2026 | статей: 1: luchshie-rayony-pragi-dlya-expat-2026
+  /city/san-jose | города с таким slug нет в cities → 404 | кандидаты: san-jose-costa-rica | статей: 1: pereezd-v-kosta-riku-iz-rossii-2026
+  /blog/pereezd-v-kartagenu-kolumbia-2026 | статьи с таким slug нет → 404 | кандидаты: — | статей: 1: medellin-kolumbiya-dlya-pereezda-2026
+  /blog/dubai-dlya-frilanser-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/dubai-frilanser-viza-i-free-zone-2026 | статей: 1: dubai-dlya-pereezda-podrobnyy-gayd-2026
+  /blog/dubai-dlya-semi-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/zhizn-v-dubai-dlya-semi-2026 | статей: 1: dubai-dlya-pereezda-podrobnyy-gayd-2026
+  /city/rostov-on-don | города с таким slug нет в cities → 404 | кандидаты: — | статей: 1: pereezd-iz-moskvy-v-krasnodar-2026
+  /blog/pereezd-v-chehiyu-dlya-rossiyan-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/pereezd-v-avstraliyu-dlya-rossiyan-2026, /blog/pereezd-v-indiyu-dlya-rossiyan-2026, /blog/pereezd-na-maltu-dlya-rossiyan-2026 | статей: 1: varshava-dlya-pereezda-iz-rossii-2026
+  /blog/gretsiya-kriti-rodos-pereezd-dn-2026 | статья существует, но снята с публикации (published=false) → 404 | кандидаты: — | статей: 1: skolko-nuzhno-deneg-na-pereezd-v-khanyu-2026
+  /blog/tokyo-dlya-pereezda-iz-rossii-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/milan-dlya-pereezda-iz-rossii-2026, /blog/praga-dlya-pereezda-iz-rossii-2026, /blog/krakow-dlya-pereezda-iz-rossii-2026 | статей: 1: singapur-dlya-pereezda-2026
+  /blog/kak-pereekhat-v-belgiyu-bryussel-2026 | редирект kak-pereekhat-v-belgiyu-bryussel-2026 → kak-pereekhat-v-belgii-bryussel-it-2026, но цель не опубликована/не существует (404 после редиректа) | кандидаты: /blog/kak-pereekhat-v-avstraliyu-it-2026, /blog/kak-pereekhat-v-germaniyu-it-2026 | статей: 1: stoimost-zhizni-v-bryussele-2026
+  /blog/dokumenty-apostil-dlya-pereezda-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/apostil-dokumentov-dlya-pereezda-2026 | статей: 1: shengen-viza-dlya-rossiyan-2026
+  /blog/afiny-pereezd-iz-rossii-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/pereezd-v-avstriyu-iz-rossii-2026, /blog/pereezd-v-argentinu-iz-rossii-2026, /blog/pereezd-v-polshu-iz-rossii-2026 | статей: 1: kak-poluchit-pmzh-v-gretsii-2026
+  /blog/kak-nayti-rabotu-onlayn-posle-pereezda-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/kak-nayti-rabotu-onlayn-dlya-pereezda-2026, /blog/kak-nayti-udalyonnuyu-rabotu-dlya-pereezda-2026, /blog/kak-nayti-udolennuyu-rabotu-dlya-pereezda-2026 | статей: 1: zhizn-v-derevne-za-rubezhom-2026
+  /blog/bratislava-pereezd-2026 | статьи с таким slug нет → 404 | кандидаты: /blog/slovakiya-bratislava-pereezd-2026 | статей: 1: czechia-pereezd-dlya-rossiyan-2026
+
+Проверка известных ссылок из аудита:
+  /blog/nalogi-ip-pri-pereezde-za-rubezh-2026: в списке «нужно решение»
+  /blog/top-ostrovov-dlya-pereezda-dn-2026: в списке «нужно решение»
+  /blog/praga-dlya-programmistov-2026: в списке «нужно решение»
+  /city/chiangmai: будет исправлена → /city/chiang-mai
+
+DRY-RUN завершён, в базу ничего не записано.
