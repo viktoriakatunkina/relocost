@@ -379,6 +379,7 @@ export default async function CountryPage(
         <DataSourceBadge
           updatedLabel={t("dataUpdated")}
           sourceLabel={t("dataSource")}
+          updatedAt={cost?.pricesUpdatedAt}
         />
       </div>
 

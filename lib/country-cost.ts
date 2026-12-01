@@ -1,6 +1,7 @@
 import { supabase } from "./supabase";
 import { COUPLE, FAMILY, householdMultipliers } from "./household";
 import type { City } from "./types";
+import { latestUpdateISO } from "./prices-updated";
 
 // Агрегированная стоимость жизни ПО СТРАНЕ — под запрос «стоимость жизни в
 // <стране> 2026» / «сколько стоит жить в <стране>».
@@ -72,6 +73,8 @@ export type CountryCost = {
   cities: CountryCostCity[];
   /** Медианная аренда 1-комн. в центре — для блока «аренда». */
   rentCenter: number;
+  /** Самая поздняя дата updated_at среди строк цен городов страны (YYYY-MM-DD) или null. */
+  pricesUpdatedAt: string | null;
 };
 
 const LABELS: Record<CountryCostLine["key"], string> = {
@@ -88,7 +91,14 @@ function median(values: number[]): number {
   return v.length % 2 ? v[mid] : Math.round((v[mid - 1] + v[mid]) / 2);
 }
 
-type PriceRow = { city_id: string; item_name_ru: string; price_min: number; price_max: number };
+type PriceRow = {
+  city_id: string;
+  item_name_ru: string;
+  price_min: number;
+  price_max: number;
+  /** Для даты «Обновлено» (R-21); может отсутствовать. */
+  updated_at?: string | null;
+};
 
 function pick(rows: PriceRow[], needle: string, field: "price_min" | "price_max" = "price_min"): number {
   return rows.find((r) => r.item_name_ru.includes(needle))?.[field] ?? 0;
@@ -181,6 +191,9 @@ export function buildCountryCost(
     priciest: complete.length > 1 ? complete[complete.length - 1] : null,
     cities: sorted,
     rentCenter: rentCenterValue,
+    pricesUpdatedAt: latestUpdateISO(
+      Array.from(byName.values()).flatMap((c) => rowsByCity.get(c.id) ?? []),
+    ),
   };
 }
 
@@ -207,7 +220,7 @@ export async function loadPriceRows(cityIds: string[]): Promise<Map<string, Pric
   for (;;) {
     const { data } = await supabase
       .from("prices")
-      .select("city_id, item_name_ru, price_min, price_max")
+      .select("city_id, item_name_ru, price_min, price_max, updated_at")
       .in("city_id", cityIds)
       .in("category", ["rent", "food", "transport", "utilities"])
       .range(from, from + 999);
