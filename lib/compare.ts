@@ -102,7 +102,8 @@ const LABELS: Record<CompareCategory, string> = {
 };
 
 function winner(a: number, b: number): "a" | "b" | "tie" {
-  if (a === 0 && b === 0) return "tie";
+  // Ноль — «нет данных»: у стороны без данных победителя быть не может.
+  if (a === 0 || b === 0) return "tie";
   if (a === b) return "tie";
   return a < b ? "a" : "b";
 }

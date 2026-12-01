@@ -66,8 +66,8 @@ export function CompareLinesTable({
         </thead>
         <tbody>
           {rows.map((l) => {
-            const aWin = l.winner === "a";
-            const bWin = l.winner === "b";
+            const aWin = l.winner === "a" && l.a > 0 && l.b > 0;
+            const bWin = l.winner === "b" && l.a > 0 && l.b > 0;
             return (
               <tr
                 key={l.key}
