@@ -6,6 +6,7 @@ import { FavoriteButton } from "@/components/FavoriteButton";
 import { ShareButton } from "@/components/ShareButton";
 import { CityHeroImage } from "@/components/city/CityHeroImage";
 import { typo } from "@/lib/typography";
+import { cityIn } from "@/lib/city-prepositional";
 
 const GRADIENTS: Record<string, string> = {
   tbilisi: "from-rose-900/70 via-pine-tree to-pine-tree",
@@ -129,8 +130,8 @@ export function CityHero({ city }: { city: City }) {
             variant="hero"
           />
           <ShareButton
-            title={`Стоимость жизни в ${city.name_ru} — Relocost`}
-            text={`Сколько стоит жить в ${city.name_ru}? Калькулятор, цены, виза.`}
+            title={`Стоимость жизни ${cityIn(city.slug, city.name_ru)} — Relocost`}
+            text={`Сколько стоит жить ${cityIn(city.slug, city.name_ru)}? Калькулятор, цены, виза.`}
           />
         </div>
       </div>

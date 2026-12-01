@@ -1,5 +1,6 @@
 import type { City } from "@/lib/types";
 import { CITY_PACKAGES } from "@/lib/packages";
+import { cityIn } from "@/lib/city-prepositional";
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://relocost.ru"
@@ -22,7 +23,7 @@ export function ProductSchema({ city }: { city: City }) {
       item: {
         "@type": "Product",
         name: `${pkg.short} — ${city.name_ru}`,
-        description: `Премиум-раздел гайда о переезде в ${city.name_ru}.`,
+        description: `Премиум-раздел гайда о переезде ${cityIn(city.slug, city.name_ru)}.`,
         brand: { "@type": "Brand", name: "Relocost" },
         offers: {
           "@type": "Offer",
@@ -38,7 +39,7 @@ export function ProductSchema({ city }: { city: City }) {
   const schema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: `Цифровые гайды о переезде в ${city.name_ru}`,
+    name: `Цифровые гайды о переезде ${cityIn(city.slug, city.name_ru)}`,
     itemListElement: products,
   };
 

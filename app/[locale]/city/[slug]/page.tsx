@@ -302,6 +302,11 @@ export default async function CityPage(
       ? { cityIn: cityIn(c.slug, c.name_ru), cityTo: cityTo(c.slug, c.name_ru) }
       : { cityIn: name, cityTo: name };
 
+  // R-01: предложный падеж С ПРЕДЛОГОМ для заголовков блоков («Работа в Пекине»,
+  // «Жизнь на Бали») — вместо именительного «Работа в Пекин». На en/uz тексты
+  // блоков остаются прежними («в {имя}»).
+  const inCity = params.locale === "ru" ? cityIn(c.slug, c.name_ru) : `в ${name}`;
+
   // Месячный бюджет «от» из цен страницы — для оценки «для переезда» (LivingScore).
   const { min_rent, monthly_from } = monthlyBudgetFrom(
     Object.values(prices).flat(),
@@ -493,7 +498,7 @@ export default async function CityPage(
 
       {content?.intro_long && (
         <Reveal>
-          <CityAbout cityName={name} text={content.intro_long} />
+          <CityAbout cityName={name} cityIn={inCity} text={content.intro_long} />
         </Reveal>
       )}
 
@@ -510,13 +515,14 @@ export default async function CityPage(
       <MonthlyBudget
         prices={prices}
         cityName={name}
+        cityIn={inCity}
         slug={c.slug}
         purchaseCount={purchaseCount}
         costIndex={c.slug === "moscow" ? null : cityCostIndex}
       />
 
       <Reveal>
-        <Calculator slug={c.slug} prices={prices} cityName={name} />
+        <Calculator slug={c.slug} prices={prices} cityName={name} cityIn={inCity} />
       </Reveal>
 
       <Reveal>
@@ -531,6 +537,7 @@ export default async function CityPage(
         <StartupCosts
           prices={prices}
           cityName={name}
+          cityIn={inCity}
           slug={c.slug}
           countrySlug={c.country_slug}
           visaFree={getVisa(c).status === "visa_free"}
@@ -555,7 +562,7 @@ export default async function CityPage(
       )}
 
       <Reveal>
-        <QualityOfLife cityName={name} data={getCityQuality(c.slug)} />
+        <QualityOfLife cityName={name} cityIn={inCity} data={getCityQuality(c.slug)} />
       </Reveal>
 
       {moscowComparison && (
@@ -570,7 +577,7 @@ export default async function CityPage(
             </section>
           )}
           <Reveal>
-            <EarnEquivalent slug={c.slug} cityName={name} avgDiff={moscowComparison.avgDiff} />
+            <EarnEquivalent slug={c.slug} cityName={name} cityIn={inCity} avgDiff={moscowComparison.avgDiff} />
           </Reveal>
         </>
       )}
@@ -599,7 +606,7 @@ export default async function CityPage(
 
       {content?.work && (
         <Reveal>
-          <CityWork cityName={name} work={content.work} />
+          <CityWork cityName={name} cityIn={inCity} work={content.work} />
         </Reveal>
       )}
 
@@ -666,7 +673,7 @@ export default async function CityPage(
           <span className="eyebrow">Сообщество</span>
           <div className="flex items-end justify-between mt-6 mb-6 gap-4 flex-wrap">
             <h2 className="font-serif text-3xl md:text-5xl text-cream">
-              Оцените цены в {name}
+              Оцените цены {inCity}
             </h2>
             {/* Для городов без своих оценок раньше было «Будьте первым» —
                 это читалось как «цифры на странице взяты с потолка,
@@ -714,9 +721,9 @@ export default async function CityPage(
 
       <CrossLinks
         links={[
-          { href: `/city/${c.slug}/budget`, label: `Бюджет семьи в ${c.name_ru}` },
-          { href: `/city/${c.slug}/prices`, label: `Цены в ${c.name_ru} 2026` },
-          { href: `/country/${c.country_slug}`, label: `Жизнь в ${c.country_ru}` },
+          { href: `/city/${c.slug}/budget`, label: `Бюджет семьи ${cityIn(c.slug, c.name_ru)}` },
+          { href: `/city/${c.slug}/prices`, label: `Цены ${cityIn(c.slug, c.name_ru)} 2026` },
+          { href: `/country/${c.country_slug}`, label: params.locale === "ru" ? `Жизнь ${countryIn(c.country_slug, c.country_ru)}` : `Жизнь в ${c.country_ru}` },
           ...(c.slug !== "moscow"
             ? [
                 {
@@ -740,7 +747,7 @@ export default async function CityPage(
       </Reveal>
 
       <Reveal>
-        <BadgeEmbed slug={c.slug} cityName={name} />
+        <BadgeEmbed slug={c.slug} cityName={name} cityIn={inCity} />
       </Reveal>
 
       {/* Чек-лист переезда. 2026-09-24: маркетинговый аудит нашёл, что эта

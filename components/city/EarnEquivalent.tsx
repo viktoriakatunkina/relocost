@@ -20,12 +20,17 @@ const DEFAULT = 100_000;
 export function EarnEquivalent({
   slug,
   cityName,
+  cityIn,
   avgDiff,
 }: {
   slug: string;
   cityName: string;
+  /** Предложный падеж с предлогом: «в Пекине», «на Бали». */
+  cityIn?: string;
   avgDiff: number;
 }) {
+  // R-01: предложный падеж с предлогом («в Пекине», «на Бали»); без него — «в {cityName}».
+  const where = cityIn ?? `в ${cityName}`;
   const unlocked = useUnlocked(slug);
   const opened = isUnlocked(unlocked, "budget");
   const [budget, setBudget] = useState(DEFAULT);
@@ -42,17 +47,17 @@ export function EarnEquivalent({
   // Явная SmartAsset-формула результата — попадает в SSR-HTML с дефолтным
   // бюджетом (важно для SEO long-tail «сколько нужно на жизнь в X»), затем
   // обновляется при движении ползунка.
-  const hook = `Чтобы жить в ${cityName} как на ${formatRub(budget)} в Москве, нужно ~${formatRub(equivalent)}/мес`;
+  const hook = `Чтобы жить ${where} как на ${formatRub(budget)} в Москве, нужно ~${formatRub(equivalent)}/мес`;
 
   return (
     <section className="max-w-4xl mx-auto px-6 pt-14 md:pt-20">
       <span className="eyebrow">Сколько нужно на жизнь</span>
       <h2 className="font-serif text-3xl md:text-5xl text-cream mt-6 mb-3">
-        Сколько денег нужно в {cityName}
+        Сколько денег нужно {where}
       </h2>
       <p className="text-brandy/80 text-lg mb-10 max-w-2xl text-pretty">
         {typo(
-          `Сдвиньте ползунок на привычный для Вас бюджет в Москве — и увидите, сколько примерно нужно на такой же образ жизни в ${cityName}.`,
+          `Сдвиньте ползунок на привычный для Вас бюджет в Москве — и увидите, сколько примерно нужно на такой же образ жизни ${where}.`,
         )}
       </p>
 
@@ -83,7 +88,7 @@ export function EarnEquivalent({
             Чтобы жить как в Москве,
           </p>
           <p className="text-center text-cream font-medium text-lg md:text-xl mb-6 text-balance">
-            в {cityName} нужно
+            {where} нужно
           </p>
 
           {opened ? (

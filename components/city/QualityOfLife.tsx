@@ -39,18 +39,23 @@ const TEXT_CLASS: Record<1 | 2 | 3 | 4 | 5, string> = {
 
 export function QualityOfLife({
   cityName,
+  cityIn,
   data,
 }: {
   cityName: string;
+  /** Предложный падеж с предлогом: «в Пекине», «на Бали». */
+  cityIn?: string;
   data: QualityData | null;
 }) {
   if (!data) return null;
+  // R-01: предложный падеж с предлогом («в Пекине», «на Бали»); без него — «в {cityName}».
+  const where = cityIn ?? `в ${cityName}`;
 
   return (
     <section className="max-w-4xl mx-auto px-6 pt-14 md:pt-20">
       <span className="eyebrow">Качество жизни</span>
       <h2 className="font-serif text-3xl md:text-5xl text-cream mt-6 mb-3">
-        Безопасность и среда в {cityName}
+        Безопасность и среда {where}
       </h2>
       <p className="text-brandy/80 text-lg mb-10 max-w-2xl text-pretty">
         Оценки по ключевым параметрам среды — по данным Numbeo, Nomad List и открытых

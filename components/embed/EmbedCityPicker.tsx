@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { badgeImageSrc, buildBadgeSnippet } from "@/lib/badge";
+import { cityIn } from "@/lib/city-prepositional";
 
 export type EmbedCity = {
   slug: string;
@@ -95,7 +96,7 @@ export function EmbedCityPicker({ cities }: { cities: EmbedCity[] }) {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={badgeImageSrc(c.slug)}
-                  alt={`Бейдж стоимости жизни в ${c.name_ru}`}
+                  alt={`Бейдж стоимости жизни ${cityIn(c.slug, c.name_ru)}`}
                   width={120}
                   height={30}
                   loading="lazy"

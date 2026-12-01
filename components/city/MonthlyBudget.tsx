@@ -30,12 +30,15 @@ const SLICE_COLOR: Record<string, string> = {
 export function MonthlyBudget({
   prices,
   cityName,
+  cityIn,
   slug,
   purchaseCount,
   costIndex,
 }: {
   prices: Record<PriceCategory, Price[]>;
   cityName: string;
+  /** Предложный падеж с предлогом («в Пекине», «на Бали») — для ru-сообщений. */
+  cityIn?: string;
   slug: string;
   purchaseCount?: number;
   /** Индекс стоимости жизни «Москва = 100» (уже посчитан на странице через
@@ -99,7 +102,7 @@ export function MonthlyBudget({
         {t("title")}
       </h2>
       <p className="text-brandy/80 text-lg mb-8 max-w-2xl text-pretty">
-        {typo(t("subtitle", { city: cityName }))}
+        {typo(t("subtitle", { city: cityName, cityIn: cityIn ?? `в ${cityName}` }))}
       </p>
 
       {/* Сегмент-переключатель состава: 1 человек · Пара · Семья с ребенком */}
