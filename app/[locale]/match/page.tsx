@@ -7,7 +7,7 @@ import { Footer } from "@/components/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CrossLinks } from "@/components/CrossLinks";
 import { type Locale } from "@/i18n/routing";
-import { buildAlternates } from "@/lib/i18n-seo";
+import { buildAlternates, buildOpenGraphDefaults, buildOgImage } from "@/lib/i18n-seo";
 
 export const revalidate = 86400;
 
@@ -26,9 +26,17 @@ export async function generateMetadata(props: { params: Promise<{ locale: Locale
       `Укажите, что важно — бюджет, климат, безопасность, море — и получите персональный рейтинг городов. Алгоритм подберет лучшие совпадения из ${cityCount}+ направлений.`,
     alternates: buildAlternates("/match", params.locale),
     openGraph: {
+      ...buildOpenGraphDefaults("/match", params.locale),
       title: "Подбор города для переезда",
       description: "Персональный алгоритм подбора: бюджет, климат, безопасность, море и интернет.",
       type: "website",
+      images: [buildOgImage("/match", params.locale, "Relocost — подбор города для переезда")],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Подбор города для переезда",
+      description: "Персональный алгоритм подбора: бюджет, климат, безопасность, море и интернет.",
+      images: [buildOgImage("/match", params.locale, "Relocost — подбор города для переезда")],
     },
   };
 }

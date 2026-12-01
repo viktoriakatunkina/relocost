@@ -5,7 +5,7 @@ import { Footer } from "@/components/Footer";
 import { CrossLinks } from "@/components/CrossLinks";
 import { CHECKLIST_STEPS } from "@/lib/checklist-data";
 import { routing, type Locale } from "@/i18n/routing";
-import { buildAlternates } from "@/lib/i18n-seo";
+import { buildAlternates, buildOpenGraphDefaults, buildOgImage } from "@/lib/i18n-seo";
 
 export const revalidate = 86400;
 
@@ -25,10 +25,19 @@ export async function generateMetadata(
       "Пошаговый чек-лист переезда: документы, виза и ВНЖ, банк и карта, жильё, перевозка, связь и налоги. Отмечайте сделанное — список сохранится в браузере.",
     alternates: buildAlternates("/checklist", params.locale),
     openGraph: {
+      ...buildOpenGraphDefaults("/checklist", params.locale),
       title: "Чек-лист переезда — что нужно сделать",
       description:
         "Пошаговый план переезда за границу и по России: до отъезда, по прибытии и в первый месяц.",
       type: "website",
+      images: [buildOgImage("/checklist", params.locale, "Relocost — чек-лист переезда")],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Чек-лист переезда — что нужно сделать",
+      description:
+        "Пошаговый план переезда за границу и по России: до отъезда, по прибытии и в первый месяц.",
+      images: [buildOgImage("/checklist", params.locale, "Relocost — чек-лист переезда")],
     },
   };
 }

@@ -6,7 +6,7 @@ import { NewsCard } from "@/components/news/NewsCard";
 import { Footer } from "@/components/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { defaultLocale, type Locale } from "@/i18n/routing";
-import { buildRuOnlyAlternates } from "@/lib/i18n-seo";
+import { buildRuOnlyAlternates, buildOpenGraphDefaults, buildOgImage } from "@/lib/i18n-seo";
 import { getTranslations } from "next-intl/server";
 
 export const revalidate = 3600;
@@ -24,9 +24,17 @@ export async function generateMetadata() {
       "Главные мировые новости дня: политика, экономика, технологии, происшествия. Обновляем ежедневно.",
     alternates: buildRuOnlyAlternates("/news"),
     openGraph: {
+      ...buildOpenGraphDefaults("/news", defaultLocale),
       title: "Новости — Relocost",
       description: "Главные мировые новости дня, обновляем ежедневно.",
       type: "website" as const,
+      images: [buildOgImage("/", defaultLocale, "Relocost — новости")],
+    },
+    twitter: {
+      card: "summary_large_image" as const,
+      title: "Новости — Relocost",
+      description: "Главные мировые новости дня, обновляем ежедневно.",
+      images: [buildOgImage("/", defaultLocale, "Relocost — новости")],
     },
   };
 }

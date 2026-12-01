@@ -5,7 +5,7 @@ import { getPricesByCity } from "@/lib/prices";
 import { getAnchorPrices } from "@/lib/anchor-prices";
 import type { City } from "@/lib/types";
 import { type Locale } from "@/i18n/routing";
-import { buildAlternates } from "@/lib/i18n-seo";
+import { buildAlternates, buildOpenGraphDefaults, buildOgImage } from "@/lib/i18n-seo";
 import { cityName, countryName } from "@/lib/i18n-content";
 import { localizeCity } from "@/lib/content-i18n";
 import { AnchorPrices } from "@/components/city/AnchorPrices";
@@ -61,9 +61,18 @@ export async function generateMetadata(
     // (см. комментарий там). Платный/бесплатный объём контента не меняем.
     alternates: buildAlternates(`/city/${params.slug}`, params.locale),
     openGraph: {
+      // og:url совпадает с canonical (родительская /city/{slug}).
+      ...buildOpenGraphDefaults(`/city/${params.slug}`, params.locale),
       title: `Цены в ${city.name_ru} 2026`,
       description: `Продукты, аренда, транспорт и услуги в ${city.name_ru} — актуальные цены 2026 года.`,
       type: "website",
+      images: [buildOgImage(`/city/${params.slug}`, params.locale, `${city.name_ru} — цены | Relocost`)],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `Цены в ${city.name_ru} 2026`,
+      description: `Продукты, аренда, транспорт и услуги в ${city.name_ru} — актуальные цены 2026 года.`,
+      images: [buildOgImage(`/city/${params.slug}`, params.locale, `${city.name_ru} — цены | Relocost`)],
     },
   };
 }

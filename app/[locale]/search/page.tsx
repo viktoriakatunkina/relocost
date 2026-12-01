@@ -4,7 +4,7 @@ import { ToolsCrossNote } from "@/components/ToolsCrossNote";
 import { getCitiesWithBudget } from "@/lib/city-budget";
 import { Footer } from "@/components/Footer";
 import { type Locale } from "@/i18n/routing";
-import { localizedUrl } from "@/lib/i18n-seo";
+import { localizedUrl, buildOpenGraphDefaults, buildOgImage } from "@/lib/i18n-seo";
 import { getSiteStats } from "@/lib/site-stats";
 
 export const revalidate = 86400;
@@ -28,6 +28,19 @@ export async function generateMetadata(
     // с параметрами не возникает; canonical ведёт на чистый /search.
     robots: { index: true, follow: true },
     alternates: { canonical: localizedUrl("/search", params.locale) },
+    openGraph: {
+      ...buildOpenGraphDefaults("/search", params.locale),
+      title: "Поиск города для переезда — Relocost",
+      description: `Найдите город по бюджету, климату и визе: ${cityCount} направлений в ${countryCount} странах.`,
+      type: "website",
+      images: [buildOgImage("/search", params.locale, "Relocost — поиск города для переезда")],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Поиск города для переезда — Relocost",
+      description: `Найдите город по бюджету, климату и визе: ${cityCount} направлений в ${countryCount} странах.`,
+      images: [buildOgImage("/search", params.locale, "Relocost — поиск города для переезда")],
+    },
   };
 }
 

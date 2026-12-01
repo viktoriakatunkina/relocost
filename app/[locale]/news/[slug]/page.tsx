@@ -11,7 +11,7 @@ import { Footer } from "@/components/Footer";
 import { fetchWithHardTimeout } from "@/lib/supabase";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { defaultLocale, type Locale } from "@/i18n/routing";
-import { buildRuOnlyAlternates } from "@/lib/i18n-seo";
+import { buildRuOnlyAlternates, buildOpenGraphDefaults, buildOgImage } from "@/lib/i18n-seo";
 import { getBlogAuthor } from "@/lib/blog-authors";
 
 export const revalidate = 3600;
@@ -107,6 +107,7 @@ export async function generateMetadata(
     description: metaDescription,
     alternates: buildRuOnlyAlternates(`/news/${post.slug}`),
     openGraph: {
+      ...buildOpenGraphDefaults(`/news/${post.slug}`, defaultLocale),
       // OG/Twitter-карточки режут текст по своим правилам при рендере
       // (и у них больше запаса по длине) — здесь оставляем полный заголовок
       // и summary, как раньше.
@@ -114,11 +115,14 @@ export async function generateMetadata(
       description: post.summary,
       type: "article",
       publishedTime: post.created_at,
+      // Своей обложки у новости нет — общая карточка сайта (без /ru/-префикса).
+      images: [buildOgImage("/", defaultLocale, "Relocost — новости")],
     },
     twitter: {
       card: "summary_large_image" as const,
       title: post.title,
       description: post.summary,
+      images: [buildOgImage("/", defaultLocale, "Relocost — новости")],
     },
   };
 }
