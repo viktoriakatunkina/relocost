@@ -17,10 +17,12 @@ import { countryTo } from "./country-prepositional";
 
 type FaqItem = { q: string; a: string };
 
-// Вопрос про визу (для дедупа ручных вопросов CITY_CONTENT.faq и вопроса из
-// lib/visa.ts — на странице города должен быть ровно один визовый вопрос).
+// Вопрос «нужна ли виза для въезда» (для дедупа ручных вопросов
+// CITY_CONTENT.faq и вопроса из lib/visa.ts — на странице города должен быть
+// ровно один такой вопрос). Намеренно узкий: вопросы про тип визы, стоимость,
+// nomad/D7/рабочую визу и т.п. отдельные по смыслу и не отбрасываются.
 export function isVisaFaqQuestion(q: string): boolean {
-  return /виз/i.test(q);
+  return /нужн\S*\s+ли\s.*виз|без\s*виз|как\s+с\s+виз/i.test(q);
 }
 
 function formatRuDate(iso: string): string {
