@@ -166,6 +166,7 @@ import { createClient } from "@supabase/supabase-js";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { assertCasesCovered } from "./lib/cases-coverage.mjs";
 
 const LIVE = process.argv.includes("--live");
 const DRY_RUN = !LIVE || process.argv.includes("--dry-run");
@@ -482,6 +483,14 @@ function buildPriceRows(slug, cityId) {
 }
 
 async function run() {
+  // SEO-аудит 2026-11-30, R-01: без записи в lib/city-prepositional.ts (PREP) и
+  // lib/country-prepositional.ts (CASES) сайт покажет именительный падеж
+  // («Цены в Пула»). Проверяем ДО любой записи в БД; шаблон для новых волн.
+  assertCasesCovered({
+    citySlugs: CITIES.map((c) => c.slug),
+    countrySlugs: CITIES.map((c) => c.country_slug),
+  });
+
   console.log(`Seed 5 новых городов (Бордо/Бостон/Утрехт/Зальцбург/Антверпен) стартует... (${new Date().toLocaleString("ru")})${DRY_RUN ? " [DRY RUN]" : ""}\n`);
 
   // Проверка квоты/доступности Supabase перед началом записи (проект был
