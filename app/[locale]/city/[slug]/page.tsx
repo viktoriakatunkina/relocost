@@ -90,9 +90,9 @@ import { CitySchema } from "@/components/city/CitySchema";
 import { ProductSchema } from "@/components/city/ProductSchema";
 import { Footer } from "@/components/Footer";
 import { EmailSignupInline } from "@/components/blog/EmailSignup";
-import { buildCityFaqExtra, buildCityVisaFaq, isVisaFaqQuestion } from "@/lib/city-faq-extra";
+import { buildCityFaqExtra, buildCityVisaFaq, hasVisaCaveat, isVisaFaqQuestion } from "@/lib/city-faq-extra";
 import { NumbeoDiff } from "@/components/city/NumbeoDiff";
-import { countryIn } from "@/lib/country-prepositional";
+import { countryIn, countryTo } from "@/lib/country-prepositional";
 
 export const revalidate = 86400;
 // Неизвестные slug рендерятся по первому запросу и кешируются ISR.
@@ -616,7 +616,9 @@ export default async function CityPage(
             cityTo={faqCases.cityTo}
             visaLine={
               c.is_foreign
-                ? getVisa(c).status === "visa_free"
+                ? hasVisaCaveat(c.country_slug)
+                  ? `Условия въезда ${countryTo(c.country_slug, c.country_ru)} для граждан России недавно менялись или требуют разрешения заранее — актуальные правила и дату проверки смотрите в разделе «Виза»; Numbeo визовых условий не показывает вовсе.`
+                  : getVisa(c).status === "visa_free"
                   ? `${faqCases.cityIn[0].toUpperCase()}${faqCases.cityIn.slice(1)} виза заранее не нужна: ${countryIn(c.country_slug, c.country_ru)} для граждан России действует въезд без предварительно оформленной визы — Numbeo таких деталей не показывает вовсе.`
                   : `Для переезда ${faqCases.cityTo} россиянам нужна виза заранее — мы прямо об этом пишем на странице и в разделе «Виза», в отличие от Numbeo, где визовых условий нет.`
                 : null

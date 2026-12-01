@@ -50,15 +50,24 @@ const VISA_FAQ_CAVEAT_COUNTRIES = new Set<string>([
   "azerbaijan",
   "bahrain",
   "cambodia",
+  "china",
   "israel",
+  "jordan",
   "kazakhstan",
   "rwanda",
+  "saudi-arabia",
   "south-korea",
   "sri-lanka",
   "sri_lanka",
   "tanzania",
+  "thailand",
   "vietnam",
 ]);
+
+/** true, если по стране нельзя давать однозначное «виза не нужна»/«нужна» (недавние изменения режима, e-разрешения). */
+export function hasVisaCaveat(countrySlug: string): boolean {
+  return VISA_FAQ_CAVEAT_COUNTRIES.has(countrySlug);
+}
 
 // Визовый вопрос города — только из lib/visa.ts, НЕ требует CITY_CONTENT
 // (работает для всех зарубежных городов, у которых есть сверенный источник).
@@ -78,7 +87,7 @@ export function buildCityVisaFaq(
   if (visaFacts) {
     const countryPhrase = countryTo(city.country_slug, city.country_ru);
     const check = `Условия меняются — актуальные правила смотрите на официальном источнике (${visaFacts.sourceUrl}), данные проверены ${formatRuDate(visaFacts.verifiedAt)}.`;
-    const hasCaveat = VISA_FAQ_CAVEAT_COUNTRIES.has(city.country_slug);
+    const hasCaveat = hasVisaCaveat(city.country_slug);
     items.push({
       q: `Нужна ли россиянам виза для жизни ${cityIn}?`,
       a: hasCaveat
