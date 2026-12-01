@@ -7,6 +7,7 @@ import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
   cleanSeoTitle,
+  stripBrandSuffix,
   coverGradient,
   displayBlogTitle,
   getCitiesByCountry,
@@ -365,7 +366,9 @@ export default async function BlogPostPage(
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
-    headline: cleanSeoTitle(post.seo_title) ?? displayBlogTitle(post.title),
+    headline: stripBrandSuffix(
+      cleanSeoTitle(post.seo_title) ?? displayBlogTitle(post.title),
+    ),
     description: post.seo_description ?? undefined,
     image: `${SITE_URL}/blog/${post.slug}/opengraph-image`,
     datePublished: post.created_at,
