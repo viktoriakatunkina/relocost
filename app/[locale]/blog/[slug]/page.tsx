@@ -550,12 +550,24 @@ export default async function BlogPostPage(
 
   // Ссылка для мобильного sticky-CTA: на город статьи (реальный или угаданный
   // по заголовку — см. ctaCity выше) или на поиск.
-  const mobileCTAHref = ctaCity ? `/city/${ctaCity.slug}` : `/search`;
+  // 2026-12-01: у двух главных статей-статистики (около 27 % органики блога)
+  // нет привязки к городу, и мобильная плашка вела на общий /search, где в
+  // первом экране нет ни одного города (осмотр страниц, H2). Для них —
+  // конкретный город с самым большим числом кликов по пакету. Остальные
+  // статьи без города по-прежнему ведут на /search.
+  const STATS_ARTICLE_CTA_SLUGS = [
+    "kuda-pereezzhayut-rossiyane-v-2026-top-stran",
+    "kuda-ukhali-rossiyane-statistika-2025-2026",
+  ];
+  const statsCta = !ctaCity && STATS_ARTICLE_CTA_SLUGS.includes(post.slug);
+  const mobileCTAHref = statsCta ? "/city/tbilisi" : ctaCity ? `/city/${ctaCity.slug}` : `/search`;
   //   перед стрелкой — не разрывается на новую строку отдельно от
   // последнего слова в узкой плашке (п.14 аудита вёрстки).
-  const mobileCTALabel = ctaCity
-    ? `Рассчитайте стоимость жизни в ${ctaCity.name_ru} →`
-    : "Рассчитайте стоимость переезда →";
+  const mobileCTALabel = statsCta
+    ? "Стоимость жизни в Тбилиси →"
+    : ctaCity
+      ? `Рассчитайте стоимость жизни в ${ctaCity.name_ru} →`
+      : "Рассчитайте стоимость переезда →";
 
   // h1: см. displayBlogTitle() в начале файла (та же логика, что уже
   // используется для OG/Twitter/JSON-LD ниже в generateMetadata/articleSchema

@@ -291,7 +291,7 @@ export function Calculator({
                   onClick={() => setPayOpen(true)}
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-pill bg-copper text-pine-tree font-semibold transition hover:bg-brandy hover:shadow-glow"
                 >
-                  {t("getCalcCta", { price: budget.price })}
+                  {t("getCalcCta", { pkg: budget.short, price: budget.price })}
                 </button>
               </div>
             </div>
@@ -316,7 +316,7 @@ export function Calculator({
                 onClick={() => setPayOpen(true)}
                 className="mt-2 text-copper text-sm font-medium underline underline-offset-2 hover:text-brandy transition"
               >
-                {t("getCalcCta", { price: budget.price })}
+                {t("getCalcCta", { pkg: budget.short, price: budget.price })}
               </button>
             )}
           </div>

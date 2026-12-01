@@ -105,7 +105,7 @@ export function StartupCosts({
                   aria-label={t("openCalcAria", { pkg: budgetPkg.label, price: budgetPkg.price })}
                 >
                   <span className="bg-surface-elevated/95 backdrop-blur-md border border-copper/30 rounded-2xl px-5 py-2.5 text-copper text-sm font-semibold whitespace-normal text-center hover:bg-brandy hover:text-pine-tree transition">
-                    {t("getCalcCta", { price: budgetPkg.price })}
+                    {t("getCalcCta", { pkg: budgetPkg.short, price: budgetPkg.price })}
                   </span>
                 </button>
               )}
@@ -170,7 +170,7 @@ export function StartupCosts({
                   onClick={() => setOpenModal(true)}
                   className="inline-block px-5 py-2.5 rounded-pill bg-copper text-pine-tree font-semibold text-sm hover:bg-brandy transition"
                 >
-                  {t("getCalcCta", { price: budgetPkg.price })}
+                  {t("getCalcCta", { pkg: budgetPkg.short, price: budgetPkg.price })}
                 </button>
               </div>
             )}

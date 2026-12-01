@@ -408,7 +408,7 @@
     "categoryUtilities": "Utilities and connectivity",
     "readyTitle": "Your estimate for {city} is ready",
     "readyText": "How much goes to rent, food, transport and utilities separately — plus a comparison with another city.",
-    "getCalcCta": "Get my estimate — {price} ₽",
+    "getCalcCta": "Unlock — {price} ₽",
     "totalLabel": "Total per month",
     "footnote": "The exact budget with healthcare, entertainment and comparison is in the \"{pkg}\" package."
   },
@@ -422,7 +422,7 @@
     "indexLabel": "Index {index}",
     "indexMoscowSuffix": "Moscow = 100",
     "openCalcAria": "Open \"{pkg}\" for {price} ₽",
-    "getCalcCta": "Get my estimate — {price} ₽",
+    "getCalcCta": "Unlock — {price} ₽",
     "buyFullListDesktop": "Buy the full breakdown",
     "buyFullListMobile": "In the package",
     "detailedBreakdownTitle": "Detailed breakdown",
@@ -435,7 +435,7 @@
     "subtitle": "What you need to pay once, before life in {city} settles into a regular monthly budget: flight, deposit, visa processing, first days on the ground.",
     "totalLabel": "Total at the start",
     "openCalcAria": "Open \"{pkg}\" for {price} ₽",
-    "getCalcCta": "Get my estimate — {price} ₽",
+    "getCalcCta": "Unlock — {price} ₽",
     "buyFullListDesktop": "Buy the full breakdown",
     "buyFullListMobile": "In the package",
     "fullBreakdownTitle": "Full startup breakdown",
@@ -454,7 +454,7 @@
     "getFullCalcCta": "Get the full cost breakdown — {price} ₽"
   },
   "lockedSection": {
-    "getCalcCta": "Get my estimate — {price} ₽",
+    "getCalcCta": "Unlock — {price} ₽",
     "upsellExtra": "+{extra} ₽ to also get all the prices",
     "placesOnly": "places only — {price} ₽",
     "openRoutesCta": "Unlock routes — {price} ₽",
@@ -472,7 +472,7 @@
     "otherPackages": "other packages",
     "comparePackages": "Compare packages",
     "cheaperByPrefix": "{amount} ₽ cheaper ·",
-    "heroBundle": "Full budget",
+    "heroBundle": "All included",
     "tripHero": "Unlock routes"
   },
   "purchaseCount": {

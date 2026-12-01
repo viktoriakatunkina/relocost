@@ -6,6 +6,7 @@ import { useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import {
   PACKAGES,
+  CITY_PACKAGES,
   PACKAGE_DESCRIPTIONS,
   addUnlocked,
   setPendingPayment,
@@ -329,6 +330,12 @@ export function PaymentModal({
               <span className="text-copper shrink-0" aria-hidden>✓</span>
               Разовый платеж без подписки — доступ к материалу остается у Вас
             </p>
+            {pkg === "bundle" && (
+              <p className="text-brandy/70 text-xs leading-snug flex gap-2">
+                <span className="text-copper shrink-0" aria-hidden>✓</span>
+                «{CITY_PACKAGES.budget.short}» и «{CITY_PACKAGES.places.short}» уже входят в «{CITY_PACKAGES.bundle.short}» — отдельно покупать их не нужно
+              </p>
+            )}
           </div>
         </div>
 
@@ -348,9 +355,13 @@ export function PaymentModal({
           <div className="flex items-center justify-between gap-3 rounded-xl border border-copper/25 bg-pine-tree/40 px-4 py-2.5">
             <p className="min-w-0 flex items-center gap-1.5 text-cream text-sm font-semibold leading-snug">
               <PackageIcon pkg={pkg} size={16} />
-              <span className="truncate">
-                {meta.label}
-                {cityName ? ` — ${cityName}` : ""}
+              {/* 2026-12-01: раньше здесь был длинный label с truncate, и на
+                  телефоне город пропадал в обрезанном конце («Полный список
+                  расходов с ценами …»). Короткое имя пакета + город, с
+                  переносом строки вместо обрезки. */}
+              <span className="min-w-0 break-words">
+                {meta.short}
+                {cityName ? ` · ${cityName}` : ""}
               </span>
             </p>
             <p className="shrink-0 text-copper text-sm font-bold">{meta.price} ₽</p>
@@ -359,7 +370,7 @@ export function PaymentModal({
             <span className="block text-brandy/70 text-sm mb-2">
               Email <span className="text-copper">*</span>
               <span className="text-brandy/50 ml-1 text-xs">
-                — на него придет ссылка на доступ к покупке
+                — на него придут ссылка на доступ и чек об оплате
               </span>
             </span>
             <input
@@ -395,7 +406,7 @@ export function PaymentModal({
             {submitting ? "Переходим к оплате…" : `Оплатить ${meta.price} ₽`}
           </button>
           <p className="text-brandy/50 text-[11px] leading-snug text-center">
-            Картой или СБП через ЮKassa · доступ откроется сразу после оплаты
+            Картой или СБП через ЮKassa · доступ откроется сразу после оплаты · чек придет на email
           </p>
           <p className="text-[11px] text-cream/40 text-center leading-snug">
             Нажимая «Оплатить», Вы соглашаетесь с{" "}
@@ -413,6 +424,7 @@ export function PaymentModal({
               всплывали именно в момент колебания на чекауте — только
               /privacy и /offer. */}
           <p className="text-[11px] text-cream/40 text-center leading-snug">
+            Продавец — самозанятый.{" "}
             <Link href="/contacts" className="underline underline-offset-2 hover:text-cream/70 transition-colors">
               Реквизиты и условия возврата
             </Link>

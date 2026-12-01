@@ -116,7 +116,7 @@ export function LockedSection({
             >
               {isTrip
                 ? t("openRoutesCta", { price: primaryMeta.price })
-                : t("getCalcCta", { price: primaryMeta.price })}
+                : t("getCalcCta", { pkg: primaryMeta.short, price: primaryMeta.price })}
             </button>
             {isTrip && (
               <p className="mt-2 text-brandy/50 text-xs leading-snug">

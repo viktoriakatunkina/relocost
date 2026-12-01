@@ -408,7 +408,7 @@
     "categoryUtilities": "ЖКХ и связь",
     "readyTitle": "Ваш расчет для «{city}» готов",
     "readyText": "Сколько уходит на аренду, еду, транспорт и ЖКХ по отдельности — плюс сравнение с другим городом.",
-    "getCalcCta": "Получить мой расчет — {price} ₽",
+    "getCalcCta": "Открыть «{pkg}» — {price} ₽",
     "totalLabel": "Итого за месяц",
     "footnote": "Точный бюджет с медициной, развлечениями и сравнением — в пакете «{pkg}»."
   },
@@ -422,7 +422,7 @@
     "indexLabel": "Индекс {index}",
     "indexMoscowSuffix": "Москва = 100",
     "openCalcAria": "Открыть «{pkg}» за {price} ₽",
-    "getCalcCta": "Получить мой расчет — {price} ₽",
+    "getCalcCta": "Открыть «{pkg}» — {price} ₽",
     "buyFullListDesktop": "Купить полный список",
     "buyFullListMobile": "В пакете",
     "detailedBreakdownTitle": "Детальная разбивка",
@@ -435,7 +435,7 @@
     "subtitle": "Сколько нужно один раз, перед тем как жизнь в {city} войдет в обычный месячный бюджет: перелет, депозит хозяину, оформление визы, первые дни на месте.",
     "totalLabel": "Итого на старте",
     "openCalcAria": "Открыть «{pkg}» за {price} ₽",
-    "getCalcCta": "Получить мой расчет — {price} ₽",
+    "getCalcCta": "Открыть «{pkg}» — {price} ₽",
     "buyFullListDesktop": "Купить полный список",
     "buyFullListMobile": "В пакете",
     "fullBreakdownTitle": "Полная раскладка на старт",
@@ -454,7 +454,7 @@
     "getFullCalcCta": "Получить полный расчет расходов — {price} ₽"
   },
   "lockedSection": {
-    "getCalcCta": "Получить мой расчет — {price} ₽",
+    "getCalcCta": "Открыть «{pkg}» — {price} ₽",
     "upsellExtra": "+{extra} ₽ и получите еще все цены",
     "placesOnly": "только места — {price} ₽",
     "openRoutesCta": "Открыть маршруты — {price} ₽",
@@ -472,7 +472,7 @@
     "otherPackages": "другие пакеты",
     "comparePackages": "Сравнить пакеты",
     "cheaperByPrefix": "Выгоднее на {amount} ₽ ·",
-    "heroBundle": "Полный бюджет",
+    "heroBundle": "Все включено",
     "tripHero": "Открыть маршруты"
   },
   "purchaseCount": {
