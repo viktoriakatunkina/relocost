@@ -51,8 +51,6 @@ export const BLOG_AUTHORS: Record<string, BlogAuthor> = {
   },
 };
 
-const AUTHOR_LIST = Object.values(BLOG_AUTHORS);
-
 // Теги, которые однозначно определяют роль независимо от slug. Включает
 // и теги блога ("Визы и документы"), и категории /news (allow-list из
 // scripts/lib/news-categories.mjs: "Визы", "Иммиграция", "Недвижимость") —
@@ -73,18 +71,10 @@ const TAG_OVERRIDES: Record<string, BlogAuthor> = {
 const VISA_SLUG_RE = /viza|visa|vnzh|grazhdanstv|migrats|pmzh|apostil|dokument/i;
 const FINANCE_SLUG_RE = /bank|nalog|schet|karta-|-karty|dengi|finans|zarplat|ipotek|brokersk/i;
 
-// Детерминированный хеш slug → индекс в AUTHOR_LIST, для статей без явного
-// тематического сигнала — чтобы распределение было стабильным (один и тот же
-// slug всегда дает одну и ту же роль).
-function hashSlug(slug: string): number {
-  let h = 0;
-  for (let i = 0; i < slug.length; i++) h = (h * 31 + slug.charCodeAt(i)) >>> 0;
-  return h;
-}
-
 export function getBlogAuthor(post: { tag?: string | null; slug: string }): BlogAuthor {
   if (post.tag && TAG_OVERRIDES[post.tag]) return TAG_OVERRIDES[post.tag];
   if (VISA_SLUG_RE.test(post.slug)) return BLOG_AUTHORS.visas;
   if (FINANCE_SLUG_RE.test(post.slug)) return BLOG_AUTHORS.finance;
-  return AUTHOR_LIST[hashSlug(post.slug) % AUTHOR_LIST.length];
+  // Без тематического сигнала — нейтральная роль, а не случайная (визы/финансы).
+  return BLOG_AUTHORS.general;
 }
