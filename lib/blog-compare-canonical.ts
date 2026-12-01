@@ -33,8 +33,14 @@
 // Ключ — slug блог-статьи, значение — КАНОНИЧЕСКАЯ (алфавитная, как того
 // требует /compare/[pair] — см. permanentRedirect в app/[locale]/compare/
 // [pair]/page.tsx) пара слагов "a-vs-b" на /compare.
+// 2026-12-01 (пакет 6, R-18): из карты убраны 7 ключей — статьи с трафиком и полнотой выше
+// самой /compare (slovakiya-vs-sloveniya 150 визитов против 1, minsk-ili-moskva,
+// sankt-peterburg-ili-ekaterinburg, kazan-ili-moskva, krasnodar-ili-sochi, pekin-ili-shankhay) и мёртвый
+// almaty-ili-tashkent-2026 (скрыта, 308). Они теперь самоканоничны. НЕ убраны, пока в текстах устаревшие
+// въездные условия (вернуться после правки): serbiya-ili-chernogoriya-2026 (Черногория: отмена безвиза
+// с 31.10.2026), almaty-vs-astana-2026, kazahstan-ili-armeniya-2026, moskva-ili-almaty-2026 (Казахстан:
+// ETA вводится с 01.11.2026), serbia-vs-georgia (визовые утверждения по Сербии не сверены).
 export const BLOG_CANONICAL_TO_COMPARE: Record<string, string> = {
-  "almaty-ili-tashkent-2026": "almaty-vs-tashkent",
   "almaty-vs-astana-2026": "almaty-vs-astana",
   "almaty-vs-erevan-kuda-pereekhat-2026": "almaty-vs-yerevan",
   "antalya-ili-alanya-2026": "alanya-vs-antalya",
@@ -88,14 +94,12 @@ export const BLOG_CANONICAL_TO_COMPARE: Record<string, string> = {
   "kanada-vs-avstralia-sravnenie-2026": "australia-vs-canada",
   "kazahstan-ili-armeniya-2026": "armenia-vs-kazakhstan",
   "kazakhstan-vs-uzbekistan": "kazakhstan-vs-uzbekistan",
-  "kazan-ili-moskva-2026": "kazan-vs-moscow",
   "kipr-ili-malta-dlya-rossiyan-2026": "cyprus-vs-malta",
   "kipr-ili-turtsiya-2026": "cyprus-vs-turkey",
   "kipr-vs-malta-sravnenie-2026": "cyprus-vs-malta",
   "kiprovskiy-pas-vs-ae-zolotaya-viza-sravnenie-2026": "cyprus-vs-uae",
   "kotor-ili-budva-gde-deshevle-zhit-2026": "budva-vs-kotor",
   "kragujevac-ili-nish-2026": "kragujevac-vs-nis",
-  "krasnodar-ili-sochi-sravnenie-2026": "krasnodar-vs-sochi",
   "limassol-ili-larnaka-gde-deshevle-zhit-2026": "larnaca-vs-limassol",
   "lisbon-vs-limassol-2026": "limassol-vs-lisbon",
   "lissabon-vs-barselona-dlya-pereezda-2026": "barcelona-vs-lisbon",
@@ -103,20 +107,17 @@ export const BLOG_CANONICAL_TO_COMPARE: Record<string, string> = {
   "marbelya-ili-malaga-gde-deshevle-zhit-2026": "malaga-vs-marbella",
   "mayorka-ili-barselona-gde-deshevle-zhit-2026": "barcelona-vs-palma-de-mallorca",
   "mersin-ili-antalya-2026": "antalya-vs-mersin",
-  "minsk-ili-moskva-2026": "minsk-vs-moscow",
   "moskva-ili-almaty-2026": "almaty-vs-moscow",
   "moskva-ili-erevan-2026": "moscow-vs-yerevan",
   "netaniya-ili-tel-aviv-gde-deshevle-zhit-2026": "netanya-vs-tel-aviv",
   "oae-ili-turtsiya-dlya-biznesa-2026": "turkey-vs-uae",
   "oae-vs-izrail-dlya-pereezda-2026": "israel-vs-uae",
-  "pekin-ili-shankhay-gde-deshevle-zhit-2026": "beijing-vs-shanghai",
   "phuket-ili-samui-2026": "phuket-vs-samui",
   "phuket-vs-chiang-mai-gde-zhit-2026": "chiang-mai-vs-phuket",
   "podgoritsa-ili-budva-2026": "budva-vs-podgorica",
   "port-vs-lissabon-gde-zhit-v-portugalii-2026": "lisbon-vs-porto",
   "prague-vs-budapest": "budapest-vs-prague",
   "san-francisko-ili-los-andzheles-gde-deshevle-zhit-2026": "los-angeles-vs-san-francisco",
-  "sankt-peterburg-ili-ekaterinburg-2026": "spb-vs-yekaterinburg",
   "sankt-peterburg-ili-moskva-2026": "moscow-vs-spb",
   "serbia-vs-georgia": "georgia-vs-serbia",
   "serbiya-ili-chernogoriya-2026": "montenegro-vs-serbia",
@@ -133,7 +134,6 @@ export const BLOG_CANONICAL_TO_COMPARE: Record<string, string> = {
   "singapur-vs-gonkong-dva-finansovykh-khaba-azii-2026": "hong-kong-vs-singapore",
   "singapur-vs-gonkong-sravnenie-finansistov-2026": "hong-kong-vs-singapore",
   "singapur-vs-kuala-lumpur-gde-luchshe-2026": "kuala-lumpur-vs-singapore",
-  "slovakiya-vs-sloveniya-dlya-rossiyan-2026": "slovakia-vs-slovenia",
   "sri-lanka-vs-tailand-2026": "sri-lanka-vs-thailand",
   "stambul-ili-antaliya-gde-deshevle-zhit-2026": "antalya-vs-istanbul",
   "tailand-vs-vietnam": "thailand-vs-vietnam",
