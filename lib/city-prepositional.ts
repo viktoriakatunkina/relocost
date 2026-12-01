@@ -275,6 +275,7 @@ const PREP: Record<string, string> = {
   chicago: "в Чикаго",
   "rostov-na-donu": "в Ростове-на-Дону",
   "nizhny-novgorod": "в Нижнем Новгороде",
+  samara: "в Самаре",
   glasgow: "в Глазго",
   dalian: "в Даляне",
   rotterdam: "в Роттердаме",
