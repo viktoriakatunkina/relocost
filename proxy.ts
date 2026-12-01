@@ -143,6 +143,16 @@ const LIST_SLUG_PATH = /^\/list\/([^/]+)\/?$/;
 export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // R-46: явный префикс /ru (/ru, /ru/city/tbilisi) — дубль адреса без префикса.
+  // next-intl отдавал на него 307, а для постоянного дубля нужен 308 (как у
+  // остальных редиректов в этом файле). ru — локаль без префикса (as-needed),
+  // поэтому просто снимаем /ru.
+  if (pathname === "/ru" || pathname.startsWith("/ru/")) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname.slice(3) || "/";
+    return NextResponse.redirect(url, 308);
+  }
+
   if (BLOG_PAGE_ONE_PATH.test(pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = "/blog";
