@@ -39,6 +39,27 @@ function primaryLanguage(language: string | null): string {
   return first ? first[0].toLowerCase() + first.slice(1) : first;
 }
 
+// Страны, у которых в комментариях VISA_BY_COUNTRY (lib/visa.ts) отмечены
+// оговорки: источники противоречат друг другу (Камбоджа, Руанда), недавно
+// менялся режим или нужен электронный документ заранее (QazETA, ETA-IL, K-ETA,
+// e-visa, eTA), либо статус уже ошибочно менялся (Албания). Бинарное
+// «виза не нужна»/«нужна» тут может ввести в заблуждение, поэтому для них
+// ответ нейтральный: отсылка к официальному источнику и дате проверки.
+const VISA_FAQ_CAVEAT_COUNTRIES = new Set<string>([
+  "albania",
+  "azerbaijan",
+  "bahrain",
+  "cambodia",
+  "israel",
+  "kazakhstan",
+  "rwanda",
+  "south-korea",
+  "sri-lanka",
+  "sri_lanka",
+  "tanzania",
+  "vietnam",
+]);
+
 // Визовый вопрос города — только из lib/visa.ts, НЕ требует CITY_CONTENT
 // (работает для всех зарубежных городов, у которых есть сверенный источник).
 export function buildCityVisaFaq(
@@ -57,10 +78,12 @@ export function buildCityVisaFaq(
   if (visaFacts) {
     const countryPhrase = countryTo(city.country_slug, city.country_ru);
     const check = `Условия меняются — актуальные правила смотрите на официальном источнике (${visaFacts.sourceUrl}), данные проверены ${formatRuDate(visaFacts.verifiedAt)}.`;
+    const hasCaveat = VISA_FAQ_CAVEAT_COUNTRIES.has(city.country_slug);
     items.push({
       q: `Нужна ли россиянам виза для жизни ${cityIn}?`,
-      a:
-        visaFacts.status === "visa_free"
+      a: hasCaveat
+        ? `Условия въезда ${countryPhrase} для граждан России зависят от цели и срока поездки и могут включать электронное разрешение или регистрацию заранее, поэтому однозначного ответа «да» или «нет» мы здесь не даем. Тип визы, сроки и шаги смотрите в разделе «Виза» на этой странице. ${check}`
+        : visaFacts.status === "visa_free"
           ? `Для въезда ${countryPhrase} гражданам России виза заранее не нужна. Это относится к въезду; условия долгосрочного проживания — отдельный вопрос, шаги смотрите в разделе «Виза» на этой странице. ${check}`
           : `Да, для въезда ${countryPhrase} гражданам России нужна виза, оформлять ее нужно заранее. Тип визы, сроки и список документов смотрите в разделе «Виза» на этой странице. ${check}`,
     });
