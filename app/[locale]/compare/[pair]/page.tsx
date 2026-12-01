@@ -26,6 +26,7 @@ import {
   CountryCompareCities,
 } from "@/components/compare/CountryCompareView";
 import { countryIn } from "@/lib/country-prepositional";
+import { cityIn } from "@/lib/city-prepositional";
 import { CompareHero } from "@/components/compare/CompareHero";
 import { CrossLinks } from "@/components/CrossLinks";
 import { CompareTable } from "@/components/compare/CompareTable";
@@ -137,8 +138,11 @@ export async function generateMetadata(
   const canonicalPair = `${first}-vs-${second}`;
   // SEO-хук с процентом: «X дешевле Y на N% — стоимость жизни 2026».
   const delta = compareDelta(data);
+  // R-01: раньше было «X дешевле Y на N%» с именительным Y («Алматы дешевле
+  // Белград»). После «дешевле» нужен родительный; «дешевле, чем Y» держит
+  // именительный и не требует склонения 286 названий.
   const hookTitle = delta
-    ? `${delta.cheaper === "a" ? aName : bName} дешевле ${delta.cheaper === "a" ? bName : aName} на ${delta.pct}% — стоимость жизни 2026`
+    ? `${delta.cheaper === "a" ? aName : bName} дешевле, чем ${delta.cheaper === "a" ? bName : aName}, на ${delta.pct}% — стоимость жизни 2026`
     : t("title", { a: aName, b: bName });
   const cityPairPath = `/compare/${canonicalPair}`;
   const cityOgTitle = t("ogTitle", { a: aName, b: bName });
@@ -256,6 +260,8 @@ export default async function ComparePage(
       <CompareRelocation
         aName={aName}
         bName={bName}
+        aIn={params.locale === "ru" ? cityIn(data.a.slug, data.a.name_ru) : undefined}
+        bIn={params.locale === "ru" ? cityIn(data.b.slug, data.b.name_ru) : undefined}
         budgetA={relocation.a}
         budgetB={relocation.b}
       />
@@ -263,8 +269,8 @@ export default async function ComparePage(
 
       <CrossLinks
         links={[
-          { href: `/city/${data.a.slug}`, label: `Стоимость жизни в ${data.a.name_ru}` },
-          { href: `/city/${data.b.slug}`, label: `Стоимость жизни в ${data.b.name_ru}` },
+          { href: `/city/${data.a.slug}`, label: `Стоимость жизни ${cityIn(data.a.slug, data.a.name_ru)}` },
+          { href: `/city/${data.b.slug}`, label: `Стоимость жизни ${cityIn(data.b.slug, data.b.name_ru)}` },
           { href: `/country/${data.a.country_slug}`, label: data.a.country_ru },
           { href: `/country/${data.b.country_slug}`, label: data.b.country_ru },
           { href: `/compare/${data.b.slug}-vs-${data.a.slug}`, label: `${data.b.name_ru} или ${data.a.name_ru}` },

@@ -85,7 +85,7 @@ export function countryCostFaq(
       a:
         `Медианная аренда однокомнатной квартиры на окраине ${where} — ${formatRub(rent)} в месяц, в центре — около ${formatRub(cost.rentCenter)}. ` +
         (cost.cheapest && cost.priciest && cost.cheapest.slug !== cost.priciest.slug
-          ? `Дешевле всего снять жилье в городе ${cost.cheapest.name_ru} (${formatRub(cost.cheapest.rent)}), дороже всего — в ${cost.priciest.name_ru} (${formatRub(cost.priciest.rent)}).`
+          ? `Дешевле всего снять жилье в городе ${cost.cheapest.name_ru} (${formatRub(cost.cheapest.rent)}), дороже всего — в городе ${cost.priciest.name_ru} (${formatRub(cost.priciest.rent)}).`
           : `Цены считаются по реальным объявлениям и обновляются раз в сутки.`),
     },
   ];
