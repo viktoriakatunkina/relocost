@@ -167,7 +167,9 @@ export function countryCompareSummary(data: CountryCompareResult): string[] {
     out.push(
       `По базовым расходам ${countryIn(cheap.slug, cheap.name_ru)} жить дешевле, чем ${countryIn(dear.slug, dear.name_ru)}, примерно на ${delta.pct}%: ` +
         `${formatRub(cheap.cost.monthlySolo)} против ${formatRub(dear.cost.monthlySolo)} в месяц на одного человека. ` +
-        `Разницу делает в первую очередь аренда — ${formatRub(costLine(cheap.cost, "rent"))} против ${formatRub(costLine(dear.cost, "rent"))} за однокомнатную квартиру на окраине. ` +
+        (costLine(cheap.cost, "rent") > 0 && costLine(dear.cost, "rent") > 0
+          ? `Разницу делает в первую очередь аренда — ${formatRub(costLine(cheap.cost, "rent"))} против ${formatRub(costLine(dear.cost, "rent"))} за однокомнатную квартиру на окраине. `
+          : "") +
         `Семье с ребенком понадобится ${formatRub(cheap.cost.monthlyFamily)} и ${formatRub(dear.cost.monthlyFamily)} соответственно.`,
     );
   } else {
@@ -239,10 +241,20 @@ export function countryCompareFaq(data: CountryCompareResult): CountryCompareFaq
         : `Расходы сопоставимы: около ${formatRub(a.cost.monthlySolo)} в месяц на одного человека в обеих странах.`,
   });
 
-  items.push({
-    question: `Сколько стоит аренда квартиры ${countryIn(a.slug, a.name_ru)} и ${countryIn(b.slug, b.name_ru)}?`,
-    answer: `Медианная аренда однокомнатной квартиры на окраине: ${a.name_ru} — ${formatRub(costLine(a.cost, "rent"))} в месяц, ${b.name_ru} — ${formatRub(costLine(b.cost, "rent"))}. В центре — ${formatRub(a.cost.rentCenter)} и ${formatRub(b.cost.rentCenter)} соответственно.`,
-  });
+  // Ноль в медиане значит «нет данных», а не «бесплатно»: такой вопрос и
+  // такие цифры не показываем (R-23).
+  const rentA = costLine(a.cost, "rent");
+  const rentB = costLine(b.cost, "rent");
+  if (rentA > 0 && rentB > 0) {
+    const center =
+      a.cost.rentCenter > 0 && b.cost.rentCenter > 0
+        ? ` В центре — ${formatRub(a.cost.rentCenter)} и ${formatRub(b.cost.rentCenter)} соответственно.`
+        : "";
+    items.push({
+      question: `Сколько стоит аренда квартиры ${countryIn(a.slug, a.name_ru)} и ${countryIn(b.slug, b.name_ru)}?`,
+      answer: `Медианная аренда однокомнатной квартиры на окраине: ${a.name_ru} — ${formatRub(rentA)} в месяц, ${b.name_ru} — ${formatRub(rentB)}.${center}`,
+    });
+  }
 
   items.push({
     question: `Где проще переехать — ${countryIn(a.slug, a.name_ru)} или ${countryIn(b.slug, b.name_ru)}?`,

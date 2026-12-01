@@ -17,6 +17,7 @@ import type { CityWithMinRent } from "@/lib/types";
 import type { FaqItem } from "@/components/FaqSchema";
 import { typo } from "@/lib/typography";
 import { countryIn, countryTo, countryOf } from "@/lib/country-prepositional";
+import { pluralRu } from "@/lib/trip-format";
 
 function fmt(n: number) {
   return n.toLocaleString("ru-RU");
@@ -56,15 +57,24 @@ export function buildCountryDynamicFaqItems(
       .replace(/\{countryTo\}/g, countryTo(countrySlug, countryName))
       .replace(/\{countryOf\}/g, countryOf(countrySlug, countryName))
       .replace(/\{count\}/g, String(cities.length))
+      // {directions} — «1 направление» / «3 направления» / «5 направлений»
+      // (русские шаблоны; раньше «{count} направлений» не склонялось).
+      .replace(
+        /\{directions\}/g,
+        `${cities.length} ${pluralRu(cities.length, "направление", "направления", "направлений")}`,
+      )
       .replace(/\{cheapestCity\}/g, cheapest.name_ru)
       .replace(/\{cheapestBudget\}/g, fmt(cheapest.min_rent));
 
+  // R-23 (SEO-аудит 2026-11-30): вопросы 3-5 (виза / «где безопаснее» / «как
+  // выбрать город») были шаблонами-заглушками без данных — ответ не отвечал на
+  // вопрос (Q4 вообще про безопасность отвечал рейтингом сложности). Убраны
+  // и из видимого блока, и из JSON-LD. Визовый ответ страны даёт CountryFAQ
+  // (visa_note конкретной страны). Ключи dynFaqQ3..5 в messages оставлены
+  // неиспользуемыми, чтобы не трогать en/uz-файлы.
   return [
     { q: sub(t.dynFaqQ1), a: sub(t.dynFaqA1) },
     { q: sub(t.dynFaqQ2), a: sub(t.dynFaqA2) },
-    { q: sub(t.dynFaqQ3), a: sub(t.dynFaqA3) },
-    { q: sub(t.dynFaqQ4), a: sub(t.dynFaqA4) },
-    { q: sub(t.dynFaqQ5), a: sub(t.dynFaqA5) },
   ];
 }
 

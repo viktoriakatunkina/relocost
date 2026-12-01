@@ -213,7 +213,7 @@ export default async function ComparePage(
       <Breadcrumbs
         items={[
           { name: tc("home"), href: "/" },
-          { name: tc("compare") },
+          { name: tc("compare"), href: "/compare" },
           { name: `${aName} — ${bName}` },
         ]}
       />
@@ -304,7 +304,7 @@ function CountryComparePage({
       <Breadcrumbs
         items={[
           { name: homeLabel, href: "/" },
-          { name: compareLabel },
+          { name: compareLabel, href: "/compare" },
           { name: `${data.a.name_ru} — ${data.b.name_ru}` },
         ]}
       />
