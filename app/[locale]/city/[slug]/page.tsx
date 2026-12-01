@@ -89,7 +89,7 @@ import { CitySchema } from "@/components/city/CitySchema";
 import { ProductSchema } from "@/components/city/ProductSchema";
 import { Footer } from "@/components/Footer";
 import { EmailSignupInline } from "@/components/blog/EmailSignup";
-import { buildCityFaqExtra } from "@/lib/city-faq-extra";
+import { buildCityFaqExtra, buildCityVisaFaq, isVisaFaqQuestion } from "@/lib/city-faq-extra";
 import { NumbeoDiff } from "@/components/city/NumbeoDiff";
 import { countryIn } from "@/lib/country-prepositional";
 
@@ -394,11 +394,26 @@ export default async function CityPage(
   //    причину «бедного» FAQPage (всего 2 вопроса вместо 6-7);
   // 2) 2 динамических вопроса buildCityFaqItems (что входит в стоимость /
   //    как переехать);
-  // 3) 3 новых шаблонных вопроса (виза/валюта/язык) из lib/city-faq-extra.ts,
+  // 3) вопросы визы (lib/visa.ts, для любого зарубежного города с источником),
+  //    валюты и языка (lib/city-faq-extra.ts, только с CITY_CONTENT),
   //    только ru. Дедуп по тексту вопроса и отсечение пустых — на случай
   //    совпадения формулировок между источниками.
+  // R-22: ровно ОДИН визовый вопрос на город. Приоритет — ответ из lib/visa.ts
+  // (статус + источник + дата проверки). Если он есть, ручные визовые вопросы
+  // CITY_CONTENT.faq не выводим (раньше у Ниццы, Майами, Лиссабона было два
+  // визовых вопроса); если у страны нет сверенного источника — остаётся
+  // первый ручной визовый вопрос (если он есть), остальные отбрасываются.
+  const visaFaqFromData =
+    params.locale === "ru" ? buildCityVisaFaq(c, faqCases) : [];
+  const manualFaqAll = (content?.faq ?? []).map((f) => ({ q: f.question, a: f.answer }));
+  const firstManualVisaIdx = manualFaqAll.findIndex((f) => isVisaFaqQuestion(f.q));
+  const manualFaq = manualFaqAll.filter(
+    (f, i) =>
+      !isVisaFaqQuestion(f.q) ||
+      (visaFaqFromData.length === 0 && i === firstManualVisaIdx),
+  );
   const cityFaqItemsRaw = [
-    ...(content?.faq ?? []).map((f) => ({ q: f.question, a: f.answer })),
+    ...manualFaq,
     ...buildCityFaqItems(
       name,
       c.is_foreign,
@@ -421,6 +436,7 @@ export default async function CityPage(
       },
       faqCases,
     ),
+    ...visaFaqFromData,
     ...(content && params.locale === "ru"
       ? buildCityFaqExtra(c, content, faqCases)
       : []),
@@ -583,7 +599,7 @@ export default async function CityPage(
             visaLine={
               c.is_foreign
                 ? getVisa(c).status === "visa_free"
-                  ? `${faqCases.cityIn[0].toUpperCase()}${faqCases.cityIn.slice(1)} виза заранее не нужна: ${countryIn(c.country_slug, c.country_ru)} действует безвизовый режим или виза по прилёту для граждан России — Numbeo таких деталей не показывает вовсе.`
+                  ? `${faqCases.cityIn[0].toUpperCase()}${faqCases.cityIn.slice(1)} виза заранее не нужна: ${countryIn(c.country_slug, c.country_ru)} для граждан России действует въезд без предварительно оформленной визы — Numbeo таких деталей не показывает вовсе.`
                   : `Для переезда ${faqCases.cityTo} россиянам нужна виза заранее — мы прямо об этом пишем на странице и в разделе «Виза», в отличие от Numbeo, где визовых условий нет.`
                 : null
             }

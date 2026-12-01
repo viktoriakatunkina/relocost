@@ -571,7 +571,7 @@ export default async function CountryPage(
           visaLine={
             meta.is_foreign && params.slug !== "russia"
               ? getVisa({ country_slug: params.slug }).status === "visa_free"
-                ? `Виза заранее не нужна: ${countryWhere} действует безвизовый режим или виза по прилёту для граждан России — Numbeo таких деталей не показывает вовсе.`
+                ? `Виза заранее не нужна: ${countryWhere} для граждан России действует въезд без предварительно оформленной визы — Numbeo таких деталей не показывает вовсе.`
                 : `Для переезда ${countryWhereTo} россиянам нужна виза заранее — мы прямо пишем об этом на странице, в отличие от Numbeo, где визовых условий нет.`
               : null
           }

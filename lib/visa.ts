@@ -357,6 +357,22 @@ export function getVisaSource(countrySlug: string | null | undefined): VisaSourc
   return VISA_SOURCES[countrySlug] ?? null;
 }
 
+// Факты для FAQ/текстов, где нельзя гадать: статус + источник + дата проверки.
+// null, если у страны нет ЯВНОЙ записи в VISA_BY_COUNTRY или нет сверенного
+// источника в VISA_SOURCES — тогда вопрос про визу на странице не показываем
+// (getVisa() для неизвестной страны консервативно вернул бы "visa_required",
+// но это не проверенный факт). Срок безвиза в структуре данных не хранится
+// (только в комментариях), поэтому здесь его нет.
+export function getVisaFacts(
+  countrySlug: string | null | undefined,
+): { status: VisaStatus; sourceUrl: string; verifiedAt: string } | null {
+  if (!countrySlug) return null;
+  const status = VISA_BY_COUNTRY[countrySlug];
+  const source = VISA_SOURCES[countrySlug];
+  if (!status || !source) return null;
+  return { status, sourceUrl: source.sourceUrl, verifiedAt: source.verifiedAt };
+}
+
 // Возвращает визовый статус по стране города. Ключ — country_slug.
 // Неизвестная страна → консервативно "visa_required".
 export function getVisa(

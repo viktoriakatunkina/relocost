@@ -12,10 +12,21 @@
 import type { City } from "./types";
 import type { CityContent } from "./cities-content";
 import { currencyLabel } from "./currency";
-import { getVisa } from "./visa";
-import { countryIn } from "./country-prepositional";
+import { getVisaFacts } from "./visa";
+import { countryTo } from "./country-prepositional";
 
 type FaqItem = { q: string; a: string };
+
+// Вопрос про визу (для дедупа ручных вопросов CITY_CONTENT.faq и вопроса из
+// lib/visa.ts — на странице города должен быть ровно один визовый вопрос).
+export function isVisaFaqQuestion(q: string): boolean {
+  return /виз/i.test(q);
+}
+
+function formatRuDate(iso: string): string {
+  const [y, m, d] = iso.split("-");
+  return `${d}.${m}.${y}`;
+}
 
 // Лowercase — везде используется в середине предложения («...учить
 // армянский...», «...знать испанский...»), а в БД название языка хранится
@@ -24,6 +35,36 @@ function primaryLanguage(language: string | null): string {
   if (!language) return "местный язык";
   const first = language.split(",")[0].trim();
   return first ? first[0].toLowerCase() + first.slice(1) : first;
+}
+
+// Визовый вопрос города — только из lib/visa.ts, НЕ требует CITY_CONTENT
+// (работает для всех зарубежных городов, у которых есть сверенный источник).
+export function buildCityVisaFaq(
+  city: Pick<City, "is_foreign" | "country_slug" | "country_ru">,
+  cases: { cityIn: string },
+): FaqItem[] {
+  const items: FaqItem[] = [];
+  const { cityIn } = cases;
+
+  // Только для зарубежных городов — для России вопрос не имеет смысла.
+  // R-22 (SEO-аудит 2026-11-30): ответ строится ТОЛЬКО из lib/visa.ts (статус +
+  // источник + дата проверки). Если у страны нет сверенного источника —
+  // вопрос не показываем вовсе (раньше был шаблон «виза или безвиз или виза по
+  // прилёту», в том числе для стран, где по прилёту визы нет).
+  const visaFacts = city.is_foreign ? getVisaFacts(city.country_slug) : null;
+  if (visaFacts) {
+    const countryPhrase = countryTo(city.country_slug, city.country_ru);
+    const check = `Условия меняются — актуальные правила смотрите на официальном источнике (${visaFacts.sourceUrl}), данные проверены ${formatRuDate(visaFacts.verifiedAt)}.`;
+    items.push({
+      q: `Нужна ли россиянам виза для жизни ${cityIn}?`,
+      a:
+        visaFacts.status === "visa_free"
+          ? `Для въезда ${countryPhrase} гражданам России виза заранее не нужна. Это относится к въезду; условия долгосрочного проживания — отдельный вопрос, шаги смотрите в разделе «Виза» на этой странице. ${check}`
+          : `Да, для въезда ${countryPhrase} гражданам России нужна виза, оформлять ее нужно заранее. Тип визы, сроки и список документов смотрите в разделе «Виза» на этой странице. ${check}`,
+    });
+  }
+
+  return items;
 }
 
 export function buildCityFaqExtra(
@@ -36,20 +77,6 @@ export function buildCityFaqExtra(
 ): FaqItem[] {
   const items: FaqItem[] = [];
   const { cityIn } = cases;
-
-  // --- Виза (только для зарубежных городов — для России вопрос не имеет
-  // смысла, виза россиянам в свою страну не нужна по определению). ---
-  if (city.is_foreign) {
-    const visa = getVisa({ country_slug: city.country_slug });
-    const countryPhrase = countryIn(city.country_slug, city.country_ru);
-    items.push({
-      q: `Нужна ли россиянам виза для жизни ${cityIn}?`,
-      a:
-        visa.status === "visa_free"
-          ? `Нет, виза заранее не нужна: ${countryPhrase} действует безвизовый режим или виза по прилёту для россиян — достаточно загранпаспорта. Для долгосрочного проживания может понадобиться вид на жительство, условия смотрите в разделе «Виза» на этой странице.`
-          : `Да, нужна: безвизового режима для россиян нет, визу оформляют заранее. Уточняйте тип визы, сроки и список документов в консульстве перед поездкой — детали см. в разделе «Виза» на этой странице.`,
-    });
-  }
 
   // --- Валюта (только для зарубежных городов — для России это рубль,
   // вопрос неинформативен). ---
