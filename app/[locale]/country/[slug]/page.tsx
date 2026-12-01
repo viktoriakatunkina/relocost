@@ -355,6 +355,11 @@ export default async function CountryPage(
     return true;
   });
 
+  // Дата в подписи таблицы совпадает с бейджем: по данным БД, иначе константа.
+  const pricesUpdatedDisplay = cost?.pricesUpdatedAt
+    ? cost.pricesUpdatedAt.split("-").reverse().join(".")
+    : DATA_UPDATED_DATE;
+
   return (
     <main id="main-content" tabIndex={-1} className="pb-36 md:pb-24">
       {/* R-23: в JSON-LD уходит ровно то, что видно в DOM (CountryFAQ +
@@ -405,7 +410,7 @@ export default async function CountryPage(
       {cost && (
         <CountryCostOfLiving
           cost={cost}
-          updatedDate={DATA_UPDATED_DATE}
+          updatedDate={pricesUpdatedDisplay}
           summary={isRu ? countryCostSummary(cost, params.slug, countryName) : []}
           labels={{
             title: t("costTitle", { country: countryWhere }),
