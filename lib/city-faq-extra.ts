@@ -50,7 +50,7 @@ export function buildCityVisaFaq(
   // R-22 (SEO-аудит 2026-11-30): ответ строится ТОЛЬКО из lib/visa.ts (статус +
   // источник + дата проверки). Если у страны нет сверенного источника —
   // вопрос не показываем вовсе (раньше был шаблон «виза или безвиз или виза по
-  // прилёту», в том числе для стран, где по прилёту визы нет).
+  // прилету», в том числе для стран, где по прилету визы нет).
   const visaFacts = city.is_foreign ? getVisaFacts(city.country_slug) : null;
   if (visaFacts) {
     const countryPhrase = countryTo(city.country_slug, city.country_ru);

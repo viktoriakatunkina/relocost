@@ -28,7 +28,7 @@ export function SiteSchemas() {
       "Калькулятор стоимости жизни, реальные цены, визы и гайды для тех, кто планирует переезд.",
     inLanguage: "ru-RU",
     // R-49: SearchAction (sitelinks searchbox) убран — Google отказался от
-    // этой функции, разметка ничего не даёт.
+    // этой функции, разметка ничего не дает.
   };
 
   const organization = {

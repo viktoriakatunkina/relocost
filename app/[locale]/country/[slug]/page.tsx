@@ -358,7 +358,7 @@ export default async function CountryPage(
   return (
     <main id="main-content" tabIndex={-1} className="pb-36 md:pb-24">
       {/* R-23: в JSON-LD уходит ровно то, что видно в DOM (CountryFAQ +
-          CountryDynamicFAQ). Раньше сюда шёл полный dynFaqItems, и 3 вопроса
+          CountryDynamicFAQ). Раньше сюда шел полный dynFaqItems, и 3 вопроса
           были в разметке, но скрыты из рендера. */}
       <FaqSchema items={[...costFaqItems, ...faqItems, ...dynFaqVisibleItems]} />
       <Breadcrumbs
