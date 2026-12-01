@@ -42,6 +42,10 @@ export function buildCityFaqItems(
   // FAQPage JSON-LD. Для ru — см. lib/city-prepositional.ts (cityIn/cityTo);
   // для en/uz падежей нет — вызывающий код передает cityName без изменений.
   cases: { cityIn: string; cityTo: string } = { cityIn: cityName, cityTo: cityName },
+  // Локаль страницы: вопрос «Как переехать» для зарубежных городов убирается
+  // только в ru (там визовый вопрос строит lib/city-faq-extra.ts); в en/uz
+  // замещающего вопроса нет, поэтому прежний вопрос остается.
+  locale: string = "ru",
 ): FaqItem[] {
   const rent = getPrice(prices, "rent", "окраине");
   const food = getPrice(prices, "food", "Продукты");
@@ -57,7 +61,8 @@ export function buildCityFaqItems(
       .replace(/\{food\}/g, fmt(food))
       .replace(/\{transport\}/g, fmt(transport));
 
-  const a5 = t.faqA5Russia;
+  const a5 = isForeign ? t.faqA5Foreign : t.faqA5Russia;
+  const dropQ5 = isForeign && locale === "ru";
 
   // 2026-09-09: faqQ1/Q2/Q3 убраны — их ответы прямо называли точный
   // месячный бюджет и цену аренды (те же цифры, что заблюрены в Calculator/
@@ -65,14 +70,14 @@ export function buildCityFaqItems(
   // мотивацию платить за «Все цены». Оставлены только вопросы без утечки
   // конкретных сумм — они всё ещё дают SEO-ценность (FAQPage-разметка),
   // просто не палят то, что должно быть платным.
-  // R-22 (SEO-аудит 2026-11-30): для зарубежных городов вопрос «Как переехать»
-  // с шаблонным ответом «потребуется виза или разрешение… уточняйте в
-  // консульстве» убран — он ничего не сообщал и дублировал визовый вопрос.
-  // Визовый ответ для них строится из lib/visa.ts (lib/city-faq-extra.ts).
-  // Для российских городов ответ про прописку остается как был.
+  // R-22 (SEO-аудит 2026-11-30): для зарубежных городов в ru вопрос «Как
+  // переехать» с шаблонным ответом «потребуется виза или разрешение… уточняйте
+  // в консульстве» убран — он ничего не сообщал и дублировал визовый вопрос.
+  // Визовый ответ для них строится из lib/visa.ts (lib/city-faq-extra.ts) и
+  // только для ru. Для российских городов и для en/uz вопрос остается как был.
   return [
     { q: sub(t.faqQ4), a: sub(t.faqA4) },
-    ...(isForeign ? [] : [{ q: sub(t.faqQ5), a: sub(a5) }]),
+    ...(dropQ5 ? [] : [{ q: sub(t.faqQ5), a: sub(a5) }]),
   ];
 }
 

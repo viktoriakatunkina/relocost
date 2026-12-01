@@ -448,6 +448,7 @@ export default async function CityPage(
         faqA5Russia: tCity("faqA5Russia"),
       },
       faqCases,
+      params.locale,
     ),
     ...visaFaqFromData,
     ...(content && params.locale === "ru"
