@@ -1,3 +1,4 @@
+import { sourceLinkRel } from "@/lib/external-links";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import ReactMarkdown from "react-markdown";
@@ -213,7 +214,7 @@ export default async function NewsItemPage(
               <a
                 href={post.source_url}
                 target="_blank"
-                rel="noopener noreferrer nofollow"
+                rel={sourceLinkRel(post.source_url)}
                 className="text-copper hover:underline"
               >
                 {post.source_name}

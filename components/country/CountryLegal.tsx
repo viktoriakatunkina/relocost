@@ -3,6 +3,7 @@
 // остаться надолго и сколько платить налогов. Данные — из COUNTRY_CONTENT
 // (visa_note / residency_note / taxes_note), выверенный контент с пометкой о
 // сверке. Рендерится, если есть хотя бы одна из заметок.
+import { sourceLinkRel } from "@/lib/external-links";
 import type { ReactNode } from "react";
 
 const VisaIcon = (
@@ -94,7 +95,7 @@ export function CountryLegal({
                 <a
                   href={visaSource.sourceUrl}
                   target="_blank"
-                  rel="noopener noreferrer nofollow"
+                  rel={sourceLinkRel(visaSource.sourceUrl)}
                   className="underline underline-offset-2 hover:text-copper transition"
                 >
                   официальный источник →

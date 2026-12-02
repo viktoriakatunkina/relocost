@@ -93,6 +93,8 @@ function analyze(rawUrl) {
     const { final, cycle } = resolveBlogRedirect(a);
     if (final !== a) {
       if (cycle || !final) return { kind: "broken", reason: "цикл редиректов в blog-redirects.json" };
+      // R-11: значение с «/» — полный путь (/city, /country, /compare), а не slug статьи.
+      if (final.startsWith("/")) return { kind: "fix", newUrl: host + loc + final + tail, reason: `blog-redirects: ${a} → ${final}` };
       if (!publishedSlugs.has(final)) return { kind: "broken", reason: `редирект ${a} → ${final}, но цель не опубликована/не существует (404 после редиректа)`, candidates: suggest(final) };
       return { kind: "fix", newUrl: build(["blog", final]), reason: `blog-redirects: ${a} → ${final}` };
     }

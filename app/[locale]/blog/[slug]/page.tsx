@@ -44,6 +44,7 @@ import { BLOG_CANONICAL, BLOG_CANONICAL_TO_COMPARE } from "@/lib/blog-compare-ca
 import { extractBlogFaqItems } from "@/lib/blog-faq";
 import { FaqSchema } from "@/components/FaqSchema";
 import { getBlogAuthor } from "@/lib/blog-authors";
+import { isCherehapaPartnerLink } from "@/lib/external-links";
 
 // 2026-10-26: было 3600. ~2650 статей × раз в час под ботами — постоянная
 // нагрузка на Supabase, а статьи почти не меняются. Сутки — как у городов.
@@ -445,6 +446,28 @@ export default async function BlogPostPage(
   // половина/вторая половина) — вынесен один раз, чтобы не дублировать
   // table/img-рендереры на каждый ReactMarkdown при 3-частичном сплите.
   const markdownComponents: Components = {
+    // R-32: партнерские ссылки Cherehapa помечаются rel="sponsored nofollow"
+    // и видимой пометкой «Реклама». Остальные ссылки рендерятся как прежде.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    a({ node, href, children, ...props }) {
+      if (href && isCherehapaPartnerLink(href)) {
+        return (
+          <>
+            <a {...props} href={href} target="_blank" rel="sponsored nofollow noopener">
+              {children}
+            </a>
+            <span className="ml-1.5 inline-block rounded border px-1.5 align-middle text-[11px] uppercase leading-5 tracking-wider text-brandy/70 hairline">
+              Реклама
+            </span>
+          </>
+        );
+      }
+      return (
+        <a {...props} href={href}>
+          {children}
+        </a>
+      );
+    },
     // 2026-09-22 (SEO-аудит): ~500 из 753 md-файлов в content/blog/ начинают
     // тело статьи с "# Заголовок" — без этого переопределения react-markdown
     // рендерит его как второй <h1> на странице поверх шаблонного <h1> с

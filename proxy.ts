@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
 import blogRedirectsConfig from "./config/blog-redirects.json";
 import translatedContentManifest from "./config/translated-content-manifest.json";
+import { blogRedirectPath } from "./lib/blog-redirect-path";
 
 // next-intl middleware: определяет локаль и переписывает запрос на
 // app/[locale]/... . Для ru (as-needed) — без префикса.
@@ -207,7 +208,7 @@ export default function proxy(request: NextRequest) {
     const canonical = blogRedirectsMap.get(slug);
     if (canonical) {
       const url = request.nextUrl.clone();
-      url.pathname = locale ? `/${locale}/blog/${canonical}` : `/blog/${canonical}`;
+      url.pathname = blogRedirectPath(canonical, locale);
       return NextResponse.redirect(url, 308);
     }
   }
