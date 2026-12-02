@@ -36,12 +36,11 @@
 // 2026-12-01 (пакет 6, R-18): из карты убраны 7 ключей — статьи с трафиком и полнотой выше
 // самой /compare (slovakiya-vs-sloveniya 150 визитов против 1, minsk-ili-moskva,
 // sankt-peterburg-ili-ekaterinburg, kazan-ili-moskva, krasnodar-ili-sochi, pekin-ili-shankhay) и мёртвый
-// almaty-ili-tashkent-2026 (скрыта, 308). Они теперь самоканоничны. НЕ убраны, пока в текстах устаревшие
-// въездные условия (вернуться после правки): serbiya-ili-chernogoriya-2026 (Черногория: отмена безвиза
-// с 31.10.2026), almaty-vs-astana-2026, kazahstan-ili-armeniya-2026, moskva-ili-almaty-2026 (Казахстан:
-// ETA вводится с 01.11.2026), serbia-vs-georgia (визовые утверждения по Сербии не сверены).
+// almaty-ili-tashkent-2026 (скрыта, 308). Они теперь самоканоничны. НЕ убран
+// serbia-vs-georgia (первый абзац про безвиз Сербии согласуется отдельно).
+// 2026-12-02: после сверки въездных условий с первоисточниками убраны ещё 4 ключа:
+// serbiya-ili-chernogoriya-2026, almaty-vs-astana-2026, kazahstan-ili-armeniya-2026, moskva-ili-almaty-2026.
 export const BLOG_CANONICAL_TO_COMPARE: Record<string, string> = {
-  "almaty-vs-astana-2026": "almaty-vs-astana",
   "almaty-vs-erevan-kuda-pereekhat-2026": "almaty-vs-yerevan",
   "antalya-ili-alanya-2026": "alanya-vs-antalya",
   "antalya-vs-tbilisi": "antalya-vs-tbilisi",
@@ -92,7 +91,6 @@ export const BLOG_CANONICAL_TO_COMPARE: Record<string, string> = {
   "izrail-vs-germaniya-pereezd-it-2026": "germany-vs-israel",
   "kaliningrad-ili-sochi-2026": "kaliningrad-vs-sochi",
   "kanada-vs-avstralia-sravnenie-2026": "australia-vs-canada",
-  "kazahstan-ili-armeniya-2026": "armenia-vs-kazakhstan",
   "kazakhstan-vs-uzbekistan": "kazakhstan-vs-uzbekistan",
   "kipr-ili-malta-dlya-rossiyan-2026": "cyprus-vs-malta",
   "kipr-ili-turtsiya-2026": "cyprus-vs-turkey",
@@ -107,7 +105,6 @@ export const BLOG_CANONICAL_TO_COMPARE: Record<string, string> = {
   "marbelya-ili-malaga-gde-deshevle-zhit-2026": "malaga-vs-marbella",
   "mayorka-ili-barselona-gde-deshevle-zhit-2026": "barcelona-vs-palma-de-mallorca",
   "mersin-ili-antalya-2026": "antalya-vs-mersin",
-  "moskva-ili-almaty-2026": "almaty-vs-moscow",
   "moskva-ili-erevan-2026": "moscow-vs-yerevan",
   "netaniya-ili-tel-aviv-gde-deshevle-zhit-2026": "netanya-vs-tel-aviv",
   "oae-ili-turtsiya-dlya-biznesa-2026": "turkey-vs-uae",
@@ -120,7 +117,6 @@ export const BLOG_CANONICAL_TO_COMPARE: Record<string, string> = {
   "san-francisko-ili-los-andzheles-gde-deshevle-zhit-2026": "los-angeles-vs-san-francisco",
   "sankt-peterburg-ili-moskva-2026": "moscow-vs-spb",
   "serbia-vs-georgia": "georgia-vs-serbia",
-  "serbiya-ili-chernogoriya-2026": "montenegro-vs-serbia",
   // 2026-10-28: ключ заменён на нового победителя после дедупа дублей блога
   // (severnyy-kipr-vs-kipr-sravnenie-2026, 3356 симв., архивирован, published=false,
   // 301-редирект на новый слаг — см. config/blog-redirects.json). Новый слаг —

@@ -36,6 +36,8 @@ export const TRAFFIC_COMPARE_PAIRS: readonly string[] = [
   // 2026-12-01: статья sankt-peterburg-ili-ekaterinburg-2026 больше не канонизируется на пару (R-18),
   // у самой пары 5 органических визитов — не терять индексацию.
   "spb-vs-yekaterinburg",
+  // 2026-12-02: moskva-ili-almaty-2026 больше не канонизируется на пару; у самой пары 8 органических визитов.
+  "almaty-vs-moscow",
 ];
 
 function canon(pair: string): string {
