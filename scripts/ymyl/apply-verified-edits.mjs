@@ -7,13 +7,14 @@
 // Запуск: node scripts/ymyl/apply-verified-edits.mjs [--apply] [--group <ключ>]
 import fs from "node:fs";
 import os from "node:os";
-const DIR = "/Users/viktoriadimark/Desktop/Работа/Клод/Бизнес-проекты/Relocost.ru/досье/исправления-ymyl-2026-12-01";
+const di = process.argv.indexOf("--dir");
+const DIR = di > -1 ? process.argv[di + 1] : "/Users/viktoriadimark/Desktop/Работа/Клод/Бизнес-проекты/Relocost.ru/досье/исправления-ymyl-2026-12-01";
 const read = (f) => fs.readFileSync(`${os.homedir()}/.relocost/${f}`, "utf8").trim();
 const U = read("supabase_url"), K = read("supabase_service_role_key");
 const H = { apikey: K, Authorization: `Bearer ${K}` };
 const APPLY = process.argv.includes("--apply");
 const gi = process.argv.indexOf("--group"); const ONLY = gi > -1 ? process.argv[gi + 1] : null;
-const BK = `${os.homedir()}/.relocost/backups/ymyl-2026-12-01`; fs.mkdirSync(BK, { recursive: true });
+const BK = `${os.homedir()}/.relocost/backups/ymyl-${di > -1 ? "pass2-2026-12-02" : "2026-12-01"}`; fs.mkdirSync(BK, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const groups = fs.readdirSync(DIR).filter((f) => f.endsWith("-проверено.json")).map((f) => f.replace("-проверено.json", "")).filter((g) => !ONLY || g === ONLY);
@@ -26,7 +27,8 @@ for (const g of groups) {
   for (const art of edits.articles || []) {
     const wanted = [];
     for (const e of art.edits || []) {
-      const v = verdict.get(`${art.slug}::${e.id}`);
+      // В группах из одной статьи проверяющий иногда не пишет slug в вердикте — ищем по id.
+      const v = verdict.get(`${art.slug}::${e.id}`) || ((edits.articles || []).length === 1 ? verdict.get(`undefined::${e.id}`) : undefined);
       if (!v || v.verdict === "reject") continue;
       wanted.push({ id: e.id, find: e.find, replace: v.verdict === "edit" && v.fixed_replace ? v.fixed_replace : e.replace, reason: e.reason });
     }
@@ -37,6 +39,8 @@ for (const g of groups) {
     if (!row.published) { console.log(`  ${art.slug}: не опубликована, пропуск`); continue; }
     let md = row.content_md, applied = 0, skipped = [];
     for (const w of wanted) {
+      // Идемпотентность: правка «find → find + добавка» при повторном запуске иначе добавила бы текст второй раз.
+      if (md.includes(w.replace) && w.replace.includes(w.find)) { skipped.push(`${w.id} (уже применена)`); continue; }
       const n = md.split(w.find).length - 1;
       if (n !== 1) { skipped.push(`${w.id} (find встречается ${n} раз)`); continue; }
       md = md.replace(w.find, () => w.replace); applied++;
