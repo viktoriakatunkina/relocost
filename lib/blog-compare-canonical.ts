@@ -36,8 +36,8 @@
 // 2026-12-01 (пакет 6, R-18): из карты убраны 7 ключей — статьи с трафиком и полнотой выше
 // самой /compare (slovakiya-vs-sloveniya 150 визитов против 1, minsk-ili-moskva,
 // sankt-peterburg-ili-ekaterinburg, kazan-ili-moskva, krasnodar-ili-sochi, pekin-ili-shankhay) и мёртвый
-// almaty-ili-tashkent-2026 (скрыта, 308). Они теперь самоканоничны. НЕ убран
-// serbia-vs-georgia (первый абзац про безвиз Сербии согласуется отдельно).
+// almaty-ili-tashkent-2026 (скрыта, 308). Они теперь самоканоничны. serbia-vs-georgia
+// убран вместе с согласованием первого абзаца (02.12).
 // 2026-12-02: после сверки въездных условий с первоисточниками убраны ещё 4 ключа:
 // serbiya-ili-chernogoriya-2026, almaty-vs-astana-2026, kazahstan-ili-armeniya-2026, moskva-ili-almaty-2026.
 export const BLOG_CANONICAL_TO_COMPARE: Record<string, string> = {
@@ -116,7 +116,6 @@ export const BLOG_CANONICAL_TO_COMPARE: Record<string, string> = {
   "prague-vs-budapest": "budapest-vs-prague",
   "san-francisko-ili-los-andzheles-gde-deshevle-zhit-2026": "los-angeles-vs-san-francisco",
   "sankt-peterburg-ili-moskva-2026": "moscow-vs-spb",
-  "serbia-vs-georgia": "georgia-vs-serbia",
   // 2026-10-28: ключ заменён на нового победителя после дедупа дублей блога
   // (severnyy-kipr-vs-kipr-sravnenie-2026, 3356 симв., архивирован, published=false,
   // 301-редирект на новый слаг — см. config/blog-redirects.json). Новый слаг —
