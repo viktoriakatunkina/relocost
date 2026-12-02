@@ -44,7 +44,8 @@ for (const g of groups) {
     console.log(`  ${art.slug}: применено ${applied}/${wanted.length}${skipped.length ? "; пропущено: " + skipped.join("; ") : ""}`);
     totalApplied += applied; totalSkipped += skipped.length;
     if (!applied || !APPLY) continue;
-    if (/ё/i.test(md.replace(row.content_md, ""))) console.log("   ! в тексте появилась «ё» — проверить");
+    const yo = (t) => (t.match(/ё/gi) || []).length;
+    if (yo(md) > yo(row.content_md)) console.log(`   ! правки добавили «ё» (${yo(row.content_md)} → ${yo(md)}) — проверить`);
     fs.writeFileSync(`${BK}/${art.slug}.md`, row.content_md);
     // запись только если контент не изменился
     const chk = await (await fetch(`${U}/rest/v1/blog_posts?select=content_md&id=eq.${row.id}`, { headers: H })).json();
