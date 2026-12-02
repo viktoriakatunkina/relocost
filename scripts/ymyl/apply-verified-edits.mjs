@@ -14,7 +14,7 @@ const U = read("supabase_url"), K = read("supabase_service_role_key");
 const H = { apikey: K, Authorization: `Bearer ${K}` };
 const APPLY = process.argv.includes("--apply");
 const gi = process.argv.indexOf("--group"); const ONLY = gi > -1 ? process.argv[gi + 1] : null;
-const BK = `${os.homedir()}/.relocost/backups/ymyl-${di > -1 ? "pass2-2026-12-02" : "2026-12-01"}`; fs.mkdirSync(BK, { recursive: true });
+const BK = `${os.homedir()}/.relocost/backups/ymyl-${di > -1 ? DIR.split("/").pop() : "2026-12-01"}`; fs.mkdirSync(BK, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const groups = fs.readdirSync(DIR).filter((f) => f.endsWith("-проверено.json")).map((f) => f.replace("-проверено.json", "")).filter((g) => !ONLY || g === ONLY);

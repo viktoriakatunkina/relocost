@@ -51,7 +51,7 @@ for (let i = 0; i < urls.length; i++) {
   if (ms > 8000) stats.slow++;
   bad = status === 0 || status >= 500 || ms > 8000 ? bad + 1 : 0;
   if (bad >= 5) { console.log(`СТОП на ${i + 1}: 5 подряд ошибок/медленных ответов, база перегружена`); break; }
-  if ((i + 1) % 200 === 0) console.log(`${i + 1}/${urls.length}`, JSON.stringify(stats));
+  if ((i + 1) % 50 === 0) console.log(`${i + 1}/${urls.length}`, JSON.stringify(stats));
   const wait = gap - (Date.now() - t0);
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
 }
